@@ -2,40 +2,61 @@
 
 先阅读 [项目开发规范](AGENTS.md) 和 [本地运行说明](README.md)。人工开发和使用 Codex 等 Agent 时遵循相同流程。
 
-## 成员与权限
+## 发布授权
 
-仓库公开可读。由负责人在 GitHub 的 Settings → Collaborators 邀请直接协作者。接受邀请后使用自己的账号操作。外部用户也能从自己的 fork 提交 PR，是否合并由负责人决定。本文约定团队工作方式，实际写入权限由 GitHub 设置控制。
+| GitHub 账号 | 交付方式 |
+|---|---|
+| `yiqigiaogiao`（负责人）、`fuxiaopanda`（已授权协作者） | 可直接推送原仓库 `main` 并发布，无需 PR 或逐次审批。需要讨论时也可主动开 PR。 |
+| 其他受邀成员 | 推送任务分支，提交 PR 由负责人审核。 |
+| 外部贡献者 | 从个人 Fork 提交 PR，由负责人审核。 |
 
-## 从领取任务到提交审核
+负责人维护直接发布名单。成员使用本人账号，核对 GitHub 实际写入权限和分支规则。此名单约定团队流程，GitHub 权限另行配置。遇到推送限制时走 PR，不绕过保护。
 
-1. 在任务或 Issue 中写明负责人、目标端、入口、验收结果。多人同时改共享文件时先约定改动范围和合并顺序。
-2. 首次参与克隆仓库。已有本地副本则进入仓库目录，检查工作区后从最新主分支创建任务分支。
+## 开发前同步
+
+明确任务范围、目标端、入口和验收结果。多人同时改共享文件时先约定分工。首次参与可运行以下命令。
 
 ```sh
 git clone https://github.com/yiqigiaogiao/xiaolin-prototypes.git
 cd xiaolin-prototypes
-git status -sb
-git fetch origin
-git switch -c fix/tablet-binding-return origin/main
 ```
 
-分支用 `feat/功能`、`fix/问题`、`docs/主题` 或 `refactor/模块`，尾部用简短英文和连字符。每个任务独立建分支。示例分支名按实际任务替换。
+下文假设 `origin` 指向原仓库 `yiqigiaogiao/xiaolin-prototypes`。先运行 `git status -sb` 和 `git remote -v`，保护未提交的工作。如果 origin 指向个人 Fork，可用 `git remote add upstream https://github.com/yiqigiaogiao/xiaolin-prototypes.git` 添加原仓库。已配置 upstream 时先核对地址。下文访问原仓库的命令相应改用 upstream，个人分支仍推到 Fork。
 
-3. 按 [开发规范](AGENTS.md) 修改并验证。网页任务运行 `node build.cjs --pages`，核对源文件及对应构建结果。纯文档任务无需重新生成网页。
-4. 用 `git status --short` 核对改动，用 `git add -- 文件路径` 逐项暂存实际文件。检查后提交。以下示例适用于平板绑定返回修复。
+**直接发布**时，在干净的工作区执行以下命令。若本地 main 已有未推送提交，先核对归属，避免带上无关改动。
 
 ```sh
-git diff --cached --check
-git diff --cached --stat
-git commit -m "fix(tablet): 从设备绑定码返回设置并保留登录状态"
-git push -u origin HEAD
+git switch main
+git pull --ff-only origin main
 ```
 
-5. 打开 [新建 Pull Request](https://github.com/yiqigiaogiao/xiaolin-prototypes/compare)，选择目标 main 和自己的任务分支。按模板填写验收步骤、影响范围及测试结果，邀请仓库负责人审核。界面变化附脱敏截图，注明对应版本和角色。
-6. 收到意见后在原分支追加提交。若主分支已有变更，在工作区干净时执行 `git fetch origin` 和 `git merge origin/main`。先解决源码冲突，重新构建生成页并复测。无法判断业务冲突时联系对应修改人。不要强推、覆盖他人分支或自行合并未经审核的修改。
+**提交 PR** 时，运行 `git fetch origin`，再用 `git switch -c fix/tablet-binding-return origin/main` 创建独立任务分支。按实际任务替换分支名，建议使用 feat、fix、docs 或 refactor 前缀。
 
-## 合并、发布与恢复
+## 构建和提交
 
-- 负责人核对变更范围、权限隔离、测试证据、生成文件及隐私，审核通过后合并。建议一个任务合并为一个提交，便于追踪和撤回。
-- 网页合并后检查 [Actions](https://github.com/yiqigiaogiao/xiaolin-prototypes/actions) 并实际打开受影响的 [线上入口](https://yiqigiaogiao.github.io/xiaolin-prototypes/)，核对变更内容。局域网服务独立部署，更新后单独验收。
-- 若出现回归，记录页面、版本、复现步骤和关联提交。由负责人通过已合并 PR 的 Revert 创建回退 PR，核对源码与构建结果，复测后再发布。保留历史记录。
+1. 遵循 [开发规范](AGENTS.md)。网页变更执行 `node build.cjs --pages`，验证受影响的页面、返回路径、权限和流程，核对版本记录、功能角标与页面说明。纯文档任务检查链接和差异即可。
+2. 用 `git status --short` 查看改动，按实际路径逐项暂存源码及对应的 `docs/` 产物。运行 `git diff --cached --check`、`git diff --cached --stat`，确认只包含任务相关文件且没有敏感数据。
+3. 以任务为单位提交，例如 `git commit -m "fix(tablet): 从设备绑定码返回设置并保留登录状态"`。
+
+## 直接发布到 main
+
+推送前执行以下检查。第一条日志应为空，第二条日志只应包含本次准备发布的提交。
+
+```sh
+git fetch origin
+git log --oneline HEAD..origin/main
+git log --oneline origin/main..HEAD
+```
+
+如果远端有新提交，先在干净的工作区整合。仅对本人尚未发布的提交使用 `git rebase origin/main`。解决源码冲突后重新构建网页、复测、提交必要的产物更新，再做上述检查。业务冲突无法判断时联系对应修改人。
+
+确认当前分支是 main 后运行 `git push origin main`。若推送因远端更新被拒绝，重复同步与验证，禁止强推。用 `git rev-parse HEAD` 和 `git ls-remote origin refs/heads/main` 核对提交。
+
+## 提交 PR
+
+使用 `git push -u origin HEAD` 推送任务分支到有权限的仓库。打开 [新建 Pull Request](https://github.com/yiqigiaogiao/xiaolin-prototypes/compare)，以原仓库 main 为目标。按模板填写影响范围、验收步骤和测试结果，界面变化附脱敏截图，注明版本和角色。收到意见后在原分支追加提交。由负责人审核后合并。
+
+## 上线验收与回退
+
+- 原仓库 main 的 docs 目录是 GitHub Pages 发布源。网页推送或合并后，在 [Actions](https://github.com/yiqigiaogiao/xiaolin-prototypes/actions) 核对对应提交的部署结果，打开受影响的[线上入口](https://yiqigiaogiao.github.io/xiaolin-prototypes/) 实测。反馈提交号、页面链接、验证结果和未测项。局域网服务需独立更新。
+- 若出现回归，记录版本、复现步骤及对应提交。直接发布的普通提交用 `git revert 提交号` 创建反向提交，合并的 PR 可使用 GitHub Revert 创建回退 PR。保留后续成员的工作，核对源码和生成文件，复测并按授权方式发布。禁止重写共享历史。
