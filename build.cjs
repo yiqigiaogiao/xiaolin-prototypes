@@ -8,9 +8,24 @@ for(const product of ['app','tablet']){
  const {nodes,name,svg}=require("./login-paths.cjs")(product)
  const data={product,loginSteps:nodes,loginName:name,flow:svg,versions,pics:JSON.parse(read(product+'/pictures.json')),screens:{}}
  for(const v of versions){
-  const html=read(product+'/v'+v.id+'.html').replace('<!--CARE14-->',()=>read('care-v1.4.html').replace('</style>',()=>read('zhl-v1.4.css')+'</style>').replace('// SETUP_CODE',()=>'/*'+read('vendor/qrcode.LICENSE.txt')+'*/\n'+read('vendor/qrcode.js')+'\n'+read('access-v1.4.js')+'\n'+read('reference-v1.4.js')+'\n'+(product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'')+'\n'+read('setup-v1.4.js').replace('// TABLET_LOGIN',()=>product==='tablet'?read('tablet/login.js'):'').replace('FLOW_SVG',()=>svg)))
+  const frame=v.id==='1.6'
+  const css=read('zhl-v1.4.css')+(frame?read('frame/frame.css'):'')
+  const setup=read('setup-v1.4.js').replace('#v1.4','#v'+v.id)
+   .replace('// TABLET_LOGIN',()=>product==='tablet'?read('tablet/login.js'):'').replace('FLOW_SVG',()=>svg)
+  const code=['/*'+read('vendor/qrcode.LICENSE.txt')+'*/',read('vendor/qrcode.js'),
+   read('access-v1.4.js'),read('reference-v1.4.js'),
+   product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'',setup].join('\n')
+  const care=read('care-v1.4.html').replace('</style>',()=>css+'</style>')
+   .replace('// SETUP_CODE',()=>frame?code+'\n'+read('frame/frame.js').replace('STORY_DATA',()=>read('frame/stories.json').trim()):code)
+  const html=read(product+'/v'+v.id+'.html').replace('<!--CARE14-->',()=>care)
   if(!html.includes('ASSETS')||!v[product]?.length)throw Error('检查模板和版本说明')
-  data.screens[v.id]=html
+  data.screens[v.id]=frame?html.replace(/\r\n/g,'\n'):html
+ }
+ // Keep standalone previews self-contained. Pages uses the same hashed media as the other boards.
+ for(const file of fs.readdirSync('frame/media')){
+  if(product==='app' && /^(story|notice|describe)/.test(file))continue
+  const mime=file.endsWith('.mp3')?'audio/mpeg':'image/jpeg'
+  data.pics['frame16/'+file]='data:'+mime+';base64,'+fs.readFileSync('frame/media/'+file,'base64')
  }
  const out=path.join('dist',product)
  fs.mkdirSync(out,{recursive:true})
@@ -22,11 +37,11 @@ for(const product of ['app','tablet']){
   fs.mkdirSync(folder,{recursive:true})
   function externalize(value){
    if(Array.isArray(value))return value.map(externalize)
-   if(typeof value!=='string'||!value.startsWith('data:image/'))return value
-   const match=/^data:image\/([\w+.-]+);base64,(.+)$/.exec(value)
+   if(typeof value!=='string')return value
+   const match=/^data:(?:image|audio)\/([\w+.-]+);base64,(.+)$/.exec(value)
    if(!match)return value
    const buffer=Buffer.from(match[2],'base64')
-   const name=createHash('sha256').update(buffer).digest('hex').slice(0,20)+'.'+match[1].replace('jpeg','jpg').replace('svg+xml','svg')
+   const name=createHash('sha256').update(buffer).digest('hex').slice(0,20)+'.'+match[1].replace('mpeg','mp3').replace('jpeg','jpg').replace('svg+xml','svg')
    fs.writeFileSync(path.join(folder,name),buffer)
    return './assets/'+name
   }

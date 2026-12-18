@@ -141,6 +141,18 @@ window.onkeydown=e=>{if(e.key==='Escape')dismiss()}
 if(location.port==='8788'&&location.search==='?careRelay=1'&&parent!==window){
  const admin=new URL(document.referrer||location.href).port==='8787'
  const origin='http://'+location.hostname+(admin?':8787':':8789'),key='xiaolin-v14-demo-2'
+ // The local tablet and App run on separate ports. Relay only frame events.
+ if(!admin){
+  const frameKey=k=>typeof k==='string'&&k.startsWith('xl-frame16:')
+  const forward=k=>parent.postMessage({frameKey:k,value:localStorage.getItem(k)},origin)
+  addEventListener('storage',e=>{if(frameKey(e.key))forward(e.key)})
+  addEventListener('message',e=>{
+   if(e.origin!==origin||e.source!==parent)return
+   if(e.data?.syncFrames){Object.keys(localStorage).filter(frameKey).forEach(forward);return}
+   const {frameKey:key,value}=e.data||{}
+   if(frameKey(key)&&typeof value==='string')localStorage.setItem(key,value)
+  })
+ }
  function send(){
   const data=localStorage.getItem(key)
   if(!admin)return parent.postMessage(data,origin)

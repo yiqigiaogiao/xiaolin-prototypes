@@ -557,6 +557,7 @@ if(location.port==='8787'){
  relay=document.createElement('iframe');relay.hidden=true;relay.src=peer+'/?careRelay=1'
  window.addEventListener('message',e=>{
   if(e.origin!==peer||e.source!==relay.contentWindow||!e.data)return
+  if(!byId('defaults'))return
   profiles=e.data.people
   if(e.data.defaults)localStorage.setItem('xl-defaults',e.data.defaults)
   if(!byId('defaults').contains(document.activeElement))byId('ranges').innerHTML=ranges()
@@ -590,6 +591,7 @@ byId('defaults').onsubmit=e=>{
  localStorage.setItem('xl-defaults',JSON.stringify(next));relay?.contentWindow.postMessage(JSON.stringify(next),peer);toast('默认阈值已保存')
 }
 function profilePage(){
+ if(!byId('pane-profile'))return
  const active=location.hash==='#profile'
  document.querySelector('.tabs').hidden=active
  document.querySelector('.tabs').style.display=active?'none':''
