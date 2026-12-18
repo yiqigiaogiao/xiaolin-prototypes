@@ -1,4 +1,4 @@
-// V1.7 only. The host supplies identity, permissions, history and the artboard router.
+// V1.5 only. The host supplies identity, permissions, history and the artboard router.
 function view17(id,name,tip,back,height=100){
  close()
  const a=art('u'+id,back,height)

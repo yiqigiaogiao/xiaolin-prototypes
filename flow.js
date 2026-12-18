@@ -284,7 +284,7 @@ function navigateFlow(flow,index){
    }
    if(pages[key]&&(!i||tabletFlow&&(timedBoards.has(key)||['106','107','108'].includes(key)))){
     win.previewBoard(Number(key),i===0)
-   }else if(control==='pickHardware'&&current.id==='1.7'&&!tabletFlow){
+   }else if(control==='pickHardware'&&current.id==='1.5'&&!tabletFlow){
     const item=doc.querySelector('button[aria-label="'+key+'"]')
     if(!item){drawFlow('请选择支持的设备。');return}
     item.click()
@@ -331,11 +331,11 @@ function enterFeature(f){
    if(key&&f.nodes.some(n=>n.key===key))at=f.nodes.findIndex(n=>n.key===key)
    if(at<0)at=f.nodes.length-1
    if(['联系人视角','多方通话','语音通话','视频通话'].includes(f.name))at=Math.max(0,f.nodes.findIndex(n=>['联系人详情','选择通话方式','选择联系人',f.name].includes(n.label)))
-   if(current.id==='1.7'&&['视频通话','语音通话'].includes(f.name))at=f.nodes.findIndex(n=>n.label===f.name)
+   if(current.id==='1.5'&&['视频通话','语音通话'].includes(f.name))at=f.nodes.findIndex(n=>n.label===f.name)
    navigateFlow(f,f===onboarding?0:at)
 }
 
-// 最近一次功能变更。版本号取自各端发布记录，历史画板保留首版标记。
+// 历史记录用于确定可见范围，角标只取当前版本的功能清单。
 const updated=new Map()
 const releaseOrder=data.versions.map(v=>v.id)
 for(const v of data.versions){
@@ -350,7 +350,7 @@ function selectReleaseFlows(){
   f.version=releases.find(v=>v.features[data.product].includes(f.name))?.id||updated.get(f.name)||latest.id
   f.originalNodes??=f.nodes
   f.nodes=f.originalNodes
-  if(current.id!=='1.7')continue
+  if(current.id!=='1.5')continue
   if(!tabletFlow){
    if(f.group==='硬件绑定'){
     const radar=f.nodes.at(-1).key==='毫米波雷达'
@@ -363,25 +363,35 @@ function selectReleaseFlows(){
   if(f.name==='多方通话')f.nodes=[...f.nodes.slice(0,3),{key:'选择联系人',label:'选择联系人',control:'多人通话'},{key:'视频通话',label:'视频通话'}]
  }
 }
+function changedInRelease(f){
+ return current.features[data.product].includes(f.name)
+}
 function tagVersion(el,f){
- el.dataset.version='V'+(f.version||updated.get(f.name)||current.id)
+ if(changedInRelease(f))el.dataset.version='V'+current.id
+ else delete el.dataset.version
 }
 function menuItems(){
  const list=$('#flowList'),query=$('.flowHead input').value.trim().toLowerCase()
  list.replaceChildren()
  let section,buttons
- for(const f of flows){
-  if(releaseOrder.indexOf(f.version)<releaseOrder.indexOf(current.id))continue
-  if(!['V'+f.version,f.name,f.group,f.hint,...f.nodes.map(n=>n.label)].join(' ').toLowerCase().includes(query))continue
-  if(section!==f.group){
-   section=f.group
+ const loginSteps=document.createElement('div')
+ const ordered=[...flows].sort((a,b)=>Number(changedInRelease(b))-Number(changedInRelease(a)))
+ for(const f of ordered){
+  // The renamed snapshot already contains the photo frame, but it is not a new feature here.
+  const includedFrame=current.id==='1.5'&&f.group==='电子相框'
+  if(!includedFrame&&releaseOrder.indexOf(f.version)<releaseOrder.indexOf(current.id))continue
+  const changed=changedInRelease(f)
+  if(![changed?'V'+current.id:'',f.name,f.group,f.hint,...f.nodes.map(n=>n.label)].join(' ').toLowerCase().includes(query))continue
+  const heading=changed?'本次更新':f.group
+  if(section!==heading){
+   section=heading
    const title=document.createElement('h3');title.textContent=section
    buttons=document.createElement('div');list.append(title,buttons)
   }
   const b=document.createElement('button')
   b.textContent=f.name;tagVersion(b,f)
   if(f===activeFlow)b.setAttribute('aria-current','true')
-  b.title='V'+f.version+' · '+f.nodes.map(n=>n.label).join(' → ')
+  b.title=(changed?'V'+current.id+' · ':'')+f.nodes.map(n=>n.label).join(' → ')
   b.onclick=()=>{
    enterFeature(f)
   }
@@ -390,11 +400,15 @@ function menuItems(){
    if(f===faceLogin&&i<2)return
    if(query&&!('v'+f.version).includes(query)&&!f.name.includes(query)&&!label.includes(query))return
    const jump=document.createElement('button')
-   tagVersion(jump,f)
    jump.textContent=(i+1)+' · '+label
    jump.onclick=()=>navigateFlow(f,i)
-   buttons.append(jump)
+   loginSteps.append(jump)
   })
+ }
+ if(loginSteps.childElementCount){
+  const title=document.createElement('h3')
+  title.textContent='登录步骤直达'
+  list.append(title,loginSteps)
  }
  if(!section)list.textContent='没有匹配的功能'
 }

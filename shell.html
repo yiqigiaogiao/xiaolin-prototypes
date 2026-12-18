@@ -109,9 +109,14 @@ function showEntry(win){
 async function render(){
  const token=++generation
  dismiss()
+ // Keep shared links to the renamed release working until the old number is reused.
+ if(/^#v1[.]7(?:\/|$)/.test(location.hash)&&!data.versions.some(v=>v.id==='1.7')){
+  history.replaceState(null,'',location.hash.replace('#v1.7','#v1.5'))
+ }
  current=data.versions.find(v=>location.hash.split('/')[0]==='#v'+v.id)||latest
  selectReleaseFlows()
  document.title=nameOfProduct+' · V'+current.id
+ for(const link of document.querySelectorAll('#xl-switch a[href]:not([data-to="admin"])'))link.hash='v'+current.id
  $('#badge').textContent=document.title
  hideMenu();$('#dock').hidden=!hasGuide();document.body.classList.toggle('guided',hasGuide())
  $('#product').textContent=nameOfProduct+' · 共 '+data.versions.length+' 个版本'

@@ -13,7 +13,7 @@ for(const product of ['app','tablet']){
  }
  Object.assign(data.pics,JSON.parse(read(product+'/boards17.json')))
  for(const v of versions){
-  const revised=v.id==='1.7',frame=revised||v.id==='1.6'
+  const revised=v.id==='1.5',frame=revised||v.id==='1.6'
   const css=read('zhl-v1.4.css')+(frame?read('frame/frame.css'):'')+(revised?read('ui17.css'):'')
   const setup=read('setup-v1.4.js').replace('#v1.4','#v'+v.id)
    .replace('// TABLET_LOGIN',()=>product==='tablet'?read('tablet/login.js'):'').replace('FLOW_SVG',()=>svg)
