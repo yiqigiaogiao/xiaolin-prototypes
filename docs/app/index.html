@@ -27,6 +27,11 @@ iframe{height:calc(100% - 46px)}#mobile{display:flex;height:46px;justify-content
 #details details{border-top:1px solid #dce7f4;padding-top:14px;margin-top:20px}
 #details p{margin:7px 0 17px;line-height:1.85}#details b{color:#23486f}
 #details>strong{color:#1264d3}#details summary{font-weight:600}
+
+#catalog .changes{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+#catalog .changes a{margin:0;padding:5px 9px;border-radius:8px;background:#eef5ff;color:#155dbd;font-size:13px}
+#catalog .changes a:hover,#catalog .changes a[aria-current=true]{background:#226fe9;color:white}
+#catalog .changes a::after{content:' ›'}
 </style>
 <style>
 #xl-switch{--brand:#1a75fa;display:inline-flex;align-items:center;flex:none;box-sizing:border-box;width:204px;padding:4px;gap:2px;border-radius:16px;background:#fff;border:1px solid #dfe7f4;box-shadow:0 4px 12px #457ac70d;font:500 14px/24px "Noto Sans SC","Microsoft YaHei",sans-serif;letter-spacing:0}
@@ -71,7 +76,7 @@ iframe{height:calc(100% - 46px)}#mobile{display:flex;height:46px;justify-content
 <aside id="notes"><h2>页面说明<button class="close" aria-label="关闭说明" onclick="dismiss()">×</button></h2><div id="details" aria-live="polite"></div></aside>
 <section id="dock" hidden aria-label="操作流程">
  <div id="flowMenu" hidden>
-  <div class="flowHead"><strong>操作流程</strong><input type="search" placeholder="搜索功能或步骤" aria-label="搜索功能或步骤"><button id="flowClose" aria-label="收起目录">×</button></div>
+  <div class="flowHead"><strong>操作流程</strong><input type="search" placeholder="搜索功能、步骤或版本" aria-label="搜索功能、步骤或版本"><button id="flowClose" aria-label="收起目录">×</button></div>
   <div id="flowList"></div>
  </div>
  <div class="flowLine">
@@ -122,6 +127,11 @@ body.guided:has(#flowActions .faceChoice){--dock:152px}
 #flowActions button.faceChoice[aria-pressed=true]{background:#1769e0;border-color:#1769e0;color:white}
 #flowActions button.faceChoice[aria-pressed=true]::before{content:"✓";background:white;border-color:white;color:#1769e0}
 @media(max-width:420px){#flowActions button.faceChoice{padding:6px 8px;font-size:14px;gap:5px}}
+
+#flowList button[data-version],#dock #flowTitle[data-version]{position:relative;padding-right:44px;min-height:26px;line-height:22px}
+#flowList button[data-version]::after,#flowTitle[data-version]::after{content:attr(data-version);position:absolute;right:4px;top:2px;background:#dfebfd;color:#235baf;border-radius:5px;font:600 10px/16px Arial;padding:0 5px}
+#flowList button[aria-current]::after,#flowTitle[data-version]::after{background:#246fe2;color:white}
+.flowHead strong::after{content:'角标为最近更新版本';display:block;font-size:11px;font-weight:400;color:#536b89}
 </style>
 
 <style>
@@ -203,7 +213,7 @@ function attachScan(code){
 </script>
 
 <script>
-const data={"product":"app","loginSteps":[{"step":1,"label":"扫码下载","tip":"用手机相机扫描小林的 App 下载码。"},{"step":2,"label":"安装应用","tip":"下载并安装小林智伴 App，安装完成后打开应用。"},{"step":3,"label":"管理员登录","tip":"使用管理员手机号和验证码登录小林智伴 App。"},{"step":4,"label":"绑定机器人","tip":"使用 App 扫描设备绑定码，核对设备编号并绑定。"},{"step":5,"label":"添加被监护人","tip":"填写姓名和手机号，可选录入面容。保存后完成安卓端设置。"}],"loginName":"安卓","flow":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 650 762\" font-family=\"Microsoft YaHei,sans-serif\" fill=\"#142e51\"> \u003crect width=\"100%\" height=\"100%\" fill=\"#f2f7ff\"/> \u003ctext x=\"35\" y=\"56\" font-size=\"27\" font-weight=\"bold\">安卓端首次使用流程\u003c/text> \u003cg transform=\"translate(30 88)\"> \u003crect width=\"590\" height=\"100\" rx=\"18\" fill=\"white\"/> \u003ccircle cx=\"38\" cy=\"49\" r=\"20\" fill=\"#2476ef\"/> \u003ctext x=\"38\" y=\"56\" fill=\"white\" font-size=\"19\" text-anchor=\"middle\">1\u003c/text> \u003ctext x=\"79\" y=\"40\" font-size=\"20\" font-weight=\"bold\">扫码下载\u003c/text> \u003ctext x=\"79\" y=\"72\" font-size=\"15\" fill=\"#38516d\">用手机相机扫描小林的 App 下载码。\u003c/text> \u003cpath d=\"M295 103v22m-7-7 7 7 7-7\" stroke=\"#2476ef\" stroke-width=\"3\" fill=\"none\"/>\u003c/g>\u003cg transform=\"translate(30 218)\"> \u003crect width=\"590\" height=\"100\" rx=\"18\" fill=\"white\"/> \u003ccircle cx=\"38\" cy=\"49\" r=\"20\" fill=\"#2476ef\"/> \u003ctext x=\"38\" y=\"56\" fill=\"white\" font-size=\"19\" text-anchor=\"middle\">2\u003c/text> \u003ctext x=\"79\" y=\"40\" font-size=\"20\" font-weight=\"bold\">安装应用\u003c/text> \u003ctext x=\"79\" y=\"72\" font-size=\"15\" fill=\"#38516d\">下载并安装小林智伴 App，安装完成后打开应用。\u003c/text> \u003cpath d=\"M295 103v22m-7-7 7 7 7-7\" stroke=\"#2476ef\" stroke-width=\"3\" fill=\"none\"/>\u003c/g>\u003cg transform=\"translate(30 348)\"> \u003crect width=\"590\" height=\"100\" rx=\"18\" fill=\"white\"/> \u003ccircle cx=\"38\" cy=\"49\" r=\"20\" fill=\"#2476ef\"/> \u003ctext x=\"38\" y=\"56\" fill=\"white\" font-size=\"19\" text-anchor=\"middle\">3\u003c/text> \u003ctext x=\"79\" y=\"40\" font-size=\"20\" font-weight=\"bold\">管理员登录\u003c/text> \u003ctext x=\"79\" y=\"72\" font-size=\"15\" fill=\"#38516d\">使用管理员手机号和验证码登录小林智伴 App。\u003c/text> \u003cpath d=\"M295 103v22m-7-7 7 7 7-7\" stroke=\"#2476ef\" stroke-width=\"3\" fill=\"none\"/>\u003c/g>\u003cg transform=\"translate(30 478)\"> \u003crect width=\"590\" height=\"100\" rx=\"18\" fill=\"white\"/> \u003ccircle cx=\"38\" cy=\"49\" r=\"20\" fill=\"#2476ef\"/> \u003ctext x=\"38\" y=\"56\" fill=\"white\" font-size=\"19\" text-anchor=\"middle\">4\u003c/text> \u003ctext x=\"79\" y=\"40\" font-size=\"20\" font-weight=\"bold\">绑定机器人\u003c/text> \u003ctext x=\"79\" y=\"72\" font-size=\"15\" fill=\"#38516d\">使用 App 扫描设备绑定码，核对设备编号并绑定。\u003c/text> \u003cpath d=\"M295 103v22m-7-7 7 7 7-7\" stroke=\"#2476ef\" stroke-width=\"3\" fill=\"none\"/>\u003c/g>\u003cg transform=\"translate(30 608)\"> \u003crect width=\"590\" height=\"100\" rx=\"18\" fill=\"white\"/> \u003ccircle cx=\"38\" cy=\"49\" r=\"20\" fill=\"#2476ef\"/> \u003ctext x=\"38\" y=\"56\" fill=\"white\" font-size=\"19\" text-anchor=\"middle\">5\u003c/text> \u003ctext x=\"79\" y=\"40\" font-size=\"20\" font-weight=\"bold\">添加被监护人\u003c/text> \u003ctext x=\"79\" y=\"72\" font-size=\"15\" fill=\"#38516d\">填写姓名和手机号，可选录入面容。保存后完成安卓端设置。\u003c/text> \u003c/g>\u003c/svg>","versions":[{"id":"1.6","date":"2026-12-18","title":"电子相框与时光相册","app":["首页进入电子相框，沿用首页选中的被看护人。","选取生活照、附上文字或示例原声，随图提问。可在消息中听回复、继续聊天和撤回分享。"],"tablet":["第二屏「照片」或第三屏「电子相框」进入，待机时分别提示新照片和未听语音。","点击或模拟语音指令听原声、读图、回复和收藏，回看时新消息不抢屏。","时光相册可听本周故事、月度约定、季度主题与四季回忆。"]},{"id":"1.4","date":"2026-12-16","title":"多用户管理与平板舌诊","app":["底部操作流程支持搜索功能、预览步骤和查看进度。右侧展示当前页面说明。","登录、扫码绑定、添加面容、用户信息与硬件选择复用已有设计。","按新版手机 UI 规范更新自绘页面及登录控件。","扫码下载与安装通过手机框外的动画说明。App 从登录开始，登录后扫码绑定小林。","首页按老人切换资料。App 绑定硬件后在小林端连接，健康页按记录数量展示结果和趋势。","首页分别切换机器人和查看对象。花园小林可体验非管理员权限。","紧急联系人按人关联，支持调整顺序、自动呼叫和模拟来电。","支持多方语音与视频演示。仅使用模拟资料。"],"tablet":["开放本人智能提醒、主动关怀和免打扰设置，支持解绑本人硬件。","手机号与面容 ID 可独立登录。手机号登录成功后，未录入面容时可取消或去录入。","双码页核对绑定状态。底部操作流程支持搜索功能、预览步骤和查看进度。","面容 ID 登录无需短信验证码。支持取消识别、拍照、重拍与确认资料。","基础设置底部可切换被看护人登录，已移除该页的设备管理入口。","首页滑到第三屏，进入舌诊，模拟采集并查看示例报告。","首页显示家人形象，点按头像唤醒语音。对话角色和紧急呼叫可从智能陪护的通话聊天进入。","管理本人联系人、模拟 SOS 和多方通话。"]},{"id":"1.3","date":"2026-12-15","title":"精简系统设置","app":["移除系统设置中重复的「关于我们」。","在「我的」页面仍可查看「关于我们」。"],"tablet":["平板功能沿用 V1.2。"]},{"id":"1.2","date":"2026-12-15","title":"平板入口与视频代入","app":["手机端沿用 V1.1，本次更新集中在机器人平板。"],"tablet":["记录查询直达聊天记录，通过更多记录查看呼救、关怀及呼叫记录。","首页齿轮直达基础设置，支持调整音量、进入主动关怀和网络配置。","智能陪护新增视频代入流程，可选择视频、人物和示例照片，预览替换前后画面。"]},{"id":"1.1","date":"2026-12-15","title":"版本管理与更新","app":["在左侧选择版本，右侧查看对应的更新说明。","在「我的 → 检查更新」查看当前版本和最新变更。","复制版本链接，分享同一版手机原型。"],"tablet":["支持切换平板历史版本，更新说明随版本切换。","在首页右上角「设置 → 版本与更新」查看变更。","复制版本链接，分享同一版平板原型。"]},{"id":"1.0","date":"2026-12-14","title":"首版交互样例","app":["首页支持切换两屏功能，底部可进入消息和我的。","查看手表详情、健康指标和告警记录。","体验监控画面缩放和主动关怀设置。"],"tablet":["首页两屏共 12 个功能入口。","模拟拍照、通话和个人体征阈值保存。","生成音乐支持自定义音色、模拟录音及音色管理。"]}],"pics":{"10":"./assets/e597d8caec6c7926282f.webp","11":"./assets/8908b8b0e81121c22ca9.webp","12":"./assets/2352d2e11e156f23d341.webp","15":"./assets/c85254c5da35c8c2cd66.webp","17":"./assets/07613e4d90df48c0d46c.webp","18":"./assets/11defb2e0e9541b63325.webp","25":"./assets/15a980425ccc71c56a96.webp","26":"./assets/c28c6f1181b0254b87a8.webp","41":"./assets/f597b9cb7a258891f6df.webp","42":"./assets/43ac535b394791e4b9b4.webp","44":"./assets/0892d674cf42837e6cb9.webp","45":"./assets/16ed211726f8cc3681e2.webp","50":"./assets/03f1ec28801dd3e72c41.webp","51":"./assets/ed84ed37474b30532c2c.webp","53":"./assets/0b1592d08a73b8fe5cc6.webp","54":"./assets/e11f547b9efd3922c594.webp","55":"./assets/39b3b8bcf0b3fd5f250b.webp","56":"./assets/2be50556846c777b2be6.webp","57":"./assets/831c55216a1c2fd3d569.webp","60":"./assets/173a19f3b026cbbe7d39.webp","61":"./assets/ecb179da1a3804c09b5a.webp","75":"./assets/ec039b8a3f5e80cf5f54.webp","76":"./assets/46b8bf22c4338ca33e0f.webp","77":"./assets/0c27ea35006a5060d65b.webp","79":"./assets/e6bf26b38fc975b9380e.webp","80":"./assets/2ef3e9e32fb85b604011.webp","81":"./assets/dda3ea38d51c36a2b7e7.webp","83":"./assets/0ffbf102f382004531f5.webp","84":"./assets/f3b68d3d4df409cc4bbd.webp","90":"./assets/03af75087447609b8eab.webp","91":"./assets/82a94f90857a1d452286.webp","92":"./assets/5ae547302ba96c6d7d23.webp","94":"./assets/ef0dd9cb5591c0a7ed63.webp","96":"./assets/bb471965c644d9e9f86b.webp","102":"./assets/bcc79abeb36a85794c9a.webp","105":"./assets/e8c22b99df62094f2206.webp","110":"./assets/70f67800d9e49d7fff4b.webp","face68":"./assets/f2bc351bce16ebd5871d.webp","ref3":"./assets/9ddba71e9e7ec63bed41.webp","ref6":"./assets/dcb021fa2d3bcc7ac826.webp","ref7":"./assets/fa2cbc072b75b5025b8f.webp","ref8":"./assets/32b0bddb73e49750f316.webp","ref66":"./assets/89bcafb2624528069b02.webp","ref69":"./assets/78c6e81927ec36f317bb.webp","ref38":"./assets/cb6deaa9f3042121f709.webp","ref29":"./assets/2487934daa8176c5f099.webp","ref70":"./assets/67dffa7dbec67732b461.webp","face36":"./assets/3a880aa1d7a431dd6b13.webp","ref72":"./assets/8fc6f9a315f2e2c22aa5.webp","ref73":"./assets/784421451bf8cc8d3cd3.webp","ref74":"./assets/c53c165cce8d8f6c9856.webp","ref30":"./assets/98dea1ca053ed58e4e83.webp","ref31":"./assets/500fb68b32ff0de97f2d.webp","ref32":"./assets/72aab39eb0328f7976ca.webp","ref33":"./assets/0afe865c617032fbb54e.webp","profileNew":"./assets/935aabf74826a2371123.png","manageRobot":"./assets/a851c2ad072191d9cd24.webp","wardFace1":"./assets/cc1a99fdb004ed5f8809.webp","wardFace2":"./assets/35ee893f234751b2d5cf.webp","wardFace3":"./assets/fca00b87ec76363aea08.webp","frame16/0.jpg":"./assets/a0622369926278e4af3d.jpg","frame16/1.jpg":"./assets/178a51d82288b24644f1.jpg","frame16/2.jpg":"./assets/6d512e910c4a54946b3f.jpg","frame16/3.jpg":"./assets/746b979be9e1dd6e1a1a.jpg","frame16/4.jpg":"./assets/bc36189c5948cb355fc6.jpg","frame16/5.jpg":"./assets/bdad15ebf0fba3b3141d.jpg","frame16/6.jpg":"./assets/c5822048de5527ecd709.jpg","frame16/7.jpg":"./assets/68f569e2016f561ac2df.jpg","frame16/kite.mp3":"./assets/e8aa92081d19d8730d93.mp3","frame16/reply.mp3":"./assets/beb6e0616af59a917b44.mp3","frame16/yes.mp3":"./assets/77ec930e4964baf71553.mp3"},"screens":{"1.6":"./assets/screen-8fd413203e4302edbaa8.html","1.4":"./assets/screen-dd921725f41295462392.html","1.3":"./assets/screen-0c8631e506f0d08eaec3.html","1.2":"./assets/screen-96bd51098b8b6d8e8732.html","1.1":"./assets/screen-96bd51098b8b6d8e8732.html","1.0":"./assets/screen-faeeda12e3c3490de541.html"}}
+const data={"product":"app","loginSteps":[{"step":1,"label":"扫码下载","tip":"用手机相机扫描小林的 App 下载码。"},{"step":2,"label":"安装应用","tip":"下载并安装小林智伴 App，安装完成后打开应用。"},{"step":3,"label":"管理员登录","tip":"使用管理员手机号和验证码登录小林智伴 App。"},{"step":4,"label":"绑定机器人","tip":"使用 App 扫描设备绑定码，核对设备编号并绑定。"},{"step":5,"label":"添加被监护人","tip":"填写姓名和手机号，可选录入面容。保存后完成安卓端设置。"}],"loginName":"安卓","flow":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 650 762\" font-family=\"Microsoft YaHei,sans-serif\" fill=\"#142e51\"> \u003crect width=\"100%\" height=\"100%\" fill=\"#f2f7ff\"/> \u003ctext x=\"35\" y=\"56\" font-size=\"27\" font-weight=\"bold\">安卓端首次使用流程\u003c/text> \u003cg transform=\"translate(30 88)\"> \u003crect width=\"590\" height=\"100\" rx=\"18\" fill=\"white\"/> \u003ccircle cx=\"38\" cy=\"49\" r=\"20\" fill=\"#2476ef\"/> \u003ctext x=\"38\" y=\"56\" fill=\"white\" font-size=\"19\" text-anchor=\"middle\">1\u003c/text> \u003ctext x=\"79\" y=\"40\" font-size=\"20\" font-weight=\"bold\">扫码下载\u003c/text> \u003ctext x=\"79\" y=\"72\" font-size=\"15\" fill=\"#38516d\">用手机相机扫描小林的 App 下载码。\u003c/text> \u003cpath d=\"M295 103v22m-7-7 7 7 7-7\" stroke=\"#2476ef\" stroke-width=\"3\" fill=\"none\"/>\u003c/g>\u003cg transform=\"translate(30 218)\"> \u003crect width=\"590\" height=\"100\" rx=\"18\" fill=\"white\"/> \u003ccircle cx=\"38\" cy=\"49\" r=\"20\" fill=\"#2476ef\"/> \u003ctext x=\"38\" y=\"56\" fill=\"white\" font-size=\"19\" text-anchor=\"middle\">2\u003c/text> \u003ctext x=\"79\" y=\"40\" font-size=\"20\" font-weight=\"bold\">安装应用\u003c/text> \u003ctext x=\"79\" y=\"72\" font-size=\"15\" fill=\"#38516d\">下载并安装小林智伴 App，安装完成后打开应用。\u003c/text> \u003cpath d=\"M295 103v22m-7-7 7 7 7-7\" stroke=\"#2476ef\" stroke-width=\"3\" fill=\"none\"/>\u003c/g>\u003cg transform=\"translate(30 348)\"> \u003crect width=\"590\" height=\"100\" rx=\"18\" fill=\"white\"/> \u003ccircle cx=\"38\" cy=\"49\" r=\"20\" fill=\"#2476ef\"/> \u003ctext x=\"38\" y=\"56\" fill=\"white\" font-size=\"19\" text-anchor=\"middle\">3\u003c/text> \u003ctext x=\"79\" y=\"40\" font-size=\"20\" font-weight=\"bold\">管理员登录\u003c/text> \u003ctext x=\"79\" y=\"72\" font-size=\"15\" fill=\"#38516d\">使用管理员手机号和验证码登录小林智伴 App。\u003c/text> \u003cpath d=\"M295 103v22m-7-7 7 7 7-7\" stroke=\"#2476ef\" stroke-width=\"3\" fill=\"none\"/>\u003c/g>\u003cg transform=\"translate(30 478)\"> \u003crect width=\"590\" height=\"100\" rx=\"18\" fill=\"white\"/> \u003ccircle cx=\"38\" cy=\"49\" r=\"20\" fill=\"#2476ef\"/> \u003ctext x=\"38\" y=\"56\" fill=\"white\" font-size=\"19\" text-anchor=\"middle\">4\u003c/text> \u003ctext x=\"79\" y=\"40\" font-size=\"20\" font-weight=\"bold\">绑定机器人\u003c/text> \u003ctext x=\"79\" y=\"72\" font-size=\"15\" fill=\"#38516d\">使用 App 扫描设备绑定码，核对设备编号并绑定。\u003c/text> \u003cpath d=\"M295 103v22m-7-7 7 7 7-7\" stroke=\"#2476ef\" stroke-width=\"3\" fill=\"none\"/>\u003c/g>\u003cg transform=\"translate(30 608)\"> \u003crect width=\"590\" height=\"100\" rx=\"18\" fill=\"white\"/> \u003ccircle cx=\"38\" cy=\"49\" r=\"20\" fill=\"#2476ef\"/> \u003ctext x=\"38\" y=\"56\" fill=\"white\" font-size=\"19\" text-anchor=\"middle\">5\u003c/text> \u003ctext x=\"79\" y=\"40\" font-size=\"20\" font-weight=\"bold\">添加被监护人\u003c/text> \u003ctext x=\"79\" y=\"72\" font-size=\"15\" fill=\"#38516d\">填写姓名和手机号，可选录入面容。保存后完成安卓端设置。\u003c/text> \u003c/g>\u003c/svg>","versions":[{"id":"1.6","date":"2026-12-18","title":"电子相框与时光相册","app":["首页进入电子相框，沿用首页选中的被看护人。","选取生活照、附上文字或示例原声，随图提问。可在消息中听回复、继续聊天和撤回分享。"],"tablet":["第二屏「照片」或第三屏「电子相框」进入，待机时分别提示新照片和未听语音。","点击或模拟语音指令听原声、读图、回复和收藏，回看时新消息不抢屏。","时光相册可听本周故事、月度约定、季度主题与四季回忆。"],"entries":{"app":["电子相框","选择照片","相框互动"],"tablet":["电子相框","待机相框","时光相册","模拟语音指令"]},"features":{"app":["电子相框","选择照片","相框互动"],"tablet":["电子相框","待机相框","时光相册","模拟语音指令"]}},{"id":"1.4","date":"2026-12-16","title":"多用户管理与平板舌诊","app":["底部操作流程支持搜索功能、预览步骤和查看进度。右侧展示当前页面说明。","登录、扫码绑定、添加面容、用户信息与硬件选择复用已有设计。","按新版手机 UI 规范更新自绘页面及登录控件。","扫码下载与安装通过手机框外的动画说明。App 从登录开始，登录后扫码绑定小林。","首页按老人切换资料。App 绑定硬件后在小林端连接，健康页按记录数量展示结果和趋势。","首页分别切换机器人和查看对象。花园小林可体验非管理员权限。","紧急联系人按人关联，支持调整顺序、自动呼叫和模拟来电。","支持多方语音与视频演示。仅使用模拟资料。"],"tablet":["开放本人智能提醒、主动关怀和免打扰设置，支持解绑本人硬件。","手机号与面容 ID 可独立登录。手机号登录成功后，未录入面容时可取消或去录入。","双码页核对绑定状态。底部操作流程支持搜索功能、预览步骤和查看进度。","面容 ID 登录无需短信验证码。支持取消识别、拍照、重拍与确认资料。","基础设置底部可切换被看护人登录，已移除该页的设备管理入口。","首页滑到第三屏，进入舌诊，模拟采集并查看示例报告。","首页显示家人形象，点按头像唤醒语音。对话角色和紧急呼叫可从智能陪护的通话聊天进入。","管理本人联系人、模拟 SOS 和多方通话。"],"entries":{"app":["切换被看护人","管理小林机器人","智能硬件管理","联系人权限与关联","视频通话","安卓端首次使用与登录"],"tablet":["舌诊","面容 ID 登录","切换登录用户","多方通话","设备管理","平板端首次使用与登录"]},"features":{"app":["安卓端首次使用与登录","切换被看护人","管理小林机器人","修改设备名称","扫码添加设备","智能硬件管理","添加智能硬件","用户管理","添加被监护人","个人资料与体征阈值","智能提醒","健康监测","视频通话","语音通话","紧急联系人","添加紧急联系人","自定义音色克隆","联系人权限与关联","联系人视角","日常与呼救通话","紧急来电","我的","移除小林","移除被监护人","设置默认用户","修改面容","解绑智能硬件","手表数据同步","编辑与删除提醒","联系人排序","移除联系人","血压阈值","心率阈值","血氧阈值","添加智能手表","添加血压计","添加血氧仪","添加体温计","添加血糖仪","添加毫米波雷达","添加跌倒摄像头","添加蓝牙耳机","提醒开关","导入或录制音频","首页","首页服务"],"tablet":["平板端首次使用与登录","面容 ID 登录","扫码绑定小林","查看 App 下载码","切换登录用户","切换对话角色","紧急呼叫 SOS","智能提醒","紧急联系人","添加联系人","联系人资料库","通话聊天","多方通话","用户管理","体征阈值","健康监测","呼叫记录","互联网医院","舌诊","舌诊历史","舌形与舌质对照","常见表现","健康关注与调理建议","分场景开关","免打扰时段","关怀记录","午休时段设置","夜间时段设置","修改面容","语音通话","设备管理","添加并连接硬件","解绑设备","连接已绑定设备","健康数据与同步","舌诊报告","添加智能手表","添加血压计","添加血氧仪","添加体温计","添加血糖仪","添加毫米波雷达","添加跌倒摄像头","添加蓝牙耳机","编辑与删除提醒","提醒确认状态","联系人其他状态","联系人关联管理","平板首页","首页分页"]}},{"id":"1.3","date":"2026-12-15","title":"精简系统设置","app":["移除系统设置中重复的「关于我们」。","在「我的」页面仍可查看「关于我们」。"],"tablet":["平板功能沿用 V1.2。"],"entries":{"app":{"系统设置":96,"我的":83},"tablet":{"平板首页":73}},"features":{"app":["系统设置与消息推送","关于我们"],"tablet":[]}},{"id":"1.2","date":"2026-12-15","title":"平板入口与视频代入","app":["手机端沿用 V1.1，本次更新集中在机器人平板。"],"tablet":["记录查询直达聊天记录，通过更多记录查看呼救、关怀及呼叫记录。","首页齿轮直达基础设置，支持调整音量、进入主动关怀和网络配置。","智能陪护新增视频代入流程，可选择视频、人物和示例照片，预览替换前后画面。"],"entries":{"app":{"首页":10},"tablet":{"视频代入":104,"记录查询":138,"设置":52}},"features":{"app":[],"tablet":["设置","无线网络","界面语言","音量","跌倒检测","人脸追踪","AI水印","视频代入","记录查询","紧急呼救记录","原视频播放","视频播放"]}},{"id":"1.1","date":"2026-12-15","title":"版本管理与更新","app":["在左侧选择版本，右侧查看对应的更新说明。","在「我的 → 检查更新」查看当前版本和最新变更。","复制版本链接，分享同一版手机原型。"],"tablet":["支持切换平板历史版本，更新说明随版本切换。","在首页右上角「设置 → 版本与更新」查看变更。","复制版本链接，分享同一版平板原型。"],"entries":{"app":{"检查更新":83},"tablet":{"设置 · 版本与更新":73}},"features":{"app":["检查更新"],"tablet":["版本与更新"]}},{"id":"1.0","date":"2026-12-14","title":"首版交互样例","app":["首页支持切换两屏功能，底部可进入消息和我的。","查看手表详情、健康指标和告警记录。","体验监控画面缩放和主动关怀设置。"],"tablet":["首页两屏共 12 个功能入口。","模拟拍照、通话和个人体征阈值保存。","生成音乐支持自定义音色、模拟录音及音色管理。"],"entries":{"app":{"首页":10,"告警记录":15,"健康监测":41,"实时监控":12},"tablet":{"平板首页":73,"生成音乐":119,"拍照":113}},"features":{"app":["实时监控","告警记录与详情","互联网医院","血氧记录","血压记录","心率记录","步数记录","活动热量记录","距离记录","消息中心","系统消息","紧急消息","消息记录","隐私设置","语言切换","意见反馈","分场景开关","免打扰时段","关怀记录","画面移动与缩放","监控截图","摔倒监测示例","体征异常示例"],"tablet":["语音唤醒与指令","图片生成","照片优化","生成音乐","音色管理","可信知识","阿尔法音乐","戏曲","新闻助手","任务大厅","任务记录","做饭教程","老年化游戏","生活小妙招","拍照","照片","录制声音","管理自定义音色","上传音乐","图片历史","音乐历史","重命名音色","删除音色","照片预览与优化","姿态异常示例","摔倒呼救示例"]}}],"pics":{"10":"./assets/e597d8caec6c7926282f.webp","11":"./assets/8908b8b0e81121c22ca9.webp","12":"./assets/2352d2e11e156f23d341.webp","15":"./assets/c85254c5da35c8c2cd66.webp","17":"./assets/07613e4d90df48c0d46c.webp","18":"./assets/11defb2e0e9541b63325.webp","25":"./assets/15a980425ccc71c56a96.webp","26":"./assets/c28c6f1181b0254b87a8.webp","41":"./assets/f597b9cb7a258891f6df.webp","42":"./assets/43ac535b394791e4b9b4.webp","44":"./assets/0892d674cf42837e6cb9.webp","45":"./assets/16ed211726f8cc3681e2.webp","50":"./assets/03f1ec28801dd3e72c41.webp","51":"./assets/ed84ed37474b30532c2c.webp","53":"./assets/0b1592d08a73b8fe5cc6.webp","54":"./assets/e11f547b9efd3922c594.webp","55":"./assets/39b3b8bcf0b3fd5f250b.webp","56":"./assets/2be50556846c777b2be6.webp","57":"./assets/831c55216a1c2fd3d569.webp","60":"./assets/173a19f3b026cbbe7d39.webp","61":"./assets/ecb179da1a3804c09b5a.webp","75":"./assets/ec039b8a3f5e80cf5f54.webp","76":"./assets/46b8bf22c4338ca33e0f.webp","77":"./assets/0c27ea35006a5060d65b.webp","79":"./assets/e6bf26b38fc975b9380e.webp","80":"./assets/2ef3e9e32fb85b604011.webp","81":"./assets/dda3ea38d51c36a2b7e7.webp","83":"./assets/0ffbf102f382004531f5.webp","84":"./assets/f3b68d3d4df409cc4bbd.webp","90":"./assets/03af75087447609b8eab.webp","91":"./assets/82a94f90857a1d452286.webp","92":"./assets/5ae547302ba96c6d7d23.webp","94":"./assets/ef0dd9cb5591c0a7ed63.webp","96":"./assets/bb471965c644d9e9f86b.webp","102":"./assets/bcc79abeb36a85794c9a.webp","105":"./assets/e8c22b99df62094f2206.webp","110":"./assets/70f67800d9e49d7fff4b.webp","face68":"./assets/f2bc351bce16ebd5871d.webp","ref3":"./assets/9ddba71e9e7ec63bed41.webp","ref6":"./assets/dcb021fa2d3bcc7ac826.webp","ref7":"./assets/fa2cbc072b75b5025b8f.webp","ref8":"./assets/32b0bddb73e49750f316.webp","ref66":"./assets/89bcafb2624528069b02.webp","ref69":"./assets/78c6e81927ec36f317bb.webp","ref38":"./assets/cb6deaa9f3042121f709.webp","ref29":"./assets/2487934daa8176c5f099.webp","ref70":"./assets/67dffa7dbec67732b461.webp","face36":"./assets/3a880aa1d7a431dd6b13.webp","ref72":"./assets/8fc6f9a315f2e2c22aa5.webp","ref73":"./assets/784421451bf8cc8d3cd3.webp","ref74":"./assets/c53c165cce8d8f6c9856.webp","ref30":"./assets/98dea1ca053ed58e4e83.webp","ref31":"./assets/500fb68b32ff0de97f2d.webp","ref32":"./assets/72aab39eb0328f7976ca.webp","ref33":"./assets/0afe865c617032fbb54e.webp","profileNew":"./assets/935aabf74826a2371123.png","manageRobot":"./assets/a851c2ad072191d9cd24.webp","wardFace1":"./assets/cc1a99fdb004ed5f8809.webp","wardFace2":"./assets/35ee893f234751b2d5cf.webp","wardFace3":"./assets/fca00b87ec76363aea08.webp","frame16/0.jpg":"./assets/a0622369926278e4af3d.jpg","frame16/1.jpg":"./assets/178a51d82288b24644f1.jpg","frame16/2.jpg":"./assets/6d512e910c4a54946b3f.jpg","frame16/3.jpg":"./assets/746b979be9e1dd6e1a1a.jpg","frame16/4.jpg":"./assets/bc36189c5948cb355fc6.jpg","frame16/5.jpg":"./assets/bdad15ebf0fba3b3141d.jpg","frame16/6.jpg":"./assets/c5822048de5527ecd709.jpg","frame16/7.jpg":"./assets/68f569e2016f561ac2df.jpg","frame16/kite.mp3":"./assets/e8aa92081d19d8730d93.mp3","frame16/reply.mp3":"./assets/beb6e0616af59a917b44.mp3","frame16/yes.mp3":"./assets/77ec930e4964baf71553.mp3"},"screens":{"1.6":"./assets/screen-8fd413203e4302edbaa8.html","1.4":"./assets/screen-dd921725f41295462392.html","1.3":"./assets/screen-0c8631e506f0d08eaec3.html","1.2":"./assets/screen-96bd51098b8b6d8e8732.html","1.1":"./assets/screen-96bd51098b8b6d8e8732.html","1.0":"./assets/screen-faeeda12e3c3490de541.html"}}
 const $=s=>document.querySelector(s),latest=data.versions[0],nameOfProduct=data.product==='app'?'小林 App':'小林机器人平板'
 let current
 function dismiss(){document.querySelectorAll('aside').forEach(a=>a.classList.remove('open','focus'));$('#veil').classList.remove('on')}
@@ -242,14 +252,42 @@ function scenario(label,run){
  button.onclick=()=>{dismiss();run()}
  $('#flowActions').append(button)
 }
+
+let generation=0
+function hasGuide(){return Array.isArray(current.entries[data.product])}
+function catalogItem(v){
+ const entries=v.entries[data.product]
+ const names=Array.isArray(entries)?entries:Object.keys(entries)
+ const href=name=>'#v'+v.id+'/'+encodeURIComponent(name)
+ const heading=(v===latest?'<em>最新</em>':'')+'<strong>V'+v.id+'</strong>'+v.title+'<br><time>'+v.date+'</time>'
+ const links=names.map(name=>'<a href="'+href(name)+'" aria-current="'+(location.hash===href(name))+'">'+name+'</a>').join('')
+ return '<a aria-current="'+(current===v)+'" href="'+href(names[0])+'">'+heading+'</a>'+
+ '<div class="changes">'+links+'</div><details '+(current===v?'open':'')+'><summary>更新说明</summary><ul>'+
+ v[data.product].map(t=>'<li>'+t+'</li>').join('')+'</ul></details>'
+}
+function showEntry(win){
+ const entries=current.entries[data.product]
+ const names=hasGuide()?entries:Object.keys(entries)
+ const name=names.find(t=>location.hash==='#v'+current.id+'/'+encodeURIComponent(t))
+ if(!name)return
+ if(hasGuide()){
+  const f=flows.find(f=>f.name===name)
+  if(f)enterFeature(f)
+ }else{
+  win.go(entries[name])
+  if(current.id==='1.1'&&tabletFlow)win.document.querySelector('[aria-label="设置"]')?.click()
+  describe(0,name,current[data.product].join(' '))
+ }
+}
 async function render(){
+ const token=++generation
  dismiss()
- current=data.versions.find(v=>location.hash==='#v'+v.id)||latest
+ current=data.versions.find(v=>location.hash.split('/')[0]==='#v'+v.id)||latest
  document.title=nameOfProduct+' · V'+current.id
  $('#badge').textContent=document.title
- hideMenu();$('#dock').hidden=current!==latest;document.body.classList.toggle('guided',current===latest)
+ hideMenu();$('#dock').hidden=!hasGuide();document.body.classList.toggle('guided',hasGuide())
  $('#product').textContent=nameOfProduct+' · 共 '+data.versions.length+' 个版本'
- $('nav').innerHTML=data.versions.map(v=>'<a aria-current="'+(current===v)+'" href="#v'+v.id+'">'+(v===latest?'<em>最新</em>':'')+'<strong>V'+v.id+'</strong>'+v.title+'<br><time>'+v.date+'</time></a><details '+(current===v?'open':'')+'><summary>更新说明</summary><ul>'+v[data.product].map(t=>'<li>'+t+'</li>').join('')+'</ul></details>').join('')
+ $('nav').innerHTML=data.versions.map(catalogItem).join('')
  describe(0,current.title,'选择页面中的功能继续，底部可查看可点区域。')
  const id=current.id
  let screen=data.screens[id]
@@ -264,10 +302,17 @@ async function render(){
    return
   }
  }
- if(current.id!==id)return
+ if(token!==generation)return
+ const frame=$('iframe')
+ frame.onload=()=>{
+  if(token!==generation||frame.contentDocument.querySelector('main')?.dataset.render!==String(token))return
+  frame.onload=null
+  showEntry(frame.contentWindow)
+ }
+ screen=screen.replace('<main','<main data-render="'+token+'"')
  $('iframe').srcdoc=screen.replace('ASSETS',()=>JSON.stringify(data.pics)).replace('<main','<style>body{background:transparent}</style><main')
 }
-$('nav').onclick=e=>{if(e.target.closest('a'))dismiss()}
+$('nav').onclick=e=>{const link=e.target.closest('a');if(link){dismiss();if(link.hash===location.hash){e.preventDefault();render()}}}
 
 
 // 数字对应各端画板编号。动态页面以业务标题查找说明。
@@ -547,7 +592,7 @@ function drawFlow(message){
  if(!activeFlow)return
  $('#flowHint').hidden=tabletFlow&&activeFlow.nodes[0]?.step===0
  const {nodes,name,hint}=activeFlow
- $('#flowTitle').textContent=name
+ $('#flowTitle').textContent=name;tagVersion($('#flowTitle'),activeFlow)
  $('#flowCount').textContent=(position+1)+' / '+nodes.length
  $('#flowPrev').disabled=!position
  $('#flowNext').disabled=position===nodes.length-1&&activeFlow!==phoneOnly
@@ -571,7 +616,7 @@ function drawFlow(message){
  $('#flowHint').textContent=message||hint||(nodes[position].tip?nodes[position].tip:'点击步骤可预览页面，具体操作在设备内完成。')
 }
 function followFlow(step,title){
- if(travel||current!==latest)return
+ if(travel||!hasGuide())return
  if(step||title==='扫码绑定小林'){
   activeFlow=step===8||step===9?faceLogin:onboarding;position=Math.max(0,activeFlow.nodes.findIndex(n=>n.step===step))
   drawFlow()
@@ -660,22 +705,8 @@ function navigateFlow(flow,index){
   drawFlow()
  }finally{travel=false}
 }
-function menuItems(){
- const list=$('#flowList'),query=$('.flowHead input').value.trim().toLowerCase()
- list.replaceChildren()
- let section,buttons
- for(const f of flows){
-  if(![f.name,f.group,f.hint,...f.nodes.map(n=>n.label)].join(' ').toLowerCase().includes(query))continue
-  if(section!==f.group){
-   section=f.group
-   const title=document.createElement('h3');title.textContent=section
-   buttons=document.createElement('div');list.append(title,buttons)
-  }
-  const b=document.createElement('button')
-  b.textContent=f.name
-  if(f===activeFlow)b.setAttribute('aria-current','true')
-  b.title=f.nodes.map(n=>n.label).join(' → ')
-  b.onclick=()=>{
+
+function enterFeature(f){
    let at=f.nodes.findIndex(n=>n.label===f.name||n.label===f.name.replace(' SOS',''))
    if(at<0&&f.group!=='硬件绑定')at=f.nodes.findIndex((n,i)=>i>0&&!['11','74','273','63','52','83','77'].includes(n.key)&&f.name.includes(n.label))
    const entry={'舌诊':'208','舌形与舌质对照':'215','健康关注与调理建议':'223','照片预览与优化':'117','个人资料与体征阈值':'用户信息','体征阈值':'86','用户管理':'用户信息','音色管理':'音色管理','设置默认用户':'用户管理','添加联系人':'添加紧急联系人','切换登录用户':'手机号登录','编辑与删除提醒':'编辑提醒','提醒确认状态':'待确认','录制声音':'录制声音','管理自定义音色':'管理','导入或录制音频':'自定义音色克隆','日常与呼救通话':'呼叫记录','联系人权限与关联':'编辑联系人','联系人关联管理':'编辑联系人','原视频播放':'109'}
@@ -684,12 +715,45 @@ function menuItems(){
    if(at<0)at=f.nodes.length-1
    if(['联系人视角','多方通话','语音通话','视频通话'].includes(f.name))at=f.nodes.findIndex(n=>['联系人详情','选择通话方式'].includes(n.label))
    navigateFlow(f,f===onboarding?0:at)
+}
+
+// 最近一次功能变更。版本号取自各端发布记录，历史画板保留首版标记。
+const updated=new Map()
+const releaseOrder=data.versions.map(v=>v.id)
+for(const v of data.versions){
+ for(const name of v.features[data.product]){
+  if(!updated.has(name))updated.set(name,v.id)
+ }
+}
+for(const f of flows)f.version=updated.get(f.name)||latest.id
+function tagVersion(el,f){
+ el.dataset.version='V'+(f.version||updated.get(f.name)||current.id)
+}
+function menuItems(){
+ const list=$('#flowList'),query=$('.flowHead input').value.trim().toLowerCase()
+ list.replaceChildren()
+ let section,buttons
+ for(const f of flows){
+  if(releaseOrder.indexOf(f.version)<releaseOrder.indexOf(current.id))continue
+  if(!['V'+f.version,f.name,f.group,f.hint,...f.nodes.map(n=>n.label)].join(' ').toLowerCase().includes(query))continue
+  if(section!==f.group){
+   section=f.group
+   const title=document.createElement('h3');title.textContent=section
+   buttons=document.createElement('div');list.append(title,buttons)
+  }
+  const b=document.createElement('button')
+  b.textContent=f.name;tagVersion(b,f)
+  if(f===activeFlow)b.setAttribute('aria-current','true')
+  b.title='V'+f.version+' · '+f.nodes.map(n=>n.label).join(' → ')
+  b.onclick=()=>{
+   enterFeature(f)
   }
   buttons.append(b)
   if(f===onboarding||f===faceLogin)f.nodes.forEach(({label},i)=>{
    if(f===faceLogin&&i<2)return
-   if(query&&!f.name.includes(query)&&!label.includes(query))return
+   if(query&&!('v'+f.version).includes(query)&&!f.name.includes(query)&&!label.includes(query))return
    const jump=document.createElement('button')
+   tagVersion(jump,f)
    jump.textContent=(i+1)+' · '+label
    jump.onclick=()=>navigateFlow(f,i)
    buttons.append(jump)
@@ -744,7 +808,7 @@ function describe(step,title,tip){
   box.append(label,body)
  }
  $('#notes').scrollTop=0
- if(current!==latest)return
+ if(!hasGuide())return
  if(step===3&&data.product==='app')attachScan($('iframe').contentWindow.downloadCode())
  followFlow(step,title)
  if(data.product==='app'&&step){
@@ -754,7 +818,7 @@ function describe(step,title,tip){
  }
 }
 $('#share').onclick=async function(){
- const url=location.href.split('#')[0]+'#v'+current.id
+ const url=location.href.split('#')[0]+(location.hash.startsWith('#v')?location.hash:'#v'+current.id)
  try{await navigator.clipboard.writeText(url)}catch{
  let t=document.createElement('textarea');t.value=url;document.body.append(t);t.select();let ok=document.execCommand('copy');t.remove();if(!ok)return prompt('复制版本链接',url)}
  this.textContent='已复制 V'+current.id+' 链接';setTimeout(()=>this.textContent='复制版本链接',1800)

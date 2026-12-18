@@ -196,7 +196,7 @@ function drawFlow(message){
  if(!activeFlow)return
  $('#flowHint').hidden=tabletFlow&&activeFlow.nodes[0]?.step===0
  const {nodes,name,hint}=activeFlow
- $('#flowTitle').textContent=name
+ $('#flowTitle').textContent=name;tagVersion($('#flowTitle'),activeFlow)
  $('#flowCount').textContent=(position+1)+' / '+nodes.length
  $('#flowPrev').disabled=!position
  $('#flowNext').disabled=position===nodes.length-1&&activeFlow!==phoneOnly
@@ -220,7 +220,7 @@ function drawFlow(message){
  $('#flowHint').textContent=message||hint||(nodes[position].tip?nodes[position].tip:'点击步骤可预览页面，具体操作在设备内完成。')
 }
 function followFlow(step,title){
- if(travel||current!==latest)return
+ if(travel||!hasGuide())return
  if(step||title==='扫码绑定小林'){
   activeFlow=step===8||step===9?faceLogin:onboarding;position=Math.max(0,activeFlow.nodes.findIndex(n=>n.step===step))
   drawFlow()
@@ -309,22 +309,8 @@ function navigateFlow(flow,index){
   drawFlow()
  }finally{travel=false}
 }
-function menuItems(){
- const list=$('#flowList'),query=$('.flowHead input').value.trim().toLowerCase()
- list.replaceChildren()
- let section,buttons
- for(const f of flows){
-  if(![f.name,f.group,f.hint,...f.nodes.map(n=>n.label)].join(' ').toLowerCase().includes(query))continue
-  if(section!==f.group){
-   section=f.group
-   const title=document.createElement('h3');title.textContent=section
-   buttons=document.createElement('div');list.append(title,buttons)
-  }
-  const b=document.createElement('button')
-  b.textContent=f.name
-  if(f===activeFlow)b.setAttribute('aria-current','true')
-  b.title=f.nodes.map(n=>n.label).join(' → ')
-  b.onclick=()=>{
+
+function enterFeature(f){
    let at=f.nodes.findIndex(n=>n.label===f.name||n.label===f.name.replace(' SOS',''))
    if(at<0&&f.group!=='硬件绑定')at=f.nodes.findIndex((n,i)=>i>0&&!['11','74','273','63','52','83','77'].includes(n.key)&&f.name.includes(n.label))
    const entry={'舌诊':'208','舌形与舌质对照':'215','健康关注与调理建议':'223','照片预览与优化':'117','个人资料与体征阈值':'用户信息','体征阈值':'86','用户管理':'用户信息','音色管理':'音色管理','设置默认用户':'用户管理','添加联系人':'添加紧急联系人','切换登录用户':'手机号登录','编辑与删除提醒':'编辑提醒','提醒确认状态':'待确认','录制声音':'录制声音','管理自定义音色':'管理','导入或录制音频':'自定义音色克隆','日常与呼救通话':'呼叫记录','联系人权限与关联':'编辑联系人','联系人关联管理':'编辑联系人','原视频播放':'109'}
@@ -333,12 +319,45 @@ function menuItems(){
    if(at<0)at=f.nodes.length-1
    if(['联系人视角','多方通话','语音通话','视频通话'].includes(f.name))at=f.nodes.findIndex(n=>['联系人详情','选择通话方式'].includes(n.label))
    navigateFlow(f,f===onboarding?0:at)
+}
+
+// 最近一次功能变更。版本号取自各端发布记录，历史画板保留首版标记。
+const updated=new Map()
+const releaseOrder=data.versions.map(v=>v.id)
+for(const v of data.versions){
+ for(const name of v.features[data.product]){
+  if(!updated.has(name))updated.set(name,v.id)
+ }
+}
+for(const f of flows)f.version=updated.get(f.name)||latest.id
+function tagVersion(el,f){
+ el.dataset.version='V'+(f.version||updated.get(f.name)||current.id)
+}
+function menuItems(){
+ const list=$('#flowList'),query=$('.flowHead input').value.trim().toLowerCase()
+ list.replaceChildren()
+ let section,buttons
+ for(const f of flows){
+  if(releaseOrder.indexOf(f.version)<releaseOrder.indexOf(current.id))continue
+  if(!['V'+f.version,f.name,f.group,f.hint,...f.nodes.map(n=>n.label)].join(' ').toLowerCase().includes(query))continue
+  if(section!==f.group){
+   section=f.group
+   const title=document.createElement('h3');title.textContent=section
+   buttons=document.createElement('div');list.append(title,buttons)
+  }
+  const b=document.createElement('button')
+  b.textContent=f.name;tagVersion(b,f)
+  if(f===activeFlow)b.setAttribute('aria-current','true')
+  b.title='V'+f.version+' · '+f.nodes.map(n=>n.label).join(' → ')
+  b.onclick=()=>{
+   enterFeature(f)
   }
   buttons.append(b)
   if(f===onboarding||f===faceLogin)f.nodes.forEach(({label},i)=>{
    if(f===faceLogin&&i<2)return
-   if(query&&!f.name.includes(query)&&!label.includes(query))return
+   if(query&&!('v'+f.version).includes(query)&&!f.name.includes(query)&&!label.includes(query))return
    const jump=document.createElement('button')
+   tagVersion(jump,f)
    jump.textContent=(i+1)+' · '+label
    jump.onclick=()=>navigateFlow(f,i)
    buttons.append(jump)

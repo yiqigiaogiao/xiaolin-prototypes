@@ -27,6 +27,11 @@ iframe{height:calc(100% - 46px)}#mobile{display:flex;height:46px;justify-content
 #details details{border-top:1px solid #dce7f4;padding-top:14px;margin-top:20px}
 #details p{margin:7px 0 17px;line-height:1.85}#details b{color:#23486f}
 #details>strong{color:#1264d3}#details summary{font-weight:600}
+
+#catalog .changes{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+#catalog .changes a{margin:0;padding:5px 9px;border-radius:8px;background:#eef5ff;color:#155dbd;font-size:13px}
+#catalog .changes a:hover,#catalog .changes a[aria-current=true]{background:#226fe9;color:white}
+#catalog .changes a::after{content:' ›'}
 </style>
 <div id="mobile"><button onclick="showSide('catalog')">版本目录</button><b id="badge"></b><button onclick="openReleaseNotes()">页面说明</button></div>
 <iframe title="交互模拟器"></iframe><div id="veil" onclick="dismiss()"></div>
@@ -74,14 +79,42 @@ function scenario(label,run){
  button.onclick=()=>{dismiss();run()}
  $('#flowActions').append(button)
 }
+
+let generation=0
+function hasGuide(){return Array.isArray(current.entries[data.product])}
+function catalogItem(v){
+ const entries=v.entries[data.product]
+ const names=Array.isArray(entries)?entries:Object.keys(entries)
+ const href=name=>'#v'+v.id+'/'+encodeURIComponent(name)
+ const heading=(v===latest?'<em>最新</em>':'')+'<strong>V'+v.id+'</strong>'+v.title+'<br><time>'+v.date+'</time>'
+ const links=names.map(name=>'<a href="'+href(name)+'" aria-current="'+(location.hash===href(name))+'">'+name+'</a>').join('')
+ return '<a aria-current="'+(current===v)+'" href="'+href(names[0])+'">'+heading+'</a>'+
+ '<div class="changes">'+links+'</div><details '+(current===v?'open':'')+'><summary>更新说明</summary><ul>'+
+ v[data.product].map(t=>'<li>'+t+'</li>').join('')+'</ul></details>'
+}
+function showEntry(win){
+ const entries=current.entries[data.product]
+ const names=hasGuide()?entries:Object.keys(entries)
+ const name=names.find(t=>location.hash==='#v'+current.id+'/'+encodeURIComponent(t))
+ if(!name)return
+ if(hasGuide()){
+  const f=flows.find(f=>f.name===name)
+  if(f)enterFeature(f)
+ }else{
+  win.go(entries[name])
+  if(current.id==='1.1'&&tabletFlow)win.document.querySelector('[aria-label="设置"]')?.click()
+  describe(0,name,current[data.product].join(' '))
+ }
+}
 async function render(){
+ const token=++generation
  dismiss()
- current=data.versions.find(v=>location.hash==='#v'+v.id)||latest
+ current=data.versions.find(v=>location.hash.split('/')[0]==='#v'+v.id)||latest
  document.title=nameOfProduct+' · V'+current.id
  $('#badge').textContent=document.title
- hideMenu();$('#dock').hidden=current!==latest;document.body.classList.toggle('guided',current===latest)
+ hideMenu();$('#dock').hidden=!hasGuide();document.body.classList.toggle('guided',hasGuide())
  $('#product').textContent=nameOfProduct+' · 共 '+data.versions.length+' 个版本'
- $('nav').innerHTML=data.versions.map(v=>'<a aria-current="'+(current===v)+'" href="#v'+v.id+'">'+(v===latest?'<em>最新</em>':'')+'<strong>V'+v.id+'</strong>'+v.title+'<br><time>'+v.date+'</time></a><details '+(current===v?'open':'')+'><summary>更新说明</summary><ul>'+v[data.product].map(t=>'<li>'+t+'</li>').join('')+'</ul></details>').join('')
+ $('nav').innerHTML=data.versions.map(catalogItem).join('')
  describe(0,current.title,'选择页面中的功能继续，底部可查看可点区域。')
  const id=current.id
  let screen=data.screens[id]
@@ -96,10 +129,17 @@ async function render(){
    return
   }
  }
- if(current.id!==id)return
+ if(token!==generation)return
+ const frame=$('iframe')
+ frame.onload=()=>{
+  if(token!==generation||frame.contentDocument.querySelector('main')?.dataset.render!==String(token))return
+  frame.onload=null
+  showEntry(frame.contentWindow)
+ }
+ screen=screen.replace('<main','<main data-render="'+token+'"')
  $('iframe').srcdoc=screen.replace('ASSETS',()=>JSON.stringify(data.pics)).replace('<main','<style>body{background:transparent}</style><main')
 }
-$('nav').onclick=e=>{if(e.target.closest('a'))dismiss()}
+$('nav').onclick=e=>{const link=e.target.closest('a');if(link){dismiss();if(link.hash===location.hash){e.preventDefault();render()}}}
 
 
 // PAGE_GUIDE
@@ -121,7 +161,7 @@ function describe(step,title,tip){
   box.append(label,body)
  }
  $('#notes').scrollTop=0
- if(current!==latest)return
+ if(!hasGuide())return
  if(step===3&&data.product==='app')attachScan($('iframe').contentWindow.downloadCode())
  followFlow(step,title)
  if(data.product==='app'&&step){
@@ -131,7 +171,7 @@ function describe(step,title,tip){
  }
 }
 $('#share').onclick=async function(){
- const url=location.href.split('#')[0]+'#v'+current.id
+ const url=location.href.split('#')[0]+(location.hash.startsWith('#v')?location.hash:'#v'+current.id)
  try{await navigator.clipboard.writeText(url)}catch{
  let t=document.createElement('textarea');t.value=url;document.body.append(t);t.select();let ok=document.execCommand('copy');t.remove();if(!ok)return prompt('复制版本链接',url)}
  this.textContent='已复制 V'+current.id+' 链接';setTimeout(()=>this.textContent='复制版本链接',1800)

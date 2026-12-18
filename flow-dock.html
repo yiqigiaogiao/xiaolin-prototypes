@@ -1,6 +1,6 @@
 <section id="dock" hidden aria-label="操作流程">
  <div id="flowMenu" hidden>
-  <div class="flowHead"><strong>操作流程</strong><input type="search" placeholder="搜索功能或步骤" aria-label="搜索功能或步骤"><button id="flowClose" aria-label="收起目录">×</button></div>
+  <div class="flowHead"><strong>操作流程</strong><input type="search" placeholder="搜索功能、步骤或版本" aria-label="搜索功能、步骤或版本"><button id="flowClose" aria-label="收起目录">×</button></div>
   <div id="flowList"></div>
  </div>
  <div class="flowLine">
@@ -51,4 +51,9 @@ body.guided:has(#flowActions .faceChoice){--dock:152px}
 #flowActions button.faceChoice[aria-pressed=true]{background:#1769e0;border-color:#1769e0;color:white}
 #flowActions button.faceChoice[aria-pressed=true]::before{content:"✓";background:white;border-color:white;color:#1769e0}
 @media(max-width:420px){#flowActions button.faceChoice{padding:6px 8px;font-size:14px;gap:5px}}
+
+#flowList button[data-version],#dock #flowTitle[data-version]{position:relative;padding-right:44px;min-height:26px;line-height:22px}
+#flowList button[data-version]::after,#flowTitle[data-version]::after{content:attr(data-version);position:absolute;right:4px;top:2px;background:#dfebfd;color:#235baf;border-radius:5px;font:600 10px/16px Arial;padding:0 5px}
+#flowList button[aria-current]::after,#flowTitle[data-version]::after{background:#246fe2;color:white}
+.flowHead strong::after{content:'角标为最近更新版本';display:block;font-size:11px;font-weight:400;color:#536b89}
 </style>

@@ -36,7 +36,7 @@ python -m http.server 8789 --bind 127.0.0.1 --directory dist/tablet
 
 1. 将 app 与 tablet 中最近的页面模板各复制一份，例如 v1.2.html。未变更的一端沿用上一版内容。保留 ASSETS 占位符。
 2. 每端的 pictures.json 按图片编号共用。新增画面时使用新编号，保留历史编号及其内容。
-3. 将版本号、日期、标题和两端各自的更新说明加到 versions.json 首位。第一条是默认版本。
+3. 将版本号、日期、标题和两端各自的更新说明加到 versions.json 首位。第一条是默认版本。每端的 entries 配置版本卡片的直达入口，第一项为默认落点。支持流程的版本填流程名称数组，历史静态画板填名称到编号的映射。features 按端列出本次新增或实质更新的流程名称，与 flow.js 保持一致。角标按最新匹配版本显示，新增流程应同步登记。
 4. 运行 `node build.cjs`，测试左右栏、窄屏入口、历史版本和原型交互。版本链接使用 #v1.0 这样的片段。
 5. 执行 node build.cjs --pages 后核对 docs 目录。将源码和对应生成文件通过 PR 一并合并至 main 后，GitHub Pages 发布 docs 目录。本地演示服务单独更新。
 
