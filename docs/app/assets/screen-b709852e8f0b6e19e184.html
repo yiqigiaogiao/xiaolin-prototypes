@@ -1,0 +1,4265 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>小林智伴 · App 体验</title>
+<style>
+body{margin:0;height:100dvh;display:grid;place-content:center;justify-items:center;background:radial-gradient(ellipse at top,#d6eaff,#f6f8fc);font:14px "Microsoft YaHei",sans-serif;color:#29405d}
+main{width:min(100vw,430px,calc((100dvh - 90px)*.463));aspect-ratio:200/432;position:relative;overflow:hidden;border-radius:34px;box-shadow:0 0 0 6px #162236,0 20px 60px #21446d40;touch-action:pan-y;background:white}
+img{width:100%;height:100%;display:block;pointer-events:none}button{cursor:pointer;color:inherit;border:none;background:none;font:inherit}main button{position:absolute;border-radius:10px}main button:hover,main button:active,.show main button{background:#2680ff18;outline:1px dashed #2984ff99}
+footer{margin-top:20px;display:flex;align-items:center;gap:8px}footer button{padding:7px 12px;border-radius:20px;background:white}footer button:hover,.show #tip{background:#267cff;color:white}
+#msg{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);background:#162541ec;color:white;border-radius:16px;padding:10px 16px;white-space:nowrap;pointer-events:none;z-index:30}#msg:empty{display:none}
+#cam{position:absolute;overflow:hidden;left:5%;top:13.4%;width:90%;height:26.6%;border-radius:6%}#cam img{position:absolute;width:111.111%;height:375.94%;left:-5.55%;top:-50.38%;transition:transform .25s;transform-origin:50% 26.7%}
+main .toggle{background:#2681ff;border-radius:50px}main .off{background:#d7e0ef}.toggle:after{content:"";position:absolute;top:9%;height:82%;aspect-ratio:1;background:white;border-radius:50%;right:5%}.off:after{left:5%}
+@media(max-width:540px){main{width:min(100vw,calc((100dvh - 52px)*.463));border-radius:0;box-shadow:none}footer{margin-top:6px;font-size:12px}footer button{padding:6px 10px}}
+</style>
+<main id="app"></main><footer><button onclick="back()">‹ 返回</button><button onclick="go(10,2)">首页</button><button id="tip" onclick="document.body.classList.toggle('show')">可点区域</button><span>模拟体验</span></footer>
+<style>
+main{container-type:inline-size}
+#care{position:absolute;z-index:12;inset:0;background:linear-gradient(#cfe5ff,#f3f7fe 34%);color:#142b4a;font:3.65cqw/1.55 "Microsoft YaHei",sans-serif;overflow:auto;scrollbar-width:none;padding:6cqw 4cqw 12cqw}
+#care *{box-sizing:border-box}
+#care header{display:grid;grid-template-columns:1fr 5fr 1fr;align-items:center;text-align:center;font-size:5cqw;font-weight:bold;margin:1cqw 0 3cqw}
+#care button{position:static;cursor:pointer;font:inherit;font-weight:550;line-height:1.35;border:none;border-radius:2.6cqw;background:#ecf4ff;color:#1665d5;padding:2.2cqw 3cqw;min-height:8cqw}
+#care button:disabled{opacity:.45;cursor:default}
+#care .primary{background:#2478f9;color:white}
+#care .danger{color:#ca3947;background:#ffedf0}
+#care .wide{width:100%;margin:1.5cqw 0;padding:3cqw}
+#care .box{background:white;padding:3.4cqw;margin:2.7cqw 0;border-radius:4cqw;box-shadow:0 1cqw 4cqw #3265a309}
+#care .flex{display:flex;align-items:center;gap:2cqw;flex-wrap:wrap}
+#care .grow{flex:1;min-width:20cqw;overflow-wrap:anywhere}
+#care small{font-size:3.2cqw;color:#637998;display:block;margin:.8cqw 0}
+#care strong{font-size:4.15cqw}
+#care .avatar{background:#eaf3ff;color:#2678ee;font-size:5cqw;width:10cqw;height:10cqw;border-radius:50%;display:grid;place-items:center}
+#care h3{font-size:3.8cqw;margin:4cqw 0 2cqw}
+#care label{display:block;padding:1.6cqw 0}
+#care input,#care select{font:inherit;color:#163258;border:1px solid #dce9fc;padding:2.5cqw;border-radius:2cqw;background:#f6faff;width:100%;margin:1cqw 0}
+#care input[type=checkbox]{width:4cqw;height:4cqw;vertical-align:middle;accent-color:#2777ff;margin-right:2cqw}
+#care #err{position:sticky;bottom:0;background:#ffebed;color:#af2339;border-radius:2cqw;padding:2cqw}
+#care #err:empty{display:none}
+#care .tag{font-size:3.15cqw;color:#167359;background:#e2faf2;padding:1cqw 2cqw;border-radius:3cqw}
+#care .muted{filter:grayscale(1);color:#8491a2}
+#care .big{font-size:7cqw;color:#176eff;margin:1cqw 0}
+#care .pill{background:white;border-radius:6cqw;box-shadow:0 .4cqw 2cqw #5182c115}
+main button.careChip,#sheet button.careChip{background:#fff;border-radius:7cqw;box-shadow:0 .5cqw 2cqw #48709a20;color:#123355;font-size:3.6cqw;font-weight:650;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:0 1cqw}
+main button.careChip:disabled,#sheet button:disabled{background:#e8edf5e8;color:#657891;cursor:default}
+#care header button{background:none;color:#142b4a;font-size:7cqw;padding:0}
+#care .line{border-top:1px solid #ecf1fa;padding-top:2.4cqw;margin-top:2.4cqw}
+#care button:hover{filter:brightness(.96)}
+main{--accent:#1A75FA;--title:#0A2149;--text:#1A3057;--minor:#576680;--surface:#F3F7FF;--line:#DFE7F4;--success:#21A359;--side:4.267cqw;--card:4.8cqw;--action:13.333cqw;--radius:6.667cqw;--body:3.733cqw;--caption:3.2cqw;--section:4.267cqw;--heading:5.333cqw;--btn:4.267cqw;--off:#AAB5C8;--pale:#edf4ff}
+main:has(#sheet){--accent:#2877F3;--title:#16253B;--text:#142B50;--minor:#506887;--surface:#fff;--line:#DFE7F4;--success:#148C62;--side:4cqw;--card:3cqw;--action:11cqw;--radius:3cqw;--body:4cqw;--caption:2.625cqw;--section:3.875cqw;--heading:5.75cqw;--btn:4.125cqw;--off:#E8EEF7;--pale:#EAF3FF}
+#care{background:var(--surface);font:400 var(--body)/1.714 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);padding:4cqw var(--side) 8cqw;overscroll-behavior:contain}
+#care header{color:var(--title);font-size:var(--heading);line-height:1.4;min-height:11.733cqw;margin:0 0 3.2cqw}
+#care button{color:var(--accent);background:var(--pale);font-weight:500;min-height:10.667cqw;border-radius:3.2cqw;transition:filter .1s}
+#care button:active{filter:brightness(.86)}
+#care header button{font-size:0;background:transparent;min-height:11.733cqw;color:var(--title);justify-self:start;width:11.733cqw;margin-left:-3cqw}
+#care header button:before{content:"";display:inline-block;height:2.6cqw;width:2.6cqw;border:solid currentColor;border-width:0 0 .45cqw .45cqw;transform:rotate(45deg)}
+#care button.wide{border-radius:var(--radius);font-size:var(--btn);min-height:var(--action);line-height:1.5;padding:2cqw}
+#care .primary{background:var(--accent);color:white}
+#care button:disabled{opacity:1;background:var(--off);color:white}
+#care .danger{background:#ffedf0;color:#E8424F}
+#care .box{box-shadow:0 1.067cqw 3.2cqw #457ac70d;border-radius:var(--card);padding:4.267cqw;margin:3.2cqw 0}
+#care small{color:var(--minor);font-size:var(--caption);line-height:1.5}
+#care strong,#care h3{font-size:var(--section);color:var(--title);line-height:1.5}
+#care .line{border-color:var(--line)}
+#care input,#care select{border-radius:3.2cqw;border-color:var(--line);background:white;padding:3cqw;color:var(--text);min-height:12cqw}
+#care input:focus,#care select:focus{outline:1px solid var(--accent)}
+#care input[type=checkbox]{min-height:0;accent-color:var(--accent)}
+#care .big,#care .avatar{color:var(--accent)}
+#care .tag{color:var(--success)}
+#care .pill{border-radius:6cqw;border:1px solid var(--line);background:white}
+#care #err{color:#E8424F;background:#fff3f4}
+#care .progress{display:flex;gap:1cqw;margin-bottom:2cqw}
+#care .progress i{flex:1;height:1cqw;border-radius:1cqw;background:var(--line)}
+#care .progress .done{background:var(--accent)}
+#care .qr{display:block;width:51cqw;margin:1cqw auto;shape-rendering:crispEdges}
+#care .qr svg{width:100%;height:auto;display:block}
+#care .codes{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;margin:4cqw 0}
+#care .codes button{background:white;border:1px solid var(--line);padding:3cqw 0;color:var(--text);min-width:0}
+#care .codes .qr{width:41cqw}
+#care .codes small{color:var(--accent);font-weight:600}
+#care .qrLead{text-align:center;padding:4cqw;background:linear-gradient(110deg,#eaf3ff,#f5faff);border-radius:3cqw}
+#care .qrLead strong{font-size:4.5cqw}
+#care .qrLead small{font-size:3.3cqw}
+#care .readout{display:flex;align-items:center;justify-content:space-between;gap:2cqw;margin:2cqw 0;border-bottom:1px solid var(--line);padding-bottom:2cqw}
+#care .readout b{color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:.1cqw}
+#care .subtle{color:var(--minor);background:none;font-size:3.5cqw}
+#care .steps{margin:3cqw 0;padding:0;list-style:none;counter-reset:step}
+#care .steps li{display:flex;gap:2cqw;align-items:center;padding:1cqw 0;font-size:3.5cqw}
+#care .steps li:before{counter-increment:step;content:counter(step);color:var(--accent);background:var(--pale);width:5.4cqw;height:5.4cqw;border-radius:50%;text-align:center;line-height:5.4cqw;font-weight:700}
+main:has(#sheet) #care{line-height:1.5}
+main:has(#sheet) #care header{font-weight:500;line-height:1.5}
+main:has(#sheet) #care header button{width:8.5cqw;min-height:8.5cqw;margin-left:0;color:var(--text);background:var(--pale)}
+main:has(#sheet) #care button{font-weight:700;border-radius:2.5cqw;min-height:8.5cqw}
+main:has(#sheet) #care button.wide{border-radius:3cqw;min-height:11cqw}
+main:has(#sheet) #care button:disabled{color:#4E688C}
+main:has(#sheet) #care .box{box-shadow:none;border:1px solid var(--line);padding:3cqw}
+main:has(#sheet) #care input:not([type=checkbox]),main:has(#sheet) #care select{background:#f5f8fc;border-radius:2.75cqw;min-height:9.5cqw;padding:2cqw}
+main button.careChip,#sheet button.careChip{font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--text);box-shadow:0 1cqw 3cqw #457ac70d}
+#sheet button.careChip{border-radius:2.5cqw;font-size:3.5cqw;background:#EAF3FF;color:#142B50}
+#sheet button:disabled{background:#E8EEF7!important;color:#4E688C!important}
+#toast{z-index:15;pointer-events:none}
+
+#panel:not(.music) article{font:500 4cqw/1.5 "Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--text);border-radius:4.75cqw;width:88%}
+#panel article h2{font-size:4.5cqw;color:var(--title)}
+#panel:not(.music) article button{border-radius:3cqw;min-height:11cqw;padding:2cqw;background:var(--pale);color:var(--accent);font-size:4.125cqw;font-weight:700}
+#panel:not(.music) article button:last-child{background:var(--accent);color:white}
+#panel.music .primary,#panel.music .go{background:var(--accent);color:white}
+#sheet button.pair{background:#fff;display:flex;align-items:center;justify-content:space-evenly;font-size:3.5cqw;color:var(--text);font-weight:700}
+#sheet .pair .qr{display:block;width:38cqw;shape-rendering:crispEdges}
+#sheet .pair svg{display:block;width:100%;height:auto}
+#care .codes button{padding:3cqw 0}
+#care .codes .qr{max-width:100%}
+#care button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#panel.music article{color:var(--text);font:500 4cqw/1.5 "Noto Sans SC","Microsoft YaHei",sans-serif}
+#panel.music button.wide{min-height:11cqw;font-size:4.125cqw;border-radius:3cqw;padding:2cqw}
+#panel.music button:disabled{background:var(--off);color:#4E688C}
+#panel.music button.primary:not(:disabled),#app .toggle:not(.off){background:var(--accent)}
+#panel.music .sample,#panel.music .chosen{background:var(--pale)}
+#panel.music .tabs .active,#panel.music .chosen{color:var(--accent)}
+#sheet .sw.off{background:#C6CDD7}
+#app .toggle.off{background:#DFE7F4}
+@media(prefers-reduced-motion:reduce){#care button{transition:none}}
+
+.artboard{position:absolute;inset:0;z-index:18;background:#fff center/100% 100% no-repeat;color:var(--text);font:400 var(--body)/1.4 "Noto Sans SC","Microsoft YaHei",sans-serif}
+main .artboard button{border:0;background:transparent;border-radius:3cqw;margin:0;padding:0;cursor:pointer}
+main .artboard button.paint{background:var(--accent);color:white;font-size:var(--btn);font-weight:700}
+.artboard button:focus-visible,.show .artboard button{outline:2px dashed #2476ef;outline-offset:-2px}
+.artboard input,.artboard .value{display:flex;align-items:center;background:white;border:0;margin:0;padding:0 2cqw;color:var(--text);font:inherit;border-radius:2cqw}
+.artboard .heading{font-size:5.5cqw;justify-content:center;font-weight:700;background:#e9eff7}
+.artboard .note{background:white;justify-content:center;font-size:3cqw;color:var(--minor)}
+.artboard .plain{background:#f3f7ff;text-align:center;justify-content:center}
+.artboard .warn{background:white;color:#df3342;justify-content:center;font-size:3cqw}
+.artboard .code svg{width:100%;height:100%}
+#care.reference{background:linear-gradient(#dfedff,#f3f6fa 48cqw);padding-top:0}
+#care.reference header{position:relative;background-position:center top;background-size:100% auto;background-repeat:no-repeat;height:25cqw;margin:0 calc(-1 * var(--side)) 0}
+main:has(#sheet) #care.reference header{height:18cqw}
+main:has(#sheet) #care.reference{background:linear-gradient(120deg,#f0f6f0,#e2e9fb 33cqw,#fff 105cqw)}
+#care.reference header button.artBack{background:none;position:absolute;top:25%;left:0;height:75%;width:15%;margin:0}
+#care.reference header .artBack:before{display:none}
+#care .refSearch{display:flex;gap:2cqw;margin:0 0 3cqw;align-items:center}
+#care .refSearch input{background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%236b8ab7' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E") no-repeat 3cqw center/4cqw;border:none;min-height:11cqw;height:11cqw;padding-left:9cqw;flex:1;min-width:0;margin:0}
+#care .refSearch button{font-size:6cqw;min-width:11cqw;height:11cqw;padding:0;border-radius:3cqw}
+main:has(#sheet) #care .refSearch button{font-size:3.5cqw;min-width:21cqw}
+#care.reference .box{margin:2.2cqw 0;border-radius:3.5cqw}
+#care.reference .box[hidden],#care.reference small[hidden]{display:none}
+.artboard .grey{background:#f1f1f1;justify-content:center;border-radius:6cqw}
+.artboard .welcome{background:#f0f4f2;justify-content:flex-start}
+.artboard .check{background:var(--accent);color:white;justify-content:center;font-weight:700;font-size:3cqw}
+.artboard .qr svg{width:100%;height:100%;display:block}
+.artboard .qr{display:block;width:100%;height:100%}
+.artboard .paint:disabled{opacity:.6}
+.artboard .rowLabel{padding-left:3.5cqw;font-size:3.5cqw;color:#647c9d}
+.artboard select{background:white;color:var(--text);border:0;border-radius:2cqw;padding:0 2cqw;font:inherit}
+.artboard .verified,.artboard button.soft{background:#eaf3ff;color:var(--accent);justify-content:center;font-size:3.5cqw}
+.artboard button.soft{font-weight:600}
+.artboard *{box-sizing:border-box}
+#care .segmented{padding:1.1cqw;border-radius:3.2cqw;background:white;gap:1cqw;margin:3cqw 0}
+#care .segmented button{flex:1;min-height:8cqw;padding:1.5cqw;border-radius:2.4cqw}
+#care .segmented button:not(.primary){background:transparent;color:var(--minor)}
+#care.reference[data-art="紧急联系人"] .box .avatar{background:#eaf3ff;border-radius:50%}
+#care.reference[data-art="用户管理"] .box:has(.primary),#care.reference[data-art="切换登录用户"] .box:has(.primary){border:1px solid var(--accent)}
+#care.reference .box .line button{min-height:8cqw;padding:1.4cqw 2.1cqw}
+#care.reference .box .line{padding-top:2cqw;margin-top:2cqw}
+#care.reference .box .grow small{overflow-wrap:anywhere}
+#care.reference[data-art="健康监测"] .big{font-size:5.6cqw}
+#sheet .reminderBody{position:absolute;inset:29cqw 0 0;overflow:auto;background:linear-gradient(125deg,#f5f9f4,#e6eefa 52%,white);padding:1.5cqw 4cqw 7cqw;color:#142b50;font:500 3.6cqw/1.5 "Noto Sans SC","Microsoft YaHei",sans-serif}
+#sheet .reminderSearch{position:absolute;left:11.5%;top:19.2cqw;width:58%;height:7.9cqw;font-size:3.5cqw;padding:0;border:0;margin:0}
+#sheet .reminderAdd{top:18cqw;right:3%;width:23%;height:10cqw}
+#sheet .reminderBody button{position:static;background:#eaf3ff;color:#2877f3;font-weight:700;font-size:3.4cqw;padding:1.2cqw 3cqw;border-radius:2cqw}
+#sheet .reminderBody .active{background:#2877f3;color:white}
+#sheet .rtabs{display:flex;background:white;border-radius:6cqw;padding:.7cqw}
+#sheet .rtabs button{flex:1;background:white;border-radius:6cqw;color:#506887}
+#sheet .ritem{display:grid;grid-template-columns:1fr auto;gap:1cqw;background:white;border-radius:3cqw;margin:2cqw 0;padding:2.6cqw;align-items:center}
+.ritem small{grid-column:1/-1;color:#506887}
+.ritem strong{font-size:4cqw;overflow-wrap:anywhere}
+.ritem span{color:#995814;background:#fff3e2;border-radius:2cqw;width:max-content;padding:.4cqw 2cqw;font-size:3cqw}
+.ritem span.ok{color:#148c62;background:#eafaf3}
+.artboard .rtitle{justify-content:center;font-weight:700;font-size:4.3cqw}
+.artboard input[type=time]{font-size:5cqw;text-align:center;background:#f0f5ff;color:#2877f3}
+#sheet .quietTime{background:white;display:grid;grid-template-columns:1fr 1fr;text-align:left;gap:2cqw;padding:2cqw;color:#142b50}
+.quietTime span{background:#f2f6ff;border-radius:2cqw;padding:1cqw 2cqw}
+.quietTime b{display:block;font-size:4.3cqw;color:#2877f3}
+.quietTime span:last-child{grid-column:1/-1;background:white}
+.quietDot{position:absolute;right:6%;top:32%;width:6cqw;height:6cqw;border-radius:50%;box-sizing:border-box;background:white;border:1px solid #9eb3ce;outline:1.1cqw solid #f1f5fe}
+.quietDot.chosen{box-shadow:inset 0 0 0 1cqw white;background:#2877f3}
+
+#care.switching{display:flex;flex-direction:column;justify-content:flex-end;background:rgba(10,26,51,.4);padding:0;overflow:hidden}
+#care.switching>header{display:none}
+#care.switching .deviceSheet{background:#fff;border-radius:6cqw 6cqw 0 0;padding:6cqw 4.267cqw 4cqw;display:flex;flex-direction:column;max-height:86%;min-height:56%}
+#care.switching .deviceList{margin:4cqw 0;overflow:auto;flex:1}
+#care .deviceOption{padding:2.5cqw 1.8cqw;display:grid;grid-template-columns:13cqw minmax(0,1fr) auto auto;align-items:center;gap:1.4cqw;border-radius:3.2cqw;background:#f6f9fe;margin-bottom:3cqw;border:1px solid transparent;cursor:pointer}
+#care .deviceOption.selected{background:#edf5ff;border-color:var(--accent)}
+#care .deviceOption button{min-height:9cqw;padding:1.5cqw;font-size:3.25cqw}
+#care .deviceOption .robotName{background:transparent;text-align:left;padding:0;font-size:3.7cqw;font-weight:700;overflow-wrap:anywhere;color:var(--text)}
+#care .selected .robotName{color:var(--accent)}
+.robotPic{height:13cqw;background-size:246% auto;background-position:50% 9%;border-radius:2.4cqw}
+#care .role,.robotChip em{font-size:2.95cqw;color:#1762ca;font-style:normal;font-weight:500;white-space:nowrap;background:#e3f0ff;border-radius:1.4cqw;padding:.6cqw 1cqw}
+main .robotChip{display:flex;align-items:center;gap:1cqw;justify-content:center}
+.robotChip span{overflow:hidden;text-overflow:ellipsis}
+main button.previewExit{z-index:4;right:4%;top:1%;padding:1.4cqw 3cqw;color:#fff;background:#1756ae;font:600 3cqw/1.4 "Microsoft YaHei",sans-serif;border-radius:5cqw}
+main .blocked{background:#f3f7ffb8;cursor:not-allowed}
+main .privacyCover{position:absolute;top:69%;left:4%;width:92%;height:19%;display:grid;place-items:center;background:#edf3fb;color:#576680;font-size:4cqw;border-radius:4cqw}
+#care .grants{padding:2cqw 3cqw;background:#f4f8ff;border-radius:3cqw}
+#care .grants summary{cursor:pointer;color:var(--accent);font-size:3.65cqw;font-weight:600;padding:1.5cqw 0}
+#care .grants h3{margin:3cqw 0 1cqw;color:var(--minor);font-size:3.3cqw}
+#care .grants label{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dfe7f4;min-height:11.75cqw}
+#care .grants input{appearance:none;background:#c3cedf;width:11.2cqw;height:6.4cqw;padding:.6cqw;border-radius:4cqw;border:0;cursor:pointer}
+#care .grants input:after{content:"";display:block;width:5.2cqw;height:5.2cqw;border-radius:50%;background:white}
+#care .grants input:checked{background:#1a75fa}
+#care .grants input:checked:after{margin-left:4.8cqw}
+.artboard .threshold-track{border-radius:100px;pointer-events:none}
+.artboard .threshold-value{justify-content:center;background:#e6eefb;font-size:3cqw;padding:0;pointer-events:none}
+.artboard .threshold-value[hidden]{display:none}
+.artboard input.threshold-slider{appearance:none;background:transparent;padding:0;pointer-events:none}
+.artboard input.threshold-slider::-webkit-slider-runnable-track{background:transparent}
+.artboard input.threshold-slider::-webkit-slider-thumb{appearance:none;width:6.8cqw;height:6.8cqw;border-radius:50%;background:transparent;pointer-events:auto;cursor:grab}
+.artboard input.threshold-slider.threshold-visible::-webkit-slider-thumb{background:white;box-shadow:0 1px 3px #13345f40}
+.artboard input.threshold-slider:focus-visible::-webkit-slider-thumb{outline:2px solid #2476ef}
+main .artboard button.threshold-save{border-radius:3.2cqw}
+main .artboard button.threshold-save:disabled{opacity:1;background:#e9eef8;color:#536b88;cursor:default}
+.artboard .threshold-change{background:#eef5fb;justify-content:flex-end}
+.artboard .threshold-summary{justify-content:center;font-size:3.3cqw}
+main button.wardPicker span{overflow:hidden;text-overflow:ellipsis}
+main button.wardPicker{display:flex;align-items:center;justify-content:center;gap:1.6cqw;background:white;font:500 var(--body)/1.7 "Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--title);white-space:nowrap}
+main button.wardPicker:after{content:"";width:1.45cqw;height:1.45cqw;border:solid currentColor;border-width:0 .45cqw .45cqw 0;transform:translateY(-15%) rotate(45deg)}
+main button.hardwareCard span{position:absolute;left:35%;top:23%;height:54%;width:52%;background:#f8f8ff;color:#152d50;display:grid;place-items:center;white-space:nowrap;font:600 3.35cqw "Microsoft YaHei",sans-serif}
+#care.reference header.hardwareHeader span:first-of-type{visibility:visible!important;position:absolute;inset:44% 21% 6%;display:grid;place-items:center;background:linear-gradient(#cfe5fc,#deedfd);font-size:4.55cqw}
+.artboard .deviceTitle{background:linear-gradient(#d3e7fd,#deedfd);justify-content:center;font-size:5.25cqw;font-weight:bold}
+.artboard.hardwareList input{padding:0;font-size:3.6cqw}
+.artboard.hardwareList input::placeholder{color:#8499b5}
+main .hardwareList button[aria-pressed],main .monitorPage button[aria-pressed]{background:white;color:#475e7e;font-size:3.45cqw;border-radius:6cqw}
+main .hardwareList button[aria-pressed=true],main .monitorPage button[aria-pressed=true]{background:#307fff;color:white}
+.hardwareRows{overflow:auto;scrollbar-width:none;background:#f4f5f7;color:#72839b;text-align:center;padding-top:2.5cqw}
+.hardwareRows article{position:relative;height:32cqw;margin:0 4cqw 2.7cqw;border-radius:4cqw;background-size:100cqw auto;box-shadow:0 1cqw 4cqw #314e710d;cursor:pointer;text-align:left}
+main .hardwareRows .hwName,.hardwareRows .hwInfo{position:absolute;left:31%;background:white;width:45%;top:12%;height:32%;color:#222;font-size:3.7cqw;font-weight:600;text-align:left;padding-left:1cqw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hardwareRows .hwInfo{top:44%;height:44%;font-size:3.1cqw;color:#666;line-height:1.9;font-weight:400}
+.hardwareRows .hwState{position:absolute;top:17%;right:4%;background:#dcffed;color:#0c9e55;font-size:3.35cqw;width:20%;text-align:center;line-height:8cqw;border-radius:1.6cqw}
+.hardwareRows .offline{background:#ffeded;color:#eb4545}
+main .hardwareRows .hwSync{right:3%;bottom:10%;background:white;color:#287aff;font-size:3.35cqw;width:24%;height:33%}
+.hardwareRows .hwSync:disabled{color:#8294af}
+.hwIcon{position:absolute;left:3%;top:8%;width:27%;height:84%;background:#f6f9ff;display:grid;place-items:center}
+.artboard .watchName{background:#e5effe;border-radius:0;font-size:3.5cqw}
+.artboard .watchValue{padding:0;font-size:4.6cqw;font-weight:bold}
+main .artboard .unbindWatch{background:white;color:#d63946;font-size:4cqw}
+.artboard .dateLabel,.artboard .monitorEmpty{justify-content:center;color:#287aff;padding:0}
+.artboard .monitorEmpty{color:#788da8}
+.artboard.monitorPage select{background:#f2f5f9;color:#237aff;font-size:3.6cqw;padding:0;appearance:none}
+main .monitorPage button.metricTab[aria-pressed]{color:#20334e;background:transparent;border-radius:0}
+main .monitorPage button.metricTab[aria-pressed=true]{border-bottom:solid .7cqw #1877ff}
+.metricPlot{background:white;padding:2cqw;font-size:3.8cqw}
+.metricPlot div{font-size:8cqw;color:#1478ff;font-weight:600}
+.metricPlot small{font-size:3.6cqw}
+.metricPlot p{color:#7387a4}
+.metricPlot svg{width:100%;max-height:44%;background:repeating-linear-gradient(white 0 6cqw,#e5efff 6cqw 6.2cqw)}
+main .artboard .metricPlot button{left:3%;bottom:0;width:94%;height:10cqw;text-align:left;color:#1877ff;border-top:1px solid #edf3fc;border-radius:0}
+.artboard .watchValue{font-size:3.2cqw;white-space:pre-line;line-height:1.6;padding:0 1cqw;border-radius:0}
+main .artboard button.watchSync{color:#1877ff;font-size:3.6cqw}
+.artboard .chartTime{background:#287cf7;color:white;font-size:2.6cqw;justify-content:center;padding:0;border-radius:0}
+.metricPlot .pressure{display:flex;gap:3%;font-size:3cqw;margin:2cqw 0;color:#1b3353}
+.metricPlot .pressure span{background:#e6efff;border-radius:2.6cqw;padding:1.5cqw 3cqw;width:48%;font-weight:400}
+.metricPlot .pressure span+span{background:#fff2e9}
+.metricPlot .pressure b{font-size:6.5cqw;color:#1877ff}
+.metricPlot .pressure span+span b{color:#ff8125}
+.metricPlot section{font-size:3.2cqw;text-align:center;padding:1cqw 0}
+.metricPlot:has(.pressure) svg{max-height:39%}
+
+main button.robotTarget span{position:absolute;bottom:0;left:5%;width:90%;height:16%;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:linear-gradient(90deg,transparent,#f3f9ff 18%,#f3f9ff 82%,transparent);font:700 5.1cqw/1.65 "Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--title)}
+main button.robotTarget span:after{content:"";display:inline-block;width:1.6cqw;height:1.6cqw;border:solid var(--minor);border-width:0 .45cqw .45cqw 0;transform:rotate(45deg);vertical-align:middle;margin:0 0 1cqw 2cqw}
+#care.switching .wardSheet{min-height:auto}
+#care .wardSheet h3{margin:0;font-size:4.8cqw;line-height:1.45}
+#care button.wardRow{width:100%;display:flex;align-items:center;gap:3.2cqw;background:white;color:var(--text);text-align:left;padding:3.2cqw;font-size:var(--body);font-weight:500;border-radius:3.2cqw}
+#care button.wardRow[aria-pressed=true]{background:var(--surface);color:var(--accent)}
+#care button.wardRow[aria-pressed=true]:after{content:"✓";margin-left:auto;font-size:5cqw}
+#care .wardRow small{margin:0;font-size:var(--caption);font-weight:400}
+main .accountRows{position:absolute;inset:0;background-color:var(--surface);background-position:center -54cqw;background-size:100% 216cqw;background-repeat:no-repeat;clip-path:inset(18% 0 12%);pointer-events:none}
+main .accountRows:after{content:"";position:absolute;inset:61.5% 0 0;background:linear-gradient(#f8fbff,var(--surface) 20%,#f8fbff)}
+#care.switching .wardSheet{min-height:47%;max-height:70%;padding-top:4cqw}
+.wardHeader{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center}
+#care .wardHeader button{background:transparent;padding:0;font-size:3.7cqw}
+#care .wardClose{justify-self:end}
+.wardGroup+.wardGroup{border-top:1px solid #e8eef6;margin-top:2cqw;padding-top:2cqw}
+.wardGroupName{color:#506887;padding:1.5cqw 2cqw}
+#care .wardRow{width:100%;display:flex;align-items:center;gap:2cqw;text-align:left;background:white}
+#care .wardRow.active{background:#eaf3ff}
+#care .wardRow.active:after{content:"✓";margin-left:auto;color:var(--accent);font-weight:700}
+#care.managedPage{background:linear-gradient(#d4e9ff,#f3f5f7 28%);display:flex;flex-direction:column}
+.managedDevice{background:white;border-radius:4cqw;margin:1.5cqw 0;padding:3cqw}
+.managedDevice .robotPic{display:block;width:15cqw}
+.deviceActions{display:flex;justify-content:center;gap:4cqw;border-top:1px solid #edf1f7;margin-top:2cqw;padding-top:1cqw}
+#care.managedPage>.primary.wide{margin-top:auto}
+
+#care.switching .wardSheet{position:relative;padding-top:6.5cqw;min-height:47%;max-height:75%}
+.wardSheet::before{content:"";position:absolute;top:2.5cqw;left:46%;width:8%;height:1cqw;border-radius:8px;background:#dbe4ef}
+#care .wardClose{color:#607792;font-size:6cqw}
+#care .wardRow .wardPortrait{width:9cqw;height:9cqw;border-radius:50%;object-fit:cover;flex:none}
+#care .wardRow.active:after{display:grid;place-items:center;width:6cqw;height:6cqw;border-radius:50%;background:#2583f7;color:#fff;font-size:3.5cqw}
+#care.managedPage .robotPic{height:14cqw;width:17cqw;background-size:contain;background-position:center;background-repeat:no-repeat}
+#care.managedPage>.primary.wide{margin-top:auto;flex:none;width:100%}
+
+.phoneOptions{background:white;border-radius:5cqw 5cqw 0 0;padding:0 4.3cqw;color:#192e50;text-align:center;box-sizing:border-box}
+.phoneOptions strong{display:block;line-height:18cqw;font-size:4.3cqw}
+main .phoneOptions button{position:static;display:flex;align-items:center;justify-content:space-between;width:100%;height:15cqw;background:#f4f5f9;color:#304361;padding:0 4cqw;border-radius:3cqw 3cqw 0 0;font-size:3.8cqw}
+main .phoneOptions button:last-child{border-top:1px solid #e5e9ef;border-radius:0 0 3cqw 3cqw}
+main .phoneOptions button:first-of-type{position:absolute;top:6cqw;right:4.5cqw;width:6cqw;height:6cqw;border-radius:50%;justify-content:center;padding:0;color:#8a9ab0;font-size:5cqw}
+#care.addressBook header span:first-of-type{visibility:visible!important;position:absolute;inset:44% 22% 0;display:grid;place-items:center;background:linear-gradient(#cde6ff,#deefff);font-size:4.5cqw}
+#care.addressBook .refSearch{margin-top:3.6cqw}
+#care.addressBook .refSearch input{height:13cqw;border-radius:4cqw}
+#care.addressBook .refSearch button{height:13cqw;min-width:13cqw;border-radius:4cqw}
+#care.addressBook .contactItem{display:flex;align-items:center;padding:0 4cqw;height:20cqw;margin:0;border-radius:0;box-shadow:none;border-bottom:1px solid #edf2fa}
+#care.addressBook .contactItem:not(.contactItem + .contactItem){border-radius:4cqw 4cqw 0 0;margin-top:3cqw}
+#care.addressBook .contactItem:not(:has(+ .contactItem)){border-radius:0 0 4cqw 4cqw}
+#care.addressBook .contactInfo{flex:1;display:flex;align-items:center;gap:3cqw;padding:0;background:none;color:#162d4b;text-align:left;font-size:4.25cqw}
+#care.addressBook .contactInfo small{display:block;font-size:3.45cqw;color:#7d90aa}
+#care.addressBook .avatar{width:14cqw;height:14cqw;border-radius:50%;object-fit:cover}
+#care.addressBook .grip{background:none;color:#a4b4ca;touch-action:none;cursor:grab;font-size:4cqw}
+#care.addressBook .status{background:#fff3df;color:#b87512;padding:.8cqw 2cqw;border-radius:2cqw;font-size:3cqw}
+#care.addressBook:has(.segmented button:nth-child(2).primary) .contactItem{margin:3cqw 0;border-radius:4cqw}
+#care.addressBook .contactItem{touch-action:pan-y;overflow:hidden}
+#care.addressBook .eraseContact{display:none}
+#care.addressBook .revealed .eraseContact{display:block;background:#ff474d;color:white;height:100%;border-radius:0;margin:0 -4cqw 0 2cqw}
+
+main .padHealth button.healthManage{color:#126eea;background:transparent;font-size:3.5cqw}
+.padHealth .value.healthSource{background:transparent;justify-content:center;color:#566d8b;font-size:3.35cqw}
+.padHealth .metricPlot,.padHealth .monitorEmpty,.padHealth .healthHistory{border-radius:4cqw;box-shadow:0 1cqw 4cqw #35618a0a;background:white}
+.padHealth .metricPlot{padding:3cqw;box-sizing:border-box}
+.padHealth .metricPlot p{font-size:3.3cqw}
+.padHealth .healthHistory{overflow:auto;padding:2cqw 4cqw 11cqw;box-sizing:border-box}
+.padHealth .healthHistory div{display:flex;justify-content:space-between;font-size:3.5cqw;line-height:10cqw;border-bottom:1px solid #edf2fa}
+.padHealth .healthHistory strong{color:#1877ff}
+main .padHealth .metricPlot button{position:absolute;font-size:3.5cqw}
+.padHealth .metricPlot:has(.pressure) svg{max-height:33%}
+.padHealth .metricPlot svg{display:block;max-height:39%}
+.padHealth .metricPlot .pressure{margin:1cqw 0}
+main .padHealth .healthHistory+button.healthManage{background:white}
+</style>
+<script>
+const Care=(()=>{
+const pad=!!document.querySelector('#sheet'),root=document.querySelector('main'),key='xiaolin-v14-demo-2'
+const newPerson=(id,name,dev,phone,contacts=[])=>({id,name,dev,phone,contacts,auto:true,logs:[],hw:[],reports:[],limits:{},face:false})
+function seed(){
+ const people=[newPerson(1,'刘美华',1,'13800000001',[1,2,4]),newPerson(2,'吴大勇',1,'13800000002',[2,3]),newPerson(3,'赵春梅',2,'13800000003',[3,1]),newPerson(4,'陈建国',3,'13800000004',[1,5,6])]
+ people.forEach((p,i)=>{p.hw=['智能手表 S'+p.id];p.stats=[[98,126,76,5280,186,1.29],[97,119,72,3110,121,2.1],[99,123,69,4506,163,2.8],[96,128,78,6023,203,3.2]][i];p.logs=[{text:['SOS 按键','跌倒检测','语音求助','SOS 按键'][i]+' · 已接听',time:'昨天 10:20',sos:true}];p.alert=['体征异常','姿态异常','跌倒监测','设备离线'][i]})
+ return {devs:[{id:1,name:'客厅小林',admin:true,def:1},{id:2,name:'卧室小林',admin:true,def:3},{id:3,name:'花园小林',admin:false,def:4}],people,contacts:['大女儿','二女儿','小儿子','邻居王姐','小林同学','小张'].map((name,i)=>({name,id:i+1,phone:'1390000000'+(i+1),status:['已通过','已通过','已通过','审核中','草稿','未通过'][i],style:['温柔','开朗','沉稳'][i%3]})),app:1,pad:1,view:{1:1,2:3,3:4},login:{1:1,2:3,3:4},persona:{},removed:[]}
+}
+function read(){
+ let data
+ try{data=JSON.parse(localStorage.getItem(key))}catch{}
+ data??=seed()
+ if(!data.hardwareRevision){
+ if(data.devs.some(d=>d.id===3&&!d.admin)&&!data.people.some(p=>p.phone==='13800000005'))data.people.push(newPerson(5,'孙秀兰',3,'13800000005',[1,2]))
+ for(const p of data.people)for(const name of p.hw)instrument(p,name)
+ data.hardwareRevision=1
+ }
+ return data
+}
+let D=read(),route=null,actions=[],callTimer,call=null
+let relay
+const peer='http://'+parent.location.hostname+':8788'
+function save(){try{const data=JSON.stringify(D);localStorage.setItem(key,data);relay?.contentWindow.postMessage(data,peer)}catch{}}
+if(pad&&parent.location.port==='8789'&&['localhost','127.0.0.1','192.168.30.5'].includes(parent.location.hostname)){
+ relay=document.createElement('iframe');relay.hidden=true;relay.src=peer+'/?careRelay=1'
+ window.addEventListener('message',e=>{
+ if(e.origin!==peer||e.source!==relay.contentWindow)return
+ if(e.data===null)return save()
+ if(typeof e.data!=='string'||localStorage.getItem(key)===e.data)return
+ localStorage.setItem(key,e.data);sync()
+ })
+ document.body.append(relay)
+}
+const current=()=>D.devs.find(d=>d.id===(pad?D.pad:preview?.device??D.app)),members=d=>D.people.filter(p=>p.dev===d?.id&&(accountFor(d)==null||p.contacts.includes(accountFor(d)))),person=()=>members(current()).find(p=>p.id===(preview?.person??(pad?D.login:D.view)[current()?.id]))||members(current())[0],admin=()=>!pad&&!preview&&!!current()?.admin,write=()=>pad||admin(),contact=id=>D.contacts.find(c=>c.id===id),owner=p=>D.devs.find(d=>d.id===p?.dev)
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const short=p=>esc(p?.name||'未选择'),code=d=>'XL-2026-'+String(d?.id||0).padStart(4,'0')
+const q=s=>document.querySelector('#care '+s)
+function close(){root.querySelectorAll('.artboard').forEach(el=>el.remove());setupPage=null;clearTimeout(callTimer);document.getElementById('care')?.remove();route=null;actions=[]}
+function repaint(){
+ const y=pad?view.scrollTop:0
+ close();go(page,pad?true:1)
+ if(pad)view.scrollTop=y
+}
+// Preserve the actual caller, including its search, tab, form and scroll state.
+function caller(samePage){
+ const screen=document.getElementById('care')
+ if(!screen||screen.hidden)return repaint
+ if(screen.dataset.screen===samePage)return route||repaint
+ const previous=route,handlers=actions,y=screen.scrollTop,step=setupPage
+ const restoreNotes=parent.captureNotes()
+ return ()=>{
+  close()
+  actions=handlers;route=previous;setupPage=step
+  screen.hidden=false;root.append(screen);screen.scrollTop=y
+  restoreNotes()
+ }
+}
+function exit(){close();if(pad)home();else go(10,2)}
+function btn(label,fn,cls=''){let i=actions.push(fn)-1;return '<button class="'+cls+'" data-act="'+i+'" '+(!fn?'disabled':'')+'>'+esc(label)+'</button>'}
+const box=(s,cls='')=>'<div class="box '+cls+'">'+s+'</div>',flex=s=>'<div class="flex">'+s+'</div>',hint=s=>'<small>'+s+'</small>',title=s=>'<h3>'+s+'</h3>',wide=(s,f)=>btn(s,f,'primary wide'),line=s=>'<div class="line">'+s+'</div>'
+const info=(s,t='')=>'<div class="grow"><strong>'+esc(s)+'</strong>'+hint(esc(t))+'</div>'
+const avatar=s=>'<span class="avatar">'+esc(s.slice(-1))+'</span>'
+const input=(id,label,v='',max=16)=>'<label>'+label+'<input autocomplete="off" maxlength="'+max+'" id="'+id+'" value="'+esc(v)+'"></label>'
+const value=id=>q('#'+id).value.trim(),err=s=>{q('#err').textContent=s;q('#err').scrollIntoView({block:'nearest'})}
+function show(name,body,prev=repaint){
+ close();route=prev
+ parent.explainPage(name)
+ let el=document.createElement('section');el.id='care';el.dataset.screen=name;el.addEventListener('click',e=>{e.stopPropagation();let b=e.target.closest('[data-act]');if(b)actions[b.dataset.act]?.()})
+ el.onpointerdown=el.onpointerup=e=>e.stopPropagation()
+ el.innerHTML='<header>'+btn('‹',prev)+'<span>'+name+'</span><span></span></header>'+body()+'<div id="err" role="alert"></div>'
+ el.querySelector('#err').setAttribute('role','alert');el.querySelector('header button').setAttribute('aria-label','返回上级');root.append(el);referenceHeader(el,name,prev)
+}
+function confirmIt(name,s,fn,prev){show(name,()=>box(s)+wide('确认',fn)+btn('取消',prev,'wide'),prev)}
+function scope(){
+ if(pad)return info(person()?.name||'本人','当前登录')
+ return flex((allowed('devices')?btn(current()?.name||'绑定设备',()=>devices(caller()),'pill'):'')+(allowed('users')?btn('查看 · '+(person()?.name||'选择用户')+' ⌄',()=>users(caller()),'pill'):'')+hint(roleOf(current())))
+}
+function samplePhone(){
+ let n=13900001000
+ while([...D.contacts,...D.people].some(x=>x.phone===String(n)))n++
+ return String(n)
+}
+function rename(d){const prev=caller();show('修改设备名称',()=>box(input('name','设备名称',d.name,10))+wide('保存',()=>{d.name=value('name')||d.name;save();manageDevices()}),prev)}
+function removeDevice(d){confirmIt('移除设备','移除 '+short(d)+' 后将无法接收该设备的紧急呼叫。设备侧名单、面容与记录将清空，个人历史及硬件仍归本人。',()=>{
+ members(d).forEach(p=>{p.hw.forEach(s=>instrument(p,s).robot=null);p.dev=null;p.face=false});D.removed.push({...d,def:null});D.devs=D.devs.filter(v=>v!==d)
+ for(let k of ['app','pad'])if(D[k]===d.id)D[k]=D.devs[0]?.id||0
+ save();manageDevices()},caller())}
+function bind(resume=false){
+ show('扫码绑定设备',()=>box('扫码 · 选择设备编号'+hint('首次绑定成功后，你将成为设备管理员。'))+[...D.removed,...D.devs,{id:Math.max(3,...D.devs.map(d=>d.id),...D.removed.map(d=>d.id))+1}].map(d=>btn(code(d)+'　'+(d.name||'新机器人'),()=>{
+ if(D.devs.includes(d))return err('设备已有管理员，请先解除绑定')
+ D.removed=D.removed.filter(v=>v!==d);D.devs.push({id:d.id,name:'小林 '+d.id,admin:true});D.app=d.id;if(!D.pad)D.pad=d.id;save();resume?addPerson(true):users()
+ },'wide')).join(''),caller())
+}
+function users(prev=repaint){
+ if(pad)return repaint()
+ if(current()&&!allowed('users'))return denied()
+ const d=current();if(!d)return devices()
+ show(pad?'切换登录用户':'用户管理',()=>hint((pad?'登录仅改变本机使用者':'切换查看不会改变平板登录用户')+' · '+short(d))+members(d).map(p=>box(flex(avatar(p.name)+info(p.name,((d.def||members(d)[0]?.id)===p.id?'默认呼叫用户':'已绑定')+' · '+(p.nickname||p.name)+' · '+p.phone.slice(0,3)+'****'+p.phone.slice(-4))+btn(p===person()?(pad?'当前登录':'当前查看'):(pad?'切换登录':'切换查看'),()=>selectWard(p,exit),p===person()?'primary':''))+
+ (allowed('profile',p)?line(flex(btn('编辑资料',()=>profile(p))+ (admin()?btn('设为默认',()=>{d.def=p.id;save();users()})+btn('移除',()=>confirmIt('移除用户','解除 '+short(p)+' 与当前小林的绑定，保留历史及智能硬件。',()=>{p.hw.forEach(s=>instrument(p,s).robot=null);p.dev=null;if(d.def===p.id)d.def=null;save();users()},users),'danger'):''))):''))).join('')+(admin()?wide('添加被监护人',()=>addPerson(false)):'')+(allowed('devices')?btn('切换小林',()=>devices(caller()),'wide'):''),prev)
+}
+/*QR Code Generator for JavaScript 1.4.4
+Copyright (c) 2009 Kazuhiko Arase
+https://www.npmjs.com/package/qrcode-generator/v/1.4.4
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+// Per-person grants for the App demo. Tablet identity is independent.
+let preview=null
+const permissionGroups=[
+ ['可见内容',{monitor:'实时监控',health:'健康监测数据',alarms:'告警记录',sos:'呼救记录',notify:'看护类告警消息',users:'用户列表',contacts:'紧急联系人列表',devices:'小林设备列表'}],
+ ['管理操作',{hardware:'智能硬件绑定与解绑',profile:'面容、资料与体征阈值',reminders:'智能提醒设置',care:'主动关怀与免打扰'}],
+ ['通话',{call:'一对一语音和视频通话',group:'多方通话与邀请'}]
+]
+const grantKeys=permissionGroups.flatMap(([,group])=>Object.keys(group))
+const accountFor=d=>pad?null:preview?.id??(d?.admin?null:1)
+const roleOf=d=>accountFor(d)==null?'设备管理员':'紧急联系人'
+function allowed(key,p=person()){
+ if(pad)return true
+ const d=owner(p)||current(),cid=accountFor(d)
+ if(cid==null)return !!d?.admin
+ if(!p||!p.contacts.includes(cid))return false
+ return p.grants?.[cid]?.[key]!==false
+}
+function denied(){say('当前联系人未获此项授权')}
+function menuGrant(pid,c){
+ const entry=D.people.find(v=>v.id===pid)
+ const values=entry.grants?.[c?.id]||{}
+ return '<details class="grants" data-person="'+pid+'"><summary>编辑权限 · '+short(entry)+'</summary>'+permissionGroups.map(([title,group])=>'<h3>'+title+'</h3>'+Object.entries(group).map(([key,name])=>'<label>'+name+'<input type="checkbox" data-key="'+key+'" '+(values[key]===false?'':'checked')+'></label>').join('')).join('')+hint('设备绑定、改名、移除、增删用户及管理联系人仅限管理员。账号与隐私仅本人可见。')+'</details>'
+}
+function wireGrants(old){
+ if(!admin())return
+ const entries=[...document.querySelectorAll('#care .association')]
+ function update(reset){
+ const c=old||D.contacts.find(v=>v.phone===value('phone'))
+ entries.forEach(input=>{
+ const holder=input.closest('label').nextElementSibling
+ holder.hidden=!input.checked
+ if(reset||!holder.firstElementChild)holder.innerHTML=menuGrant(+input.value,c)
+ })
+ }
+ for(const input of entries)input.onchange=()=>update(false)
+ q('#phone').oninput=()=>update(true)
+ update(true)
+}
+function previewAs(c){
+ preview={id:c.id,device:current().id,person:person().id}
+ exit()
+}
+function stopPreview(){preview=null;exit()}
+function selectDevice(d){
+ selectedDevice=undefined
+ const people=members(d)
+ const target=people.find(p=>p.id===D.view[d.id])||people.find(p=>p.id===d.def)||people[0]
+ if(preview){preview.device=d.id;preview.person=target?.id}
+ else{D.app=d.id;if(target)D.view[d.id]=target.id;save()}
+ exit()
+}
+function devices(prev=repaint){
+ if(pad)return loginHere()
+ if(!admin()&&current()&&!allowed('devices'))return denied()
+ const options=D.devs.filter(d=>accountFor(d)==null||members(d).length)
+ let selected=current()
+ show('切换小林',()=>'<div class="deviceSheet">'+flex(info('切换小林')+((admin()||!D.devs.length)&&!preview?btn('扫码添加',()=>bind()):''))+
+ '<div class="deviceList">'+options.map(d=>'<div class="deviceOption '+(selected===d?'selected':'')+'" data-device="'+d.id+'"><span class="robotPic"></span>'+btn(d.name,()=>{
+ selected=d
+ document.querySelectorAll('#care .deviceOption').forEach(el=>{const checked=+el.dataset.device===d.id;el.classList.toggle('selected',checked);el.querySelector('button').setAttribute('aria-pressed',checked)})
+ },'robotName')+'<span class="role">'+roleOf(d)+'</span>'+(accountFor(d)==null?btn('管理',()=>show('管理小林',()=>box(info(d.name,code(d)))+wide('修改名称',()=>rename(d))+btn('移除设备',()=>removeDevice(d),'wide danger'),caller())):'')+'</div>').join('')+'</div>'+
+ (!options.length?hint('暂无可查看的小林设备'):'')+
+ wide('确定',()=>selected?selectDevice(selected):repaint())+btn('取消',prev,'wide subtle')+
+ (preview?btn('退出预览',stopPreview,'wide'):admin()?btn('恢复初始数据',()=>confirmIt('恢复初始数据','确定恢复初始数据？',()=>{D=seed();save();D=read();save();exit()},caller()),'wide subtle'):'')+'</div>',prev)
+ const el=document.getElementById('care');el.classList.add('switching')
+ for(const option of el.querySelectorAll('.deviceOption')){
+ option.querySelector('button').setAttribute('aria-pressed',option.classList.contains('selected'))
+ option.querySelector('.robotPic').style.backgroundImage='url("'+pics[10]+'")'
+ option.onclick=e=>{if(!e.target.closest('button'))option.querySelector('button').click()}
+ }
+}
+function loginHere(){
+ const d=current()
+ if(!d)return codes()
+ const p=person()
+ tabletLogin({id:d.id,pid:p?.id,preview:true,online:D.setup?.id===d.id&&D.setup.online||'ZHL',settings:true})
+}
+function selectWard(p,done=repaint){
+ const d=current()
+ if(!d||!members(d).includes(p))return repaint()
+ if(preview)preview.person=p.id
+ else{D.view[d.id]=p.id;save()}
+ selectedDevice=undefined
+ done()
+}
+function chooseWard(d,p){
+ if(preview){preview.device=d.id;preview.person=p.id}
+ else{D.app=d.id;D.view[d.id]=p.id;save()}
+ selectedDevice=undefined
+ exit()
+}
+function wardPicker(){
+ const list=D.devs.filter(d=>members(d).some(p=>allowed('users',p)))
+ show('切换用户',()=>'<div class="deviceSheet wardSheet"><div class="wardHeader">'+btn('管理设备',manageDevices,'wardLink')+'<strong>切换用户</strong>'+btn('×',repaint,'wardClose')+'</div>'+
+ '<div class="deviceList">'+(list.map(d=>'<section class="wardGroup"><div class="wardGroupName">'+esc(d.name)+' <span class="role">'+(accountFor(d)==null?'设备管理员':'联系人')+'</span></div>'+
+ members(d).filter(p=>allowed('users',p)).map(p=>btn(p.name,()=>chooseWard(d,p),'wardRow'+(d===current()&&p===person()?' active':''))).join('')+'</section>').join('')||hint('暂无可切换的用户'))+'</div></div>')
+ const layer=document.getElementById('care')
+ layer.classList.add('switching')
+ layer.querySelector('.wardClose')?.setAttribute('aria-label','关闭')
+ const people=list.flatMap(d=>members(d).filter(p=>allowed('users',p)))
+ layer.querySelectorAll('.wardRow').forEach((button,i)=>{
+ const p=people[i]
+ button.setAttribute('aria-pressed',String(button.classList.contains('active')))
+ button.setAttribute('aria-label',p.name)
+ const portrait=pics['wardFace'+p.id]
+ button.innerHTML=(portrait&&p.id<=3?'<img class="wardPortrait" alt="" src="'+portrait+'">':avatar(p.name))+'<span>'+esc(p.name)+'</span>'
+ })
+}
+function manageDevices(){
+ const mine=D.devs.filter(d=>accountFor(d)==null)
+ const watched=D.devs.filter(d=>accountFor(d)!=null&&members(d).some(p=>allowed('devices',p)))
+ const group=(items,edit)=>items.map(d=>'<article class="managedDevice">'+flex('<span class="robotPic"></span>'+info(d.name)+(d===current()?'<span class="role">当前设备</span>':''))+
+ (edit?'<div class="deviceActions">'+btn('编辑名称',()=>rename(d))+btn('移除设备',()=>removeDevice(d),'danger')+'</div>':'')+'</article>').join('')||hint('暂无设备')
+ show('管理设备',()=>title('我管理的设备')+group(mine,true)+title('我看护的设备')+group(watched,false)+
+ ((!preview&&(mine.length||!D.devs.length))?wide('＋ 添加设备',()=>bind()):''),wardPicker)
+ const page=document.getElementById('care')
+ page.classList.add('managedPage')
+ for(const icon of page.querySelectorAll('.robotPic'))icon.style.backgroundImage='url("'+pics.manageRobot+'")'
+}
+function enforceView(n,host){
+ if(pad)return
+ const rules={'通话聊天':'call','告警记录':'alarms','紧急联系人':'contacts','健康监测':'health','用户管理':'users','智能提醒':'reminders','实时监控':'monitor','主动关怀':'care','紧急消息':'notify','消息记录':'call','来电':'notify','系统消息':'hardware','智能硬件管理':'hardware','切换小林':'devices','切换被看护人':'users'}
+ for(const el of host.querySelectorAll('button[title]')){
+ const key=el.title==='设备管理'?'hardware':el.title==='呼叫记录'?'call':rules[el.title]
+ if(key&&!allowed(key)&&!(['devices','users'].includes(key)&&!current())){
+ el.onclick=denied;el.setAttribute('aria-disabled','true');el.classList.add('blocked')
+ }
+ }
+ if(n===10||n===11){
+ if(!allowed('monitor')){
+ const mask=document.createElement('div');mask.className='privacyCover';mask.textContent='实时监控未授权';host.append(mask)
+ }
+ }
+ if(preview){
+ const quit=document.createElement('button')
+ quit.className='previewExit';quit.textContent='退出预览 · '+contact(preview.id)?.name;quit.onclick=stopPreview
+ host.append(quit)
+ }
+}
+
+// PDF artboards use percentages so the same controls follow the device viewport.
+function art(id,back,height=100){
+ const layer=document.createElement('section')
+ const oldRoute=route,base=document.getElementById('care')
+ if(base)base.hidden=true
+ layer.className='artboard'
+ const panel=height===100?layer:document.createElement('div')
+ if(panel!==layer){
+  layer.style.overflowY='auto'
+  panel.style.cssText='position:relative;height:'+height+'%;background:center/100% 100% no-repeat'
+  layer.append(panel)
+ }
+ panel.style.backgroundImage='url("'+pics[id]+'")'
+ root.append(layer)
+ layer.onpointerdown=layer.onpointerup=e=>e.stopPropagation()
+ function leave(fn){
+  layer.remove();if(base)base.hidden=false
+  route=oldRoute;fn?.()
+ }
+ route=()=>leave(back)
+ function place(tag,x,y,w,h){
+  const el=document.createElement(tag)
+  el.style.cssText='position:absolute;left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%'
+  panel.append(el);return el
+ }
+ function hit(name,x,y,w,h,fn,label=''){
+  const el=place('button',x,y,w,h)
+  el.setAttribute('aria-label',name);el.textContent=label
+  el.onclick=()=>leave(fn)
+  if(label)el.className='paint'
+  return el
+ }
+ function text(str,x,y,w,h,cls=''){
+  const el=place('div',x,y,w,h);el.className='value '+cls;el.textContent=str;return el
+ }
+ function field(name,v,x,y,w,h,max=11){
+  const el=place('input',x,y,w,h);el.value=v;el.maxLength=max;el.setAttribute('aria-label',name);return el
+ }
+ function arrow(){hit('返回上级',0,2,16,11,back)}
+ return {hit,text,field,place,arrow,layer,leave}
+}
+function addFace(name,done,cancel,profile=false){
+ if(profile)parent.describe(0,'添加面容','点击开始添加，正对镜头拍照，确认后保存用户资料。')
+ const screen=art(pad?(profile?'face83':'face35'):'face68',cancel)
+ screen.arrow()
+ const take=()=>capture(name,false,done,()=>addFace(name,done,cancel,profile))
+ if(pad){
+  screen.text(name,5,53.2,90,6)
+  screen.hit('点击添加面容照片',4,17,92,30,take)
+  screen.hit('开始添加',3.5,89.1,93,7,take,'开始添加')
+ }else{
+  screen.text(name,16.5,53.8,77,5.3)
+  screen.hit('点击添加照片',19,21,62,28,take)
+  screen.hit('开始添加',4,85,92,9,take)
+ }
+}
+function capture(name,known,done,back){
+ const screen=art('face36',back)
+ screen.arrow()
+ if(known)screen.text('刷脸登录',29,3.8,42,6.1,'heading')
+ screen.text('请正对镜头',15,85.6,70,5,'note')
+ const finish=()=>{
+  if(known||!pad)return done()
+  const success=art('face38',back)
+  success.hit('立即体验',7,79,86,12,done)
+  success.hit('返回上一步',68,54,31,11,back)
+ }
+ const label=known?'刷脸登录':'拍照'
+ screen.hit(label,6.4,78.2,87.2,7.2,finish,known?label:'')
+}
+function referenceHeader(el,name,prev){
+ const appPages={'用户管理':66,'紧急联系人':26,'智能硬件管理':55,'健康监测':41,'智能提醒':61,'告警记录':15,'呼叫记录':75,'用户信息':69,'体征阈值':70,'联系人详情':38,'添加紧急联系人':29}
+ const tabletPages={'切换登录用户':82,'紧急联系人':6,'通话聊天':76,'呼叫记录':81,'用户信息':84,'联系人详情':78}
+ const id=(pad?tabletPages:appPages)[name]
+ if(!id)return
+ const asset=pics['ref'+id]||pics[id]
+ const head=el.querySelector('header')
+ el.classList.add('reference')
+ el.dataset.art=name
+ if(name==='用户管理'||name==='切换登录用户'){
+  for(const icon of el.querySelectorAll('.box .avatar')){
+   icon.textContent=''
+   icon.style.backgroundImage='url("'+asset+'")'
+   icon.style.backgroundSize=pad?'900% auto':'771% auto'
+   icon.style.backgroundPosition=pad?'10.3% 30.8%':'8.8% 24.32%'
+  }
+ }
+ if(name==='智能硬件管理'&&!pad){
+  head.classList.add('hardwareHeader')
+  for(const icon of el.querySelectorAll('.box .avatar')){
+   const kind=icon.nextElementSibling.querySelector('strong').textContent.split(' ')[0]
+   const index=['毫米波雷达','血压计','血氧仪','跌倒摄像头','智能手表','蓝牙耳机'].indexOf(kind)
+   if(index<0)continue
+   icon.textContent=''
+   icon.style.cssText='width:14cqw;height:16cqw;border-radius:0;background:white url("'+pics[57]+'") '+(index%2?83:17)+'% '+[29,59.3,89.2][Math.floor(index/2)]+'%/400% auto no-repeat'
+  }
+ }
+ if(['紧急联系人','呼叫记录'].includes(name)){
+  const tabs=[...el.querySelectorAll(':scope > .flex')].find(e=>e.textContent.includes(name==='紧急联系人'?'已通过':'日常通话'))
+  tabs?.classList.add('segmented')
+ }
+ head.style.backgroundImage='url("'+asset+'")'
+ head.querySelector('span').style.visibility='hidden'
+ head.querySelector('button').classList.add('artBack')
+
+ if(name==='体征阈值'){
+  const tab=document.createElement('button')
+  tab.className='artBack'
+  tab.setAttribute('aria-label','用户信息')
+  tab.style.cssText='position:absolute;left:22%;width:29%;top:35%;height:65%;background:none'
+  tab.onclick=()=>prev()
+  head.append(tab)
+ }
+ if(!['用户管理','切换登录用户','紧急联系人','智能硬件管理','智能提醒','告警记录','呼叫记录','通话聊天'].includes(name)||el.querySelector('input'))return
+ const row=document.createElement('div')
+ row.className='refSearch'
+ const search=document.createElement('input');search.type='search'
+ search.placeholder='搜索'+({'用户管理':'用户','切换登录用户':'用户','紧急联系人':'联系人','通话聊天':'联系人','智能硬件管理':'智能硬件'}[name]||name)
+ search.setAttribute('aria-label',search.placeholder)
+ row.append(search)
+ const more=[...el.querySelectorAll('[data-act]')].find(b=>['添加被监护人','＋ 添加','＋ 添加智能硬件','添加提醒'].includes(b.textContent))
+ if(more){more.setAttribute('aria-label',more.textContent);more.className='primary';more.textContent=pad?'＋ 添加':'＋';row.append(more)}
+ head.after(row)
+ const empty=document.createElement('small');empty.hidden=true;empty.textContent='未找到匹配的记录';row.after(empty)
+ const cards=[...el.querySelectorAll(':scope > .box')].filter(b=>!b.textContent.startsWith('自动呼叫'))
+ search.oninput=()=>{for(const c of cards)c.hidden=!c.textContent.includes(search.value.trim());empty.hidden=!search.value||cards.some(c=>!c.hidden)}
+}
+
+function syncMeasurement(p,s){
+ const rows=instrument(p,s).rows,i=rows.length%5
+ rows.unshift({time:new Date().toLocaleString('zh-CN'),values:[98-i%3,(123+i)+'/'+(79-i),[72,78,75,73,76][i],3280+i*210,130+i*9,(1.9+i*.12).toFixed(2),(36.4+i*.1).toFixed(1),(5.1+i*.1).toFixed(1)]})
+ save()
+}
+function monitor(p,selected,prev=repaint,k=0,day=0,expanded=false){
+ if(!p||!current()||p.dev!==current().id)return users()
+ if(!allowed('health',p))return denied()
+ const sources=[...new Set([...p.hw,...Object.keys(p.instruments||{}).filter(s=>p.instruments[s].rows.length)])].filter(s=>measures(s).length)
+ const s=sources.includes(selected)?selected:sources[0]
+ selectedDevice=s
+ const keys=s?measures(s):[]
+ if(keys.length&&!keys.includes(k))k=keys[0]
+ const refresh=(metric=k,date=day)=>monitor(p,s,prev,metric,date)
+ const rows=s?instrument(p,s).rows.filter(r=>r.values[k]!=null):[]
+ const now=new Date()
+ const date=new Date(now.getFullYear(),now.getMonth(),now.getDate()+day)
+ const dayRows=rows.filter(r=>r.time.startsWith('今天')?day===0:new Date(r.time).toDateString()===date.toDateString())
+ close()
+ parent.describe(0,pad?'健康监测':expanded?metrics[k][0]+'记录':'健康监测 · '+metrics[k][0],'按日期查看'+metrics[k][0]+'数据。点击右侧设备名称切换数据来源，点击测量记录查看明细。'+(pad?'右上角进入设备管理，已连接设备可在底部同步数据。':''))
+ const sourceSample=!pad&&isDesignSample(p,s,rows)&&day===0
+ const board=expanded&&sourceSample?({0:42,3:51})[k]:[41,44,45,50,53,54][k]
+ const a=art(pad?'monitor'+(board||41):board||41,expanded?()=>refresh():prev)
+ if(pad){
+  // 复用健康监测画板的标题、日期和指标栏，数据区只显示当前用户的记录。
+  a.layer.classList.add('padHealth')
+  const header=a.place('div',0,0,100,24.8)
+  header.style.background=a.layer.style.backgroundImage+' top center / 100% '+(10000/24.8)+'% no-repeat'
+  a.layer.style.background='#f5f6f8'
+  const manage=()=>hardware(()=>refresh())
+  a.hit('设备管理',74,5,24,6,manage,'设备管理').className='healthManage'
+  const bound=s&&p.hw.includes(s),connected=bound&&online(p,s)
+  const status=!s?'暂无健康设备':!bound?'已解绑 · 历史记录':connected?'已连接':'待连接'
+  const source=a.text([p.name,s,status].filter(Boolean).join(' · '),5,82,90,6,'healthSource')
+  source.title=source.textContent
+  if(connected&&write()){
+   a.hit('同步数据',5,89,90,7,()=>{syncMeasurement(p,s);refresh(k,0)},'同步数据')
+  }else if(!s||bound&&!connected){
+   a.hit('管理硬件',5,89,90,7,manage,s?'去连接设备':'添加智能硬件')
+  }
+ }else healthArtwork(a.layer,board||41)
+ a.layer.classList.add('monitorPage')
+ a.arrow()
+ const weekdays=['日','一','二','三','四','五','六']
+ const week=a.place('div',5,13.4,64,5)
+ week.style.background='white';week.style.borderRadius='6cqw'
+ const first=day-(date.getDay()+6)%7
+ const start=Math.max(0,(date.getDay()+6)%7-4)
+ for(let i=0;i<5;i++){
+  const offset=first+start+i
+  const tab=a.place('button',5.4+i*12.8,13.6,12,4.5)
+  tab.textContent='周'+weekdays[(start+i+1)%7]
+  tab.setAttribute('aria-pressed',offset===day)
+  tab.disabled=offset>0
+  tab.onclick=()=>refresh(k,offset)
+ }
+ a.text((date.getMonth()+1)+'-'+date.getDate(),73,13.7,21.8,4.4,'dateLabel')
+ const calendar=a.place('input',72,13,24,5.8)
+ calendar.type='date';calendar.setAttribute('aria-label','选择日期')
+ calendar.style.opacity=0
+ const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+ calendar.value=iso(date);calendar.max=iso(now)
+ calendar.onclick=()=>calendar.showPicker?.()
+ calendar.onchange=()=>{if(calendar.value&&calendar.validity.valid)refresh(k,Math.round((Date.parse(calendar.value)-Date.parse(iso(now)))/86400000))}
+ const select=a.place('select',73,19.5,24,4.2)
+ select.setAttribute('aria-label','切换硬件')
+ select.add(new Option('⇄ '+(s?.split(' ')[0]||'暂无设备'),'',true,true))
+ for(const item of sources)select.add(new Option(item,item))
+ select.onchange=()=>{if(select.value)monitor(p,select.value,prev,k,day)}
+ if(keys.length&&keys.length!==6){
+  const strip=a.place('div',3,19.4,69,4.4);strip.style.background='#f2f5f9'
+ }
+ ;(keys.length?keys:[0,1,2,3,4,5]).forEach((id,i)=>{
+  const tab=a.hit(metrics[id][0],2.5+i*11.55,19.3,11.55,4.6,()=>refresh(id))
+  if(keys.length&&keys.length!==6){tab.textContent=metrics[id][0];tab.className='metricTab';tab.setAttribute('aria-pressed',k===id)}
+ })
+ const bottom=pad?76:[62,66.6,62,64.5,56,51][k]||62
+ if(!dayRows.length){
+  a.text(s?'当日暂无测量记录':'添加并连接设备后即可查看测量记录',6,26.5,88,bottom-27.5,'monitorEmpty')
+  return
+ }
+ const history=()=>{
+  if(sourceSample&&(k===0||k===3))return monitor(p,s,prev,k,day,!expanded)
+  const items=sourceSample?designReadings[k]:dayRows.map(r=>[r.time,r.values[k]])
+  if(pad){
+   const panel=a.place('div',5,25.5,90,55)
+   panel.className='healthHistory'
+   for(const [time,value] of items){
+    const line=document.createElement('div')
+    line.textContent=time
+    const result=document.createElement('strong')
+    result.textContent=value+' '+metrics[k][1]
+    line.append(result);panel.append(line)
+   }
+   const fold=a.hit('收起测量记录',5,75,90,6,()=>refresh(),'收起测量记录')
+   fold.className='healthManage'
+   route=()=>refresh()
+   a.layer.querySelector('[aria-label="返回上级"]').onclick=route
+   return
+  }
+  show(metrics[k][0]+'记录',()=>items.map(([time,value])=>box(info(time,value+' '+metrics[k][1]))).join(''),()=>refresh())
+ }
+ const values=dayRows.map(r=>r.values[k])
+ if(!sourceSample){
+  const chart=a.place('div',6,26.5,88,bottom-27.7)
+  chart.className='metricPlot'
+  const points=values.map(v=>parseFloat(v)).reverse()
+  const unit=metrics[k][1]
+  const mean=nums=>+(nums.reduce((v,n)=>v+n,0)/nums.length).toFixed(1)
+  const value=k>=3?values[0]:mean(points)
+  chart.innerHTML='<strong>'+metrics[k][0]+' · '+(k===1||k>=3?'最近一次':'当日平均')+'</strong><div>'+esc(value)+' <small>'+unit+'</small></div>'
+  if(k===1){
+   const lower=values.map(v=>+v.split('/')[1])
+   chart.innerHTML='<strong>当日平均血压</strong><div class="pressure"><span>收缩压<br><b>'+value+'</b> mmHg</span><span>舒张压<br><b>'+mean(lower)+'</b> mmHg</span></div>'
+  }
+  if(k<3)chart.innerHTML+='<section>最高 '+Math.max(...points)+'　　 最低 '+Math.min(...points)+'　　 测量 '+points.length+' 次</section>'
+  if(points.length<2)chart.innerHTML+='<p>最近测量　'+esc(dayRows[0].time)+'</p>'
+  else{
+   const series=[points]
+   if(k===1)series.push(values.map(v=>+v.split('/')[1]).reverse())
+   const low=Math.min(...series.flat()),high=Math.max(...series.flat())
+   chart.innerHTML+='<svg viewBox="0 0 300 110">'+series.map((line,i)=>'<polyline fill="none" stroke="'+(i?'#ff8b31':'#2482ff')+'" stroke-width="2" points="'+line.map((v,j)=>[8+284*j/(line.length-1),98-86*(v-low)/Math.max(1,high-low)]).join(' ')+'"/>').join('')+'</svg>'
+  }
+  chart.innerHTML+='<button>查看测量记录（'+values.length+' 条）　›</button>'
+  chart.querySelector('button').setAttribute('aria-label','查看测量记录')
+  chart.querySelector('button').onclick=history
+ }else{
+  a.hit(expanded?'收起测量记录':'查看测量记录',6,bottom-6,88,6,history)
+  if(k===3||k===4){
+   const label=a.text((date.getMonth()+1)+'月'+date.getDate()+'日 14时–15时',k===3?49:48,k===3?43:38.4,29,1.8,'chartTime')
+   label.style.pointerEvents='none'
+  }
+ }
+}
+
+// The bundled watch fixture follows the measurements printed on artboards 41–54.
+function isDesignSample(p,s,rows){
+ return p.id===1&&s==='智能手表 S1'&&rows.length===1&&rows[0].time==='今天 09:30'
+}
+const designReadings=[
+ [['15:23',98],['11:42',98]],
+ [['15:23','128/88'],['11:42','124/84']],
+ [['20:00',76],['18:00',78],['16:00',82],['14:00',75],['12:00',80],['10:00',75],['08:00',74],['06:00',68]],
+ [['18:00–24:00',1730],['12:00–18:00',2010],['06:00–12:00',1540],['00:00–06:00',0]],
+ [['14:00–15:00',24]],[['15:58',1.29]]
+]
+// Coordinates follow the 375 × 812 Android artboards.
+function hardwareList(prev=repaint){
+ close()
+ parent.explainPage('智能硬件管理')
+ const a=art(55,prev)
+ a.layer.classList.add('hardwareList')
+ a.arrow()
+ a.text('智能硬件管理',24,6.4,52,4.4,'deviceTitle')
+ const entries=(current()?members(current()):[]).filter(p=>allowed('hardware',p)).flatMap(p=>
+  p.hw.map(s=>({p,s,connected:online(p,s),h:instrument(p,s)})))
+ const query=a.field('搜索硬件','',15,13.5,63,5,40)
+ query.placeholder='搜索'
+ const plus=a.hit('添加智能硬件',82,12,15,8,()=>addHardware(person(),()=>hardwareList(prev)))
+ if(!current()||!person()||!allowed('hardware')){
+  plus.onclick=()=>parent.describe(0,'添加智能硬件','请先在用户管理中选择已获硬件管理权限的被监护人。')
+ }
+ const list=a.place('div',0,27,100,68)
+ list.className='hardwareRows'
+ const filters=['全部','在线','离线']
+ let active=0
+ const match=(item,i)=>!i||item.connected===(i===1)
+ const tabs=filters.map((label,i)=>{
+  const button=a.place('button',5+i*30.4,21.1,29.5,4.9)
+  button.textContent=label+'('+entries.filter(v=>match(v,i)).length+')'
+  button.setAttribute('aria-label',label)
+  button.onclick=()=>{active=i;draw()}
+  return button
+ })
+ function draw(){
+  tabs.forEach((el,i)=>el.setAttribute('aria-pressed',i===active))
+  list.replaceChildren()
+  for(const item of entries){
+   const {p,s,h,connected}=item
+   const name=h.alias||s
+   if(!match(item,active)||!(name+' '+s).toLowerCase().includes(query.value.trim().toLowerCase()))continue
+   const row=document.createElement('article')
+   const kind=s.split(' ')[0]
+   const offset={'智能手表':229,'血氧仪':359,'血压计':490}[kind]
+   row.style.backgroundImage='url("'+pics[55]+'")'
+   row.style.backgroundPosition='center -'+((offset||229)/3.75)+'cqw'
+   row.innerHTML='<button class="hwName">'+esc(name)+'</button><span class="hwState">'+(connected?'已连接':'未连接')+'</span><div class="hwInfo">'+esc(s.split(' ')[1])+'<br>'+(connected?'测量记录：'+h.rows.length+' 条':'等待连接')+'</div><button class="hwSync">数据同步 ↻</button>'
+   if(!offset){
+    const icon=document.createElement('div')
+    icon.className='hwIcon'
+    const index=['毫米波雷达','血压计','血氧仪','跌倒摄像头','智能手表','蓝牙耳机'].indexOf(kind)
+    if(index>=0)icon.style.background='white url("'+pics[57]+'") '+(index%2?83:17)+'% '+[29,59.3,89.2][Math.floor(index/2)]+'%/400% auto no-repeat'
+    else icon.textContent=kind
+    row.append(icon)
+   }
+   if(isDesignSample(p,s,h.rows))row.querySelector('.hwInfo').innerHTML='S1<br>今日健康数据'
+   row.querySelector('.hwState').classList.toggle('offline',!connected)
+   row.onclick=()=>hardwareDetail(p,s,()=>hardwareList(prev))
+   const sync=row.querySelector('.hwSync')
+   sync.disabled=!connected||!write()||!measures(s).length
+   sync.onclick=e=>{e.stopPropagation();syncMeasurement(p,s);draw()}
+   list.append(row)
+  }
+  if(!list.children.length)list.textContent=entries.length?'暂无匹配的硬件':'暂无智能硬件'
+ }
+ query.oninput=draw
+ draw()
+}
+function hardwareDetail(p,s,list=hardwareList){
+ const h=instrument(p,s)
+ const remove=()=>confirmIt('解绑设备','确认解绑 '+esc(s)+'？历史数据将保留。',()=>{
+  h.robot=null;p.hw=p.hw.filter(v=>v!==s);save();list()
+ },()=>hardwareDetail(p,s,list))
+ const detail=()=>hardwareDetail(p,s,list)
+ if(!s.startsWith('智能手表 ')||!allowed('health',p)){
+  return show('设备详情',()=>box(info(s,online(p,s)?'已连接':'未连接'))+
+   (allowed('health',p)&&measures(s).length?wide('健康监测',()=>monitor(p,s,detail)):'')+btn('解绑设备',remove,'wide danger'),list)
+ }
+ close()
+ parent.explainPage('设备详情')
+ const a=art(56,list)
+ a.arrow()
+ const fixture=isDesignSample(p,s,h.rows)
+ const values=fixture?[98,'126/86',76,5280,186,1.29]:h.rows[0]?.values||[]
+ a.text(s,28,13,43,4,'watchName')
+ a.text(online(p,s)?'已连接':'未连接',72,13,23,4,'watchName')
+ a.text('',28,17,66,9,'watchName')
+ a.text(fixture?'今日健康数据':'测量记录：'+h.rows.length+' 条',28,17,42,9,'watchName')
+ const sync=a.hit('数据同步',71,18,25,8,()=>{syncMeasurement(p,s);detail()},'数据同步 ↻')
+ sync.className='watchSync'
+ sync.disabled=!online(p,s)||!write()
+ ;[1,2,0,3,4,5].forEach((k,i)=>{
+  const x=5+i%3*30,y=i<3?35.5:55.3
+  a.text(metrics[k][0]+'\n'+(values[k]??'—')+' '+metrics[k][1],x+.4,y+(i<3?4.1:3.5),27,i<3?7.7:6.2,'watchValue').style.background=['#fff0f2','#eff6ff','#f3eeff','#e7f9f0','#f0f7ff','#fff5e9'][i]
+  a.hit(metrics[k][0],x,y,29,12,()=>monitor(p,s,detail,k))
+ })
+ const footer=a.place('div',0,67,100,29)
+ footer.style.background='#f6f8fc'
+ a.hit('解绑设备',5,72,90,6,remove,'解绑设备').className='unbindWatch'
+}
+
+function addFamily(p,prev,listBack){
+ const d={name:'',fullName:'',phone:'',gender:'男',style:'温柔亲切',voice:'系统默认音色',memory:'',phrases:['','','','']}
+ let a,leave,existing
+ function page(id,back,height){
+  a=art('ref'+id,back,height);a.arrow()
+  leave=a.leave
+ }
+ function control(label,x,y,w,h,fn){
+  const b=a.place('button',x,y,w,h);b.setAttribute('aria-label',label);b.onclick=fn;return b
+ }
+ function field(label,key,x,y,w,h,max,source=d){
+  const e=a.field(label,source[key],x,y,w,h,max)
+  e.style.cssText+=';background:#edf5fc;font-size:3.6cqw;border-radius:0;padding:0 1cqw'
+  e.placeholder='请输入'+label;e.oninput=()=>source[key]=e.value
+  return e
+ }
+ function basic(){
+  parent.describe(0,'添加紧急联系人','为'+p.name+'添加联系人。手机号无需注册。填写基础信息后设置音色和常用语，提交后等待审核。')
+  page(29,prev)
+  const photo=control('修改照片',32,18,36,18,()=>file.click())
+  control('选择照片',39,31,22,5,()=>file.click())
+  const file=a.place('input',0,0,0,0);file.type='file';file.accept='image/*';file.hidden=true
+  function paint(){if(d.photo)photo.style.cssText+=';background:center/cover url('+d.photo+');border-radius:50%'}
+  paint()
+  file.onchange=async()=>{
+   if(!file.files[0])return
+   try{
+    const img=await createImageBitmap(file.files[0]),s=Math.min(img.width,img.height)
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=180
+    canvas.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,180,180)
+    img.close();d.photo=canvas.toDataURL('image/jpeg',.85);paint()
+   }catch{say('请选择有效图片')}
+  }
+  const choices=['男','女'].map((g,i)=>control(g,35+i*16,35.5,15,4,()=>{d.gender=g;sync()}))
+  function sync(){choices.forEach((b,i)=>{const g=['男','女'][i];b.textContent=(d.gender===g?'● ':'○ ')+g;b.style.background='white';b.style.fontSize='3.6cqw';b.style.color=d.gender===g?'#217afa':'#33405b'})}
+  sync()
+  field('昵称','name',24,49,65,4.8,10)
+  field('姓名','fullName',24,55.4,65,4.8,20)
+  field('手机号','phone',26,61.8,63,4.8,11).inputMode='tel'
+  control('下一步',4,90,92,8,()=>{
+   for(const k of ['name','fullName','phone'])d[k]=d[k].trim()
+   d.name ||= d.fullName || '家人'+(D.contacts.length+1)
+   d.fullName ||= d.name
+   if(!/^1[3-9]\d{9}$/.test(d.phone)||p.phone===d.phone||D.contacts.some(c=>c.phone===d.phone&&p.contacts.includes(c.id)))d.phone=samplePhone()
+   existing=D.contacts.find(c=>c.phone===d.phone)
+   if(existing)return leave(()=>confirmIt('关联已有联系人','该手机号已有联系人资料，确认沿用并关联到'+short(p)+'？',submit,basic))
+   leave(settings)
+  })
+ }
+ function settings(){
+  const custom=d.voice==='自定义音色'
+  parent.describe(0,'添加紧急联系人 · 人设','选择系统音色和说话风格，或创建自定义音色。可生成并修改常用语，补充希望记住的事。')
+  page(custom?31:30,basic,120.8)
+  function select(label,items,key,y){
+   const e=a.place('select',52,y,40,5);e.setAttribute('aria-label',label)
+   e.style.cssText+=';background:white;color:#50617e;border:none;text-align:right;font-size:3.6cqw'
+   items.forEach(v=>e.add(new Option(v,v,false,v===d[key])))
+   e.onchange=()=>{d[key]=e.value;if(key==='voice')leave(settings)}
+  }
+  select('IP音色选择',['系统默认音色','自定义音色'],'voice',24.2)
+  if(custom){
+   const b=control('前往创建',55,30,38,5.5,()=>leave(()=>voice(false)))
+   if(d.audio){b.style.background='white';b.style.color='#217afa';b.textContent='已创建 · 修改'}
+  }else select('说话风格',['温柔亲切','活泼开朗','沉稳耐心'],'style',30.2)
+  const fields=d.phrases.map((_,i)=>field(['问安','随机一','随机二','通知'][i],i,20,42.6+i*4.3-(custom ? .45 : 0),i===2?61:70,3,60,d.phrases))
+  function fill(i,text){fields[i].value=d.phrases[i]=text}
+  control('生成',74,16,19,5,()=>['早上好，我是'+d.name+'。','今天过得怎么样？','有空一起散散步吧。','早点休息，明天再聊。'].forEach((s,i)=>{if(!d.phrases[i])fill(i,s)}))
+  function extra(){
+   const i=d.phrases.length
+   if(i>=6)return say('最多添加两条额外常用语')
+   d.phrases.push('')
+   extraField(i).focus()
+  }
+  function extraField(i){return field('补充常用语'+(i-3),i,9,76+(i-4)*5,82,4,60,d.phrases)}
+  for(let i=4;i<d.phrases.length;i++)extraField(i)
+  control('添加常用语',82,50,10,5,extra)
+  const memo=a.place('textarea',9,66,82,9);memo.setAttribute('aria-label','希望它记住的事');memo.maxLength=300;memo.value=d.memory;memo.placeholder='写下您想让它记住的事…'
+  memo.style.cssText+=';background:#edf5fc;border:none;resize:none;font:3.6cqw sans-serif'
+  memo.oninput=()=>d.memory=memo.value
+  a.hit('上一步',4,88,39,8,basic)
+  control('提交',44,88,52,8,()=>{
+   if(custom&&!d.audio)d.voice='系统默认音色'
+   if(!d.phrases.some(s=>s.trim()))d.phrases[0]='今天过得怎么样？'
+   leave(submit)
+  })
+ }
+ function voice(record){
+  parent.describe(0,record?'录制音频':'自定义音色克隆','原型使用示例音频展示导入、录制和保存流程，不采集声音，也不生成真实音色。')
+  page(record?33:32,settings)
+  a.hit(record?'导入音频':'录制音频',record?7:50,19,42,6,()=>voice(!record))
+  let ready=false,agreed=false
+  const consent=control('同意隐私合规协议',6,record?69:68,8,5,()=>{agreed=!agreed;sync()})
+  const saveAudio=control('保存音频',4,90,92,8,()=>{d.audio=true;leave(settings)})
+  function sync(){
+   consent.style.background='white';consent.style.color='#217afa';consent.textContent=agreed?'☑':'☐'
+   saveAudio.disabled=!ready||!agreed;saveAudio.style.background=saveAudio.disabled?'#adb9cd':'#217afa';saveAudio.style.borderRadius='10cqw';saveAudio.style.color='white';saveAudio.textContent='保存音频'
+  }
+  sync()
+  control(record?'添加录制':'导入',record?7:68,record?51:30,record?86:25,7,e=>{ready=true;e.target.textContent=record?'已录制':'已导入';e.target.style.background='#edf5fc';e.target.style.color='#217afa';sync()})
+ }
+ function submit(){
+  let c=existing
+  if(!c){
+   c={...d,id:Date.now(),creator:p.id,status:'审核中',word:d.phrases.filter(Boolean).join(' / ')}
+   if(d.voice!=='自定义音色')delete c.audio
+   D.contacts.push(c)
+  }
+  if(!p.contacts.includes(c.id))p.contacts.push(c.id)
+  save();contacts(c.status!=='已通过',listBack)
+ }
+ basic()
+}
+
+let setupPage=null
+const demoUrl=dest=>{
+ const u=new URL(parent.location.href)
+ if(['8788','8789'].includes(u.port)){u.port=dest==='app'?'8788':'8789';u.pathname='/'}
+ else u.pathname=u.pathname.replace(/\/(app|tablet)\/(index.html)?$/, '/'+dest+'/')
+ u.hash='login';return u.href
+}
+
+function finishSetup(){
+ setupPage=null
+ if(/^#(step-|login|codes|bind-|download|resume)/.test(parent.location.hash))parent.history.replaceState(null,'','#v1.4')
+ exit()
+}
+function wizard(step,name,content,prev=finishSetup){
+ show(name,content,prev)
+ parent.describe(step,name)
+ setupPage=step
+}
+function diagram(prev=finishSetup){
+ show('首次使用流程',()=>'<div style="overflow:auto;background:white;border-radius:3cqw"><div style="width:100%" id="flowchart"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 762" font-family="Microsoft YaHei,sans-serif" fill="#142e51"> <rect width="100%" height="100%" fill="#f2f7ff"/> <text x="35" y="56" font-size="27" font-weight="bold">安卓端首次使用流程</text> <g transform="translate(30 88)"> <rect width="590" height="100" rx="18" fill="white"/> <circle cx="38" cy="49" r="20" fill="#2476ef"/> <text x="38" y="56" fill="white" font-size="19" text-anchor="middle">1</text> <text x="79" y="40" font-size="20" font-weight="bold">扫码下载</text> <text x="79" y="72" font-size="15" fill="#38516d">用手机相机扫描小林的 App 下载码。</text> <path d="M295 103v22m-7-7 7 7 7-7" stroke="#2476ef" stroke-width="3" fill="none"/></g><g transform="translate(30 218)"> <rect width="590" height="100" rx="18" fill="white"/> <circle cx="38" cy="49" r="20" fill="#2476ef"/> <text x="38" y="56" fill="white" font-size="19" text-anchor="middle">2</text> <text x="79" y="40" font-size="20" font-weight="bold">安装应用</text> <text x="79" y="72" font-size="15" fill="#38516d">下载并安装小林智伴 App，安装完成后打开应用。</text> <path d="M295 103v22m-7-7 7 7 7-7" stroke="#2476ef" stroke-width="3" fill="none"/></g><g transform="translate(30 348)"> <rect width="590" height="100" rx="18" fill="white"/> <circle cx="38" cy="49" r="20" fill="#2476ef"/> <text x="38" y="56" fill="white" font-size="19" text-anchor="middle">3</text> <text x="79" y="40" font-size="20" font-weight="bold">管理员登录</text> <text x="79" y="72" font-size="15" fill="#38516d">使用管理员手机号和验证码登录小林智伴 App。</text> <path d="M295 103v22m-7-7 7 7 7-7" stroke="#2476ef" stroke-width="3" fill="none"/></g><g transform="translate(30 478)"> <rect width="590" height="100" rx="18" fill="white"/> <circle cx="38" cy="49" r="20" fill="#2476ef"/> <text x="38" y="56" fill="white" font-size="19" text-anchor="middle">4</text> <text x="79" y="40" font-size="20" font-weight="bold">绑定机器人</text> <text x="79" y="72" font-size="15" fill="#38516d">使用 App 扫描设备绑定码，核对设备编号并绑定。</text> <path d="M295 103v22m-7-7 7 7 7-7" stroke="#2476ef" stroke-width="3" fill="none"/></g><g transform="translate(30 608)"> <rect width="590" height="100" rx="18" fill="white"/> <circle cx="38" cy="49" r="20" fill="#2476ef"/> <text x="38" y="56" fill="white" font-size="19" text-anchor="middle">5</text> <text x="79" y="40" font-size="20" font-weight="bold">添加被监护人</text> <text x="79" y="72" font-size="15" fill="#38516d">填写姓名和手机号，可选录入面容。保存后完成安卓端设置。</text> </g></svg></div></div>'+flex(btn('放大 / 还原',()=>{let e=q('#flowchart');e.style.width=e.style.width==='100%'?'190%':'100%'})+(pad?btn('返回',prev,'primary'):btn('开始手机流程',phoneStart,'primary'))),prev)
+}
+const hash=parent.location.hash
+const requested=Number(/^#bind-XL-2026-(\d{4,8})$/.exec(hash)?.[1])||0
+const nextRobot=()=>Math.max(3,...D.devs.concat(D.removed).map(d=>d.id))+1
+function qrTarget(kind,id){
+ const u=new URL(demoUrl('app'))
+ u.search=''
+ if(['127.0.0.1','localhost'].includes(u.hostname))u.hostname='192.168.30.5'
+ u.hash=kind==='app'?'download':'bind-'+code({id})
+ return u.href
+}
+function qr(kind,id){
+ const matrix=qrcode(0,'M')
+ matrix.addData(qrTarget(kind,id));matrix.make()
+ return '<span class="qr" data-value="'+esc(qrTarget(kind,id))+'">'+matrix.createSvgTag({cellSize:6,margin:24,scalable:true})+'</span>'
+}
+window.downloadCode=()=>qr('app')
+function phoneStart(){parent.scanGuide(window.downloadCode(),1)}
+function adminLogin(){
+ const a=art('ref3',finishSetup)
+ const input=a.field('管理员手机号','13900000001',26,34.3,60,5.5)
+ parent.describe(3,'管理员登录')
+ const otp=a.field('验证码','123456',10,42.4,54,5.5,6)
+ a.text('✓',8.1,51,5,2.5,'check')
+ const submit=a.hit('登录',7,55,86,8,()=>{D.demoInstalled=true;save();scanRobot()})
+ const login=submit.onclick
+ submit.onclick=()=>/^1\d{10}$/.test(input.value)?otp.value==='123456'?login():a.text('验证码错误',14,68,72,5,'warn'):a.text('请填写 11 位手机号',14,68,72,5,'warn')
+}
+function scanRobot(){
+ parent.describe(4,'绑定机器人')
+ const id=requested||nextRobot()
+ const a=art('ref6',adminLogin)
+ a.hit('扫码绑定',9,65,82,8,scanner)
+ a.hit('如何获取二维码',17,73,66,7,help)
+ function help(){
+ parent.describe(4,'如何获取二维码')
+ const b=art('ref7',scanRobot);b.arrow()
+ b.place('div',33,64,34,16).innerHTML=qr('robot',id)
+ b.hit('扫码绑定',4,88,92,9,()=>scanner(help))
+ }
+ function scanner(prev=scanRobot){
+ parent.describe(4,'扫描设备码')
+ const b=art('ref8',prev);b.arrow()
+ b.hit('扫描设备码',7,19,86,50,()=>confirmDevice(prev))
+ b.hit('下一步',9,78,82,6.5,()=>confirmDevice(prev),'下一步')
+ }
+ function confirmDevice(prev){
+ wizard(4,'确认绑定',()=>box(info('小林机器人',code({id})))+wide('绑定小林',()=>{
+ if(D.devs.some(d=>d.id===id)||D.removed.some(d=>d.id===id))return err('该设备已绑定或已移除，请返回双码页选择新设备。')
+ preview=null;D.devs.push({id,name:'小林 '+id,admin:true});D.app=id;D.setup={id};save();enroll()
+ }),()=>scanner(prev))
+ }
+}
+function enroll(){
+ let i=6;while(D.people.some(p=>p.phone===String(13800000000+i)))i++
+ addPerson(false,true,String(13800000000+i))
+}
+function handoff(){
+ const p=D.people.find(v=>v.id===D.setup?.pid)
+ if(!p)return enroll()
+ wizard(5,'被监护人已添加',()=>box(info(p.name,p.phone+' · '+(p.face?'已录入人脸':'待录入人脸'))+line('已绑定 '+short(owner(p))))+wide('完成',finishSetup),users)
+ parent.describe(5,'被监护人已添加','安卓端设置已完成，点击「完成」进入首页。')
+}
+function startSetup(){
+ if(!pad)return adminLogin()
+ const d=D.devs.find(d=>d.id===D.setup?.id),p=members(d).find(v=>v.id===D.setup?.pid)
+ if(!d||!p)return codes()
+ if(D.setup.online)return tabletLogin(D.setup)
+ networkStep(D.setup,()=>codes())
+}
+
+window.visitStep=step=>{
+ if(pad&&step<6){close();return codes()}
+ if(!pad&&step>5){close();return adminLogin()}
+ if(step<=2)return parent.scanGuide(window.downloadCode(),step)
+ close()
+ if(step<=4)return step===3?adminLogin():scanRobot()
+ if(step===5){
+  if(!admin())return show('添加被监护人',()=>box('请使用设备管理员账号绑定小林。')+wide('绑定小林',scanRobot),finishSetup)
+  return enroll()
+ }
+ const user=D.people.find(p=>p.dev&&p.dev===D.setup?.id&&p.id===D.setup.pid)||person()||D.people.find(p=>owner(p))
+ if(!user)return codes()
+ const session={id:user.dev,pid:user.id,online:step>6?'ZHL':null,preview:user.id!==D.setup?.pid}
+ if(step===6)return networkStep(session,()=>codes())
+ if(step===7||step===8)return tabletLogin(session,step)
+ if(step===9)return recognize({...session,simulation:true})
+ const ctx={...session,simulation:false}
+ if(step===10)return offerFace(ctx)
+ enrollFace(ctx,step)
+}
+window.addEventListener('load',()=>{
+ if(!pad&&/^#step-[12]$/.test(hash))adminLogin()
+ if(/^#step-[1-8]$/.test(hash))return window.visitStep(Number(hash.at(-1)))
+if(pad&&hash==='#codes')return codes()
+ if(!pad&&hash==='#resume'&&D.setup?.id===D.app&&admin())return enroll()
+ if(!pad&&hash==='#download'){adminLogin();return window.visitStep(2)}
+ if(!pad&&requested)return D.demoInstalled?scanRobot():adminLogin()
+ if(hash==='#login')return startSetup()
+ if(pad)return codes(!!D.setup?.completed)
+ adminLogin()
+})
+
+function addPerson(resume,setup=false,phoneHint=''){
+ const prev=caller()
+ let face=false
+ const display=setup?(name,body)=>wizard(5,name,body,()=>devices()):show
+ display('添加被监护人',()=>box(input('name','姓名',setup?'林奶奶':'',8)+input('phone','手机号',phoneHint,11)+hint('未注册的手机号将自动注册。')+line(info('人脸信息 · 可选','跳过后，将在平板首次登录时引导录入。')+'<span id="faceOption">'+btn(face?'已录入 · 取消录入':'录入人脸',()=>{const set=on=>{face=on;q('#faceOption button').textContent=face?'已录入 · 取消录入':'录入人脸'}
+ if(face)set(false);else addFace(value('name')||'被监护人',()=>set(true))},'wide')+'</span>'))+wide('保存并绑定',()=>{
+ const name=value('name')||(pad?'':'被监护人'+(D.people.length+1)),phone=!pad&&!/^1\d{10}$/.test(value('phone'))?samplePhone():value('phone');if(!name||!/^1\d{10}$/.test(phone))return err('请填写姓名及 11 位手机号')
+ let p=D.people.find(p=>p.phone===phone)
+ if(p?.dev)return err('已绑定 '+owner(p).name+'，请先解绑')
+ if(!p){p=newPerson(Date.now(),name,null,phone);D.people.push(p)}
+ p.dev=D.app;p.name=name;p.face=face||p.face;D.view[D.app]=p.id
+ if(setup||!resume)D.setup={id:p.dev,pid:p.id,online:D.setup?.id===p.dev?D.setup.online:null}
+ save();if(setup)return handoff();resume?editContact(null):users()
+ }),prev)
+}
+function profile(p,draft={},prev=pad?repaint:caller('用户信息')){
+ if(!allowed('profile',p))return denied()
+ parent.describe(0,'用户信息','修改个人资料，或切换至体征阈值查看个人配置。')
+ const a=art(pad?'ref84':'ref69',prev)
+ a.arrow()
+ const field=(label,v,tablet,phone)=>a.field(label,v,...(pad?tablet:phone),label==='手机号'?11:8)
+ const nick=field('昵称',draft.nick??p.nickname??p.name,[23,55,65,6],[19,51,73,5])
+ const name=field('姓名',draft.name??p.name,[23,62.7,65,6],[19,58.5,73,5])
+ if(!pad)a.text('手机号',4.5,65,91,6,'rowLabel')
+ const phone=field('手机号',draft.phone??p.phone,[23,70.6,65,6],[23,65.3,68,5.3])
+ let sex=draft.sex||p.sex||'未设置'
+ const pick=a.place('select',...(pad?[28,47,61,6.4]:[19,42.6,59,5.5]))
+ for(const val of ['未设置','男','女'])pick.add(new Option(val,val,false,sex===val))
+ const data=()=>({nick:nick.value,name:name.value,phone:phone.value,sex:pick.value,face:draft.face||p.face})
+ a.hit('修改照片',...(pad?[28,20,44,24]:[20,13,60,27]),()=>{const copy=data();addFace(copy.nick||copy.name,()=>profile(p,{...copy,face:true},prev),()=>profile(p,copy,prev),true)})
+ if(draft.face||p.face)a.text('面容已录入',...(pad?[34,39,32,5]:[32,29,36,5]),'verified').style.pointerEvents='none'
+ a.hit('体征阈值',...(pad?[49,10,31,8]:[50,5,30,8]),()=>{const resume=()=>profile(p,data(),prev);if(pad)openTabletPage(86,resume);else limits(p,data(),prev)})
+ a.hit('健康监测',30,pad?79:75,40,5.5,()=>health(p,undefined,()=>profile(p,data(),prev)),'健康监测').className='soft'
+ const saveButton=a.hit('保存',4,pad?85:84,92,9,()=>{Object.assign(p,{face:draft.face||p.face,sex:pick.value,name:name.value.trim(),nickname:nick.value.trim(),phone:phone.value});save();pad?repaint():users()})
+ const submit=saveButton.onclick
+ saveButton.onclick=()=>{
+ if(!name.value.trim()||!/^1\d{10}$/.test(phone.value)||D.people.some(v=>v!==p&&v.phone===phone.value))return a.text('请核对姓名和手机号，号码不可重复。',4,pad?79:75,92,6,'warn')
+ submit()
+ }
+}
+function limits(p,profileDraft,prev){
+ const labels=['血压','心率','血氧']
+ const fields=[
+  ['收缩压低危',0,80,180,30.4,90,135],['舒张压低危',1,50,110,43.8,60,85],
+  ['收缩压高危',4,80,180,64,80,180,'upper'],['舒张压高危',5,50,110,77.4,50,110,'locked'],
+  ['心率低危',2,50,150,34.6,60,100],['心率高危',6,50,150,59.2,50,150,'upper'],
+  ['血氧低危',3,93,100,34.6,95,100,'lower'],['血氧高危',7,93,100,57.8,94,100,'lower']
+ ]
+ const original=fields.reduce((values,[,id,min,max,,low,high])=>{
+  const saved=String(p.limits?.[id]??JSON.parse(localStorage.getItem('xl-defaults')||'{}')[id]??'').split('-').map(Number)
+  values[id]=saved.length===2&&saved[0]>=min&&saved[1]<=max&&saved[0]<saved[1]?saved:[id===7?93:low,high]
+  return values
+ },[])
+ const draft=original.map(pair=>[...pair])
+ const back=()=>profile(p,profileDraft,prev)
+ const groups=[[0,1,2,3],[4,5],[6,7]]
+ function open(tab){
+  parent.describe(0,'体征阈值 · '+labels[tab],'拖动滑块调整当前用户的预警边界，按指标保存。')
+  const a=art(['ref70','ref72','ref73'][tab],back)
+  a.arrow()
+  a.hit('用户信息',23,4,24,6,back)
+  labels.forEach((label,i)=>{
+   const button=a.hit(label,4+i*31,tab===0?11:12.8,29,5,()=>open(i))
+   button.setAttribute('aria-pressed',String(i===tab))
+  })
+  const changed=()=>groups[tab].some(row=>{const id=fields[row][1];return String(draft[id])!==String(original[id])})
+  const saveButton=a.hit('保存'+labels[tab]+'阈值',4,tab===0?91.5:90.5,92,6,()=>{
+   const rows=groups[tab].map(row=>fields[row]).filter(([,id])=>String(draft[id])!==String(original[id]))
+   const cancel=()=>open(tab)
+   const commit=()=>{
+    p.limits={...p.limits}
+    for(const [,id] of rows){p.limits[id]=draft[id].join('-');original[id]=[...draft[id]]}
+    save();open(tab)
+   }
+   if(tab===2&&rows.length===1&&rows[0][1]===7){
+    parent.explainPage('保存阈值')
+   const dialog=art('ref74',cancel)
+    dialog.text(original[7][0]+'% → '+draft[7][0]+'%',59,44.8,31,4.4,'threshold-change')
+    dialog.text('高危下限将设为 '+draft[7][0]+'%',10,51.4,80,3.6,'threshold-summary')
+    dialog.hit('继续调整',11,56,37,5.5,cancel)
+    dialog.hit('确定保存',52,56,37,5.5,commit)
+    return
+   }
+   confirmIt('确认保存'+labels[tab]+'阈值',rows.map(([name,id])=>esc(name)+'　'+original[id].join('–')+' → '+draft[id].join('–')).join('<br>'),()=>{close();commit()},()=>{close();cancel()})
+  },'保存')
+  saveButton.classList.add('threshold-save')
+  if(tab===2)saveButton.style.cssText+=';top:90.1%;height:6.5%;left:3.9%;width:92.2%;box-shadow:0 0 0 3px #f4f7ff'
+  const updateSave=()=>{saveButton.disabled=!changed()}
+  updateSave()
+  const refreshers=[]
+  for(const row of groups[tab]){
+   const [name,id,min,max,y,artLow,artHigh,mode]=fields[row]
+   if(mode==='locked')continue
+   const pair=draft[id]
+   const highRisk=id>=4
+   const mask=a.place('div',6,y-4.8,88,6.9)
+   mask.style.background='white'
+   const track=a.place('div',9.6,y-1.4,80.8,2.8)
+   track.className='threshold-track'
+   const percent=n=>100*(n-min)/(max-min)
+   const controls=(mode==='upper'?[1]:mode==='lower'?[0]:[0,1]).map(index=>{
+    const badge=a.text('',0,y-4,16,2.1,'threshold-value')
+    const slider=a.place('input',9.6,y-1.65,80.8,3.3)
+    if(highRisk)badge.style.cssText+=';background:#3281ff;color:white'
+    slider.type='range';slider.min=min;slider.max=max
+    slider.className='threshold-slider'
+    slider.setAttribute('aria-label',name+(index?'上限':'下限'))
+    slider.oninput=()=>{
+     const floor=id===4?draft[0][1]+1:id===6?draft[2][1]+1:min
+     const ceiling=id===7 ? draft[3][0]-1 : id===0||id===2 ? max-1 : max
+     pair[index]=index ? Math.min(ceiling,Math.max(pair[0]+1,floor,+slider.value)) : Math.max(id===3?min+1:min,Math.min(pair[1]-1,ceiling,+slider.value))
+     if(id===0)draft[4][1]=Math.max(draft[4][1],pair[1]+1)
+     if(id===2)draft[6][1]=Math.max(draft[6][1],pair[1]+1)
+     if(id===3)draft[7][0]=Math.min(draft[7][0],pair[0]-1)
+     refreshers.forEach(fn=>fn())
+     updateSave()
+    }
+    return {index,badge,slider}
+   })
+   function refresh(){
+    const altered=pair[0]!==artLow||pair[1]!==artHigh
+    const [low,high]=pair.map(percent)
+    mask.hidden=!altered||id!==7
+    track.hidden=!altered
+    track.style.background=highRisk
+     ? (mode==='lower'?'linear-gradient(90deg,#ff4657 '+low+'%,#ff9e00 '+low+'% 28.6%,#e9eff6 28.6%)':'linear-gradient(90deg,#e9eff6 58%,#ff9e00 58% '+high+'%,#ff4657 '+high+'%)')
+     : 'linear-gradient(90deg,#ff9e00 '+low+'%,#35b950 '+low+'% '+high+'%,#ff9e00 '+high+'%)'
+    for(const {index,badge,slider} of controls){
+     const position=index?high:low
+     slider.value=pair[index]
+     slider.classList.toggle('threshold-visible',altered)
+     badge.hidden=!altered
+     badge.style.left=Math.max(4,Math.min(80,9.6+position*.808-8))+'%'
+     badge.textContent=(index?'上限 ':'下限 ')+pair[index]+(id===3||id===7?'%':'')
+    }
+   }
+   refreshers.push(refresh)
+   refresh()
+  }
+ }
+ open(0)
+}
+const eligible=p=>p.contacts.map(contact).filter(c=>c?.status==='已通过')
+const linked=c=>D.people.filter(p=>p.contacts.includes(c.id))
+function contacts(other=false,prev=repaint){
+ if(!allowed('contacts'))return denied()
+ const p=person()
+ if(!current())return devices()
+ if(!p)return users()
+ const list=other===true?p.contacts.map(contact).filter(c=>c.status!=='已通过'):eligible(p)
+ if(!pad){
+  show('紧急联系人',()=>flex(btn('已通过',()=>contacts(false,prev),other?'':'primary')+btn('其他状态',()=>contacts(true,prev),other?'primary':'')+(write()?btn('＋ 添加',()=>startContact(prev)):''))+
+   (other?'':hint('从上到下依次呼叫'))+
+   (list.map((c,i)=>box('<button class="contactInfo" data-act="'+(actions.push(()=>detail(c))-1)+'">'+
+    (c.photo?'<img class="avatar" src="'+esc(c.photo)+'" alt="">':avatar(c.name))+
+    '<span>'+esc(c.name)+'<small>'+esc(c.phone)+'</small></span></button>'+
+    (other?'<span class="status">'+esc(c.status)+'</span>':write()?btn('☰',null,'grip'):''),'contactItem')).join('')||box('暂无联系人')),prev)
+  const el=document.getElementById('care')
+  el.classList.add('addressBook')
+  el.querySelector('header span').textContent='联系人'
+  const search=el.querySelector('input')
+  search.placeholder='搜索昵称或手机号'
+  if(other)parent.describe(0,'紧急联系人 · 其他状态','查看审核中或未通过的联系人，左滑可移除。只有已通过的联系人参与呼叫。')
+  const rows=[...el.querySelectorAll('.contactItem')]
+  rows.forEach((row,i)=>{
+   if(other&&write()){
+    const c=list[i],remove=document.createElement('button')
+    remove.className='eraseContact'
+    remove.textContent='删除'
+    remove.onclick=()=>confirmIt('删除联系人','从当前被看护人的联系人中移除'+c.name+'？',()=>{
+     p.contacts=p.contacts.filter(id=>id!==c.id)
+     if(p.grants)delete p.grants[c.id]
+     save();contacts(true,prev)
+    },caller())
+    row.append(remove)
+    let start,swiped=false
+    row.addEventListener('pointerdown',e=>{start=e.clientX;swiped=false})
+    row.addEventListener('pointerup',e=>{
+     const dx=e.clientX-start
+     if(Math.abs(dx)>30){swiped=true;row.classList.toggle('revealed',dx<0)}
+    })
+    row.addEventListener('click',e=>{if(swiped)e.stopPropagation()},true)
+   }
+   const grip=row.querySelector('.grip')
+   if(!grip)return
+   grip.disabled=false
+   grip.setAttribute('aria-label','调整'+list[i].name+'的呼叫顺序')
+   grip.onkeydown=e=>{
+    const k=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0
+    if(k&&list[i+k]){e.preventDefault();move(i,k)}
+   }
+   grip.onpointerdown=e=>{
+    if(search.value)return
+    grip.setPointerCapture(e.pointerId)
+    row.style.opacity='.65'
+    grip.onpointercancel=()=>row.style.opacity=''
+    grip.onpointerup=end=>{
+     row.style.opacity=''
+     const j=rows.findIndex(r=>r.getBoundingClientRect().bottom>end.clientY)
+     const target=j<0?rows.length-1:j
+     if(target===i)return
+     const ids=list.map(c=>c.id)
+     ids.splice(target,0,...ids.splice(i,1))
+     p.contacts=p.contacts.map(id=>eligibleIds.has(id)?ids.shift():id)
+     save();contacts(false,prev)
+    }
+    const eligibleIds=new Set(list.map(c=>c.id))
+   }
+  })
+  return
+ }
+ show('紧急联系人',()=>scope()+flex(btn('已通过',()=>contacts(false,prev),other?'':'primary')+btn('其他状态',()=>contacts(true,prev),other?'primary':'')+(write()?btn('＋ 添加',()=>startContact(prev)):''))+
+ box(flex(info('自动呼叫','未接听时按顺序呼叫下一位')+btn(p.auto?'已开启':'已关闭',write()?()=>{p.auto=!p.auto;save();contacts(other,prev)}:null,p.auto?'primary':'')))+
+ hint(other?'以下联系人不参与呼叫':'从上到下依次呼叫')+(list.map((c,i)=>box(flex(avatar(c.name)+info(c.name,c.phone+' · '+c.status)+btn('详情',()=>detail(c)))+
+ (!other&&write()?line(flex(btn('↑ 上移',i?()=>move(i,-1):null)+btn('↓ 下移',i<list.length-1?()=>move(i,1):null)+btn('通话',()=>dial(c)))):''),other?'muted':'')).join('')||box('暂无联系人'))+
+ (write()?btn('联系人资料库',library,'wide'):'')+btn('通话聊天',calls,'wide'),prev)
+ if(other===true)parent.describe(0,'紧急联系人 · 其他状态','查看审核中、未通过或草稿状态的联系人。只有审核通过并关联当前用户后，联系人才会进入呼叫名单。')
+ function move(i,k){let a=p.contacts,x=a.indexOf(list[i].id),y=a.indexOf(list[i+k].id);[a[x],a[y]]=[a[y],a[x]];save();contacts(false,prev)}
+}
+function startContact(listBack){
+ if(!current())return bind(true)
+ if(!pad)return addFamily(person(),caller(),listBack)
+ editContact(null)
+}
+function library(){
+ const prev=caller()
+ show('联系人资料库',()=>hint('相同手机号共用一份资料。解除关联后仍可重新添加。')+D.contacts.filter(c=>linked(c).some(p=>pad?p===person():members(current()).includes(p))||(pad?[person()]:members(current())).some(p=>p.id===c.creator)).map(c=>box(flex(info(c.name,c.phone)+btn('关联管理',()=>editContact(c))))).join(''),prev)
+}
+function detail(c){
+ const prev=caller()
+ show('联系人详情',()=>box((c.photo?'<img alt="联系人头像" style="width:16cqw;border-radius:50%" src="'+esc(c.photo)+'">':'')+info(c.name,c.phone+' · '+c.status)+(c.fullName?line('姓名 · '+esc(c.fullName)+' · '+esc(c.gender)):'')+line('音色与风格 · '+esc([c.voice,c.style].filter(Boolean).join(' · ')))+(c.memory?line('希望它记住的事 · '+esc(c.memory)):'')+line('常用语 · '+esc(c.word||'今天过得怎么样？')))+title('关联的被监护人')+linked(c).filter(p=>pad||!admin()?p===person():p.dev===current().id).map(p=>box(short(owner(p))+' · '+short(p))).join('')+(write()?wide('编辑与关联',()=>editContact(c)):'')+(admin()?btn('预览联系人视角',()=>previewAs(c),'wide'):'')+(c.status==='已通过'&&allowed('call')?btn('发起通话',()=>dial(c),'wide'):''),prev)
+}
+function editContact(old,prev=caller()){
+ const p=person();if(!write()||!p)return
+ const people=pad?[p]:members(current())
+ show(old?'编辑联系人':'添加紧急联系人',()=>box(input('phone','手机号',old?.phone||'',11)+input('name','昵称',old?.name||'',10)+input('word','常用语',old?.word||'',380)+input('style','音色与风格',old?.style||'温柔',8))+
+ box('<strong>关联被监护人</strong>'+people.map(x=>'<label><input class="association" type="checkbox" value="'+x.id+'" '+((old?x.contacts.includes(old.id):x===p)?'checked':'')+'>'+short(x)+' · '+short(owner(x))+'</label><div class="permissionSlot"></div>').join(''))+
+ wide('保存联系人',()=>{
+ let phone=value('phone'),name=value('name'),style=value('style'),word=value('word')
+ if(!pad)phone=old?.phone||(/^1[3-9]\d{9}$/.test(phone)?phone:samplePhone())
+ let c=D.contacts.find(a=>a.phone===phone),elder=D.people.find(x=>x.phone===phone&&x.dev)
+ if(!/^1[3-9]\d{9}$/.test(phone))return err('请输入正确的手机号')
+ if(!old&&c&&p.contacts.includes(c.id))return err('该手机号已在联系人列表中')
+ if(old&&old.phone!==phone)return err('手机号是联系人唯一标识，换号请另建联系人')
+ let picked=[...document.querySelectorAll('#care .association:checked')].map(e=>+e.value)
+ if(picked.includes(elder?.id))return err('不能将本人设为自己的联系人')
+ if(!old&&!picked.length)return err('请勾选关联老人')
+ if(!pad&&!name&&!c&&!elder)name='家人'+(D.contacts.length+1)
+ if(!name&&!c&&!elder)return err('请填写昵称')
+ const grants=new Map([...document.querySelectorAll('#care .grants')].map(g=>[+g.dataset.person,Object.fromEntries([...g.querySelectorAll('[data-key]')].map(el=>[el.dataset.key,el.checked]))]))
+ const apply=()=>{
+ if(!c){c={id:Date.now(),phone,name:name||elder.name,status:'审核中',creator:p.id};D.contacts.push(c)}
+ if(old||!c.style){c.name=name||c.name;c.style=style;c.word=word}
+ people.forEach(x=>{
+ if(picked.includes(x.id)){
+ if(!x.contacts.includes(c.id))x.contacts.push(c.id)
+ if(admin()&&grants.has(x.id)){x.grants??={};x.grants[c.id]=grants.get(x.id)}
+ }else if(old){x.contacts=x.contacts.filter(a=>a!==c.id);if(x.grants)delete x.grants[c.id]}
+ })
+ save();contacts(c.status!=='已通过')
+ }
+ if(old&&!picked.length&&!linked(old).some(x=>!people.includes(x)))return confirmIt('解除最后一条关联','移除后该联系人不再关联任何老人，不参与任何呼叫。资料仍会保留，可重新关联。',apply,caller())
+ apply()
+ }),prev)
+ if(old?.status==='审核中')parent.scenario('审核通过',()=>{old.status='已通过';save();contacts()})
+ wireGrants(old)
+ if(old)q('#phone').readOnly=true
+}
+const metrics=[['血氧','%'],['血压','mmHg'],['心率','次/分'],['步数','步'],['活动热量','千卡'],['距离','公里']]
+const kinds={'智能手表':[0,1,2,3,4,5],'血压计':[1,2],'血氧仪':[0,2],'体温计':[6],'血糖仪':[7],'毫米波雷达':[],'跌倒摄像头':[],'蓝牙耳机':[]}
+metrics.push(['体温','℃'],['血糖','mmol/L'])
+function instrument(p,s){
+ p.instruments??={}
+ if(!p.instruments[s]){
+ const base=p.stats&&s==='智能手表 S'+p.id
+ p.instruments[s]={robot:base?p.dev:null,rows:base?[{time:'今天 09:30',values:[p.stats[0],p.stats[1]+'/'+(76+p.id),...p.stats.slice(2)]}]:[]}
+ }
+ return p.instruments[s]
+}
+const online=(p,s)=>instrument(p,s).robot===p.dev&&!!p.dev
+const measures=s=>kinds[s.split(' ')[0]]||[]
+function hardware(prev=caller('设备管理')){
+ if(!pad)return hardwareList(caller())
+ if(!allowed('hardware'))return denied()
+ const p=person();if(!p)return users()
+ show(pad?'设备管理':'智能硬件管理',()=>scope()+(p.hw.map(s=>{
+ const ok=online(p,s),h=instrument(p,s)
+ return box(flex(avatar(({'智能手表':'表','血压计':'压','血氧仪':'氧','体温计':'温','血糖仪':'糖'})[s.split(' ')[0]]||'设')+info(s,ok?'已连接 · '+current().name:'已绑定 · 待连接')+(allowed('health')?btn('详情',()=>health(p,s,hardware)):''))+
+ (!ok?line(pad?wide('连接设备',()=>connect(s)):hint('请在 '+short(current())+' 上登录 '+short(p)+'，进入设备管理完成连接。')):'')+
+ (allowed('hardware')?line(flex(info(h.rows.length+' 条记录')+btn('解绑',()=>confirmIt('解绑设备','将断开 '+esc(s)+'，历史数据保留在 '+short(p)+' 名下。',()=>{h.robot=null;p.hw=p.hw.filter(v=>v!==s);save();hardware()},hardware),'danger'))):''))
+ }).join('')||box(info('尚未添加智能硬件',allowed('hardware')?'添加后可在这里查看连接状态和测量记录。':'请联系设备管理员添加。')))+
+ (allowed('hardware')?wide('＋ 添加智能硬件',addHardware):'')+(allowed('health')?btn('健康监测',()=>health(),'wide'):''),prev)
+}
+function addHardware(target=person(),prev=hardware){
+ if(!allowed('hardware'))return denied()
+ if(pad)return hardwareForm()
+ parent.explainPage('添加智能硬件')
+ const a=art('57',prev)
+ a.arrow()
+ ;['毫米波雷达','血压计','血氧仪','跌倒摄像头','智能手表','蓝牙耳机'].forEach((type,i)=>a.hit(type,4+i%2*47,23+Math.floor(i/2)*25,44,24,()=>hardwareForm(type,target,()=>addHardware(target,prev),prev)))
+}
+function hardwareForm(type,p=person(),prev=hardware,done=hardware){
+ const used=sn=>D.people.some(x=>x.hw.some(s=>s.endsWith(' '+sn)))
+ let i=5;while(used('S'+i))i++
+ show('添加智能硬件',()=>box((pad?info(p.name,current().name):'')+line('<label>设备类型<select id="kind">'+Object.keys(kinds).map(k=>'<option '+(k===type?'selected':'')+'>'+k+'</option>').join('')+'</select></label>')+input('sn','设备编号','S'+i,20)+hint(pad?'请将设备放在小林附近，添加时会同时连接。':'绑定后，请在小林的设备管理中连接。'))+
+ wide(pad?'添加并连接':'绑定设备',()=>{
+ let sn=value('sn').toUpperCase()
+ if(!pad&&!/^[A-Z0-9-]{1,20}$/.test(sn))sn='XL-'+Date.now()
+ if(!/^[A-Z0-9-]{1,20}$/.test(sn)||used(sn))return err('请填写未绑定的设备编号，可用字母、数字和短横线')
+ const s=value('kind')+' '+sn
+ p.hw.push(s);instrument(p,s).robot=pad?p.dev:null;save();done()
+ }),prev)
+}
+function connect(s){
+ const p=person()
+ if(!pad||!p?.hw.includes(s))return
+ confirmIt('连接设备',esc(s)+' 将通过蓝牙连接到 '+short(current())+'，数据记在 '+short(p)+' 名下。',()=>{instrument(p,s).robot=p.dev;save();hardware()},hardware)
+}
+let selectedDevice
+function health(p=person(),selected,prev=caller('健康监测')){
+ if(pad&&(!p||p!==person()))return users()
+ return monitor(p,selected,prev)
+}
+function tabletReminders(){
+ const p=person()
+ if(!p)return users()
+ const tasks=p.tasks??=(p.id===1?[{name:'早餐',time:'08:00',on:true}]:[])
+ let filter=0
+ const header=document.createElement('div')
+ header.className='reminderBody'
+ sheet.append(header)
+ const search=document.createElement('input')
+ search.placeholder='搜索提醒事项';search.type='search';search.setAttribute('aria-label','搜索提醒事项')
+ search.className='reminderSearch';sheet.append(search)
+ const add=document.createElement('button')
+ add.className='reminderAdd';add.setAttribute('aria-label','添加提醒');add.onclick=()=>editor();sheet.append(add)
+ const today=()=>new Date().toLocaleDateString('sv-SE')
+ const done=t=>t.confirmed===today()
+ function draw(){
+  if(filter)parent.describe(0,filter===1?'已确认':'待确认','按今日确认状态查看提醒事项。')
+  else parent.explainPage('智能提醒')
+  header.replaceChildren()
+  const el=(parent,tag,label,style='')=>{
+   const item=document.createElement(tag);item.className=style;item.textContent=label;parent.append(item);return item
+  }
+  const tabs=el(header,'div','','rtabs')
+  ;['今日事项','已确认','待确认'].forEach((s,i)=>{
+   const button=el(tabs,'button',s,filter===i?'active':'')
+   button.onclick=()=>{filter=i;draw()}
+  })
+  const matches=tasks.filter(t=>t.name.includes(search.value.trim())&&(!filter||done(t)===(filter===1)))
+  el(header,'h3',p.name+' · '+matches.length+' 项提醒')
+  if(!matches.length)el(header,'p',search.value?'没有匹配的提醒':'暂无提醒')
+  for(const task of matches){
+   const row=el(header,'div','','ritem')
+   el(row,'strong',task.name)
+   el(row,'button','编辑').onclick=()=>editor(task)
+   el(row,'small',task.time+'　·　'+(task.repeat||'每天')+(task.on?'':'　·　已关闭'))
+   el(row,'span',done(task)?'已确认':'待确认',done(task)?'ok':'')
+   const confirm=el(row,'button',done(task)?'已确认':'确认收到','active')
+   confirm.disabled=done(task)
+   confirm.onclick=()=>{task.confirmed=today();save();draw()}
+  }
+ }
+ search.oninput=draw;draw()
+ function editor(task){
+  parent.describe(0,task?'编辑提醒':'添加提醒','设置提醒时间和重复周期，填写提醒内容。确认后可在提醒列表查看该事项。')
+  const a=art(task?'ref66':'ref64',draw)
+  const time=a.field('提醒时间',task?.time||'10:30',7,44,86,18);time.type='time'
+  const repeat=a.place('select',8,67,84,6.3);repeat.setAttribute('aria-label','重复周期')
+  for(const name of ['每天','今天','工作日','周末'])repeat.add(new Option(name,name,false,name===task?.repeat))
+  const input=a.field('提醒内容',task?.name||'',7,78,86,10,24);input.placeholder='请输入待提醒的事件'
+  a.hit('取消',6,89,43,9,draw)
+  const submit=a.hit('确认',50,89,44,9,()=>{
+   const updated={name:input.value.trim(),time:time.value,repeat:repeat.value,on:task?.on??true}
+   if(task)Object.assign(task,updated,{confirmed:null})
+   else tasks.push(updated)
+   save();search.value='';filter=0;draw()
+  })
+  const saveTask=submit.onclick
+  submit.onclick=()=>input.value.trim()&&time.value?saveTask():say('请填写时间和提醒内容')
+  if(task){
+   a.text('编辑提醒事件',27,33,46,6,'rtitle')
+   a.hit('删除',78,32,18,8,()=>{
+    parent.describe(0,'删除提醒','删除后该事项将从提醒列表移除。取消可保留原提醒。')
+    const dialog=art('ref67',draw)
+    dialog.hit('取消',10,56,38,11,draw)
+    dialog.hit('确认删除',50,56,38,11,()=>{tasks.splice(tasks.indexOf(task),1);save();draw()})
+   })
+  }
+ }
+}
+function careSwitch(key){
+ const p=person();if(!p)return null
+ const prefs=p.carePrefs??={}
+ return {get:()=>prefs[key]??true,toggle:()=>{prefs[key]=!(prefs[key]??true);save()}}
+}
+function quietHours(b){
+ const p=person();if(!p)return
+ const hours=p.hours??=[['12:30','14:00','每天'],['22:30','06:30','每天']]
+ const labels=['午休','夜间']
+ hours.forEach(([start,end,repeat],i)=>{
+  function edit(){
+   parent.describe(0,labels[i]+'设置','选择开始和结束时间以及重复周期。结束时间早于开始时间时，时段延续到次日。')
+   const a=art('ref44',()=>parent.explainPage(43))
+   a.text(labels[i]+'设置',31,27,38,6,'rtitle')
+   const from=a.field('开始时间',start,9,42,38,6.5),to=a.field('结束时间',end,52,42,38,6.5)
+   from.type=to.type='time'
+   const cycle=a.place('select',8,56,84,11);cycle.setAttribute('aria-label','重复周期')
+   for(const v of ['每天','工作日','周末'])cycle.add(new Option(v,v,false,v===repeat))
+   a.hit('关闭',77,25,16,10,()=>parent.explainPage(43))
+   const confirm=a.hit('确定',9,67,82,8,()=>{hours[i]=[from.value,to.value,cycle.value];save();go(43,true)})
+   const apply=confirm.onclick
+   confirm.onclick=()=>from.value&&to.value&&from.value!==to.value?apply():say('请选择不同的开始和结束时间')
+  }
+  const button=b(11,76+i*101,178,66,labels[i]+'时段设置',edit)
+  button.className='quietTime'
+  button.innerHTML='<span>开始时间<b>'+esc(start)+'</b></span><span>结束时间<b>'+(end<start?'次日':'')+esc(end)+'</b></span><span>重复周期　'+esc(repeat)+'　›</span>'
+ })
+ for(let i=0;i<2;i++){
+  const btn=b(7,267+i*38,188,35,['时段内不发起','免打扰结束后顺延'][i],()=>{p.defer=!!i;save();go(43,true)})
+  btn.innerHTML='<span class="quietDot '+(!!p.defer===!!i?'chosen':'')+'"></span>'
+ }
+}
+function reminders(){
+ if(!allowed('reminders'))return denied()
+ const p=person();if(!p)return users()
+ p.tasks??=p.id===1?[{name:'早餐',time:'08:00',on:true}]:[]
+ const tasks=p.tasks
+ show('智能提醒',()=>scope()+(tasks.map((t,i)=>box(flex(info(t.name,'每天 '+t.time)+btn(t.on?'已开启':'已关闭',()=>{t.on=!t.on;save();reminders()},t.on?'primary':'')+btn('编辑',()=>edit(i))))).join('')||box('暂无提醒'))+wide('添加提醒',()=>edit(tasks.length)))
+ function edit(i){
+ const t=tasks[i]
+ show('智能提醒',()=>box(input('task','提醒内容',t?.name||'')+'<label>每天提醒时间<input type="time" id="time" value="'+(t?.time||'08:00')+'"></label>')+wide('保存',()=>{if(pad&&(!value('task')||!value('time')))return err('请填写内容与时间');tasks[i]={...t,name:value('task')||'喝水提醒',time:value('time')||'08:00',on:t?.on??true};save();reminders()})+(t?btn('删除提醒',()=>{tasks.splice(i,1);save();reminders()},'wide danger'):''),reminders)
+ parent.describe(0,t?'编辑提醒':'添加提醒','填写提醒事项并设置每天的提醒时间，保存后可在列表中开启或暂停。')
+ }
+}
+function alarms(){
+ if(!allowed('alarms'))return denied()
+ let p=person();if(!p)return users()
+ show('告警记录',()=>scope()+(p.alert?box(flex(info(p.alert,p.name+' · '+current().name)+btn('查看详情',()=>{show('告警详情',()=>scope()+box(info(p.alert,p.name+' · '+current().name))+wide('健康监测',()=>health(p))+btn('联系家人',calls,'wide'),caller())}))):box('暂无告警'))+btn('呼救通话',()=>records(true),'wide'))
+}
+function records(sos=false,prev=caller('呼叫记录')){
+ if(!allowed(sos?'sos':'call'))return denied()
+ let p=person();if(!p)return users()
+ show('呼叫记录',()=>scope()+flex(btn('日常通话',()=>records(),sos?'':'primary')+btn('呼救通话',()=>records(true),sos?'primary':''))+
+ (p.logs.filter(x=>!!x.sos===sos).map(x=>box(info(x.text,x.time+' · '+(x.device||current().name)+' · '+p.name))).join('')||box('暂无通话'))+wide('发起通话',calls)+btn('紧急呼叫',emergency,'wide'),prev)
+ if(sos)parent.explainPage('呼救通话')
+}
+function homeCall(){
+ if(!allowed('call'))return denied()
+ const p=person()
+ if(!p)return users()
+ const a=art(10,repaint)
+ a.layer.style.background='rgba(17,36,64,.44)'
+ a.layer.classList.add('phoneShade')
+ const panel=a.place('div',0,72.5,100,27.5)
+ panel.className='phoneOptions'
+ panel.innerHTML='<strong>选择通话方式</strong><button aria-label="关闭">×</button>'
+ panel.querySelector('button').onclick=()=>a.leave(repaint)
+ a.layer.onclick=e=>{if(e.target===a.layer)a.leave(repaint)}
+ for(const type of ['视频','语音']){
+  const button=document.createElement('button')
+  button.textContent=type+'通话'
+  const path=type==='视频'?'M2 5h13v14H2z M15 10l7-4v12l-7-4':'M3 3h5l2 5-3 3q2 4 6 6l3-3 5 2v5Q5 21 3 3Z'
+  button.innerHTML+='<svg width="6cqw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+  button.onclick=()=>a.leave(()=>startCall(p,type))
+  panel.append(button)
+ }
+ parent.explainPage('选择通话方式')
+}
+function calls(prev=caller('通话聊天')){
+ if(!allowed('call'))return denied()
+ const p=person();if(!p)return users()
+ show('通话聊天',()=>scope()+title('选择联系人')+((allowed('contacts')?eligible(p):[{name:p.name,phone:'当前被看护人'}]).map(c=>box(flex(avatar(c.name)+info(c.name,c.phone)+btn('呼叫',()=>dial(c))))).join('')||box('暂无已通过的联系人'))+btn('呼叫记录',()=>records(),'wide')+btn('紧急呼叫',emergency,'wide')+(pad?btn('切换对话角色',persona,'wide')+btn('管理本人联系人',()=>contacts(false,caller()),'wide'):''),prev)
+}
+function dial(c){
+ const prev=caller()
+ if(!allowed('call'))return denied()
+ let target=D.people.find(v=>v.phone===c.phone&&v.dev&&v.dev!==person().dev)
+ show('选择通话方式',()=>box(info(c.name,c.phone))+['语音','视频'].map(t=>wide(t+'通话',()=>startCall(c,t))).join('')+(pad&&target?['语音','视频'].map(t=>btn('设备对设备 · '+t+' · '+owner(target).name,()=>startCall(c,'设备'+t),'wide')).join(''):''),prev)
+}
+function log(p,text,sos=false){p.logs.unshift({time:new Date().toLocaleString('zh-CN'),text,sos,device:owner(p)?.name});save()}
+function startCall(c,type){
+ call={p:person(),type,names:[current().name,c.name],start:Date.now(),invite:null};room()
+}
+function room(){
+ const x=call
+ function end(){log(x.p,x.type+'通话 · '+x.names.join('、')+' · '+Math.floor((Date.now()-x.start)/1000)+' 秒');call=null;records(false,repaint)}
+ show(''+x.type+'通话',()=>box(info(x.p.name+' 发起',x.names.length+' / 9 方 · 含设备')+x.names.map((name,i)=>line(flex(avatar(name)+info(name)+(i?btn('离开',()=>{x.names.splice(i,1);if(x.names.length===1)end();else room()}):'')))).join(''))+
+ (!allowed('group')?'':x.invite?box(info(x.invite,'受邀方响应')+flex(btn('加入',()=>{if(x.names.length>=9)return err('最多 9 方');x.names.push(x.invite);x.invite=null;room()},'primary')+btn('拒绝',()=>{x.invite=null;room()}))):wide('邀请成员',()=>{
+ if(x.names.length>=9)return err('通话人数已达上限，含设备最多 9 方')
+ show('邀请成员',()=>[...new Set([...eligible(x.p).map(c=>c.name),...Array.from({length:8},(_,i)=>'成员 '+(i+1))])].filter(n=>!x.names.includes(n)).map(n=>btn(n,()=>{x.invite=n;room()},'wide')).join(''),room)
+ }))+btn('挂断',end,'danger wide'),end)
+}
+function emergency(){
+ const prev=caller()
+ if(!allowed('notify'))return denied()
+ let candidates=pad?[person()].filter(Boolean):D.people.filter(p=>p.dev&&allowed('notify',p))
+ if(!candidates.length)return users()
+ show('紧急呼叫',()=>box('紧急联系人将按顺序收到呼叫。'+hint('来电按触发设备和老人识别，不受 App 当前查看对象影响。'))+
+ box('<label>触发设备与使用人<select id="who">'+candidates.map(p=>'<option '+(p===person()?'selected ':'')+'value="'+p.id+'">'+short(owner(p))+' · '+short(p)+'</option>').join('')+'</select></label><label>触发方式<select id="method"><option>SOS 按键</option><option>语音求助</option><option>跌倒检测</option></select></label><label><input id="fail" type="checkbox">识别失败</label>')+
+ wide('发起呼救',()=>{
+ let p=D.people.find(x=>x.id===+value('who')),d=owner(p),fail=q('#fail').checked,method=value('method')
+ if(fail)p=members(d).find(x=>x.id===d.def&&allowed('notify',x))||p
+ D.signal={fromPad:pad,pid:p.id,method,fail,idx:0,ids:eligible(p).map(c=>c.id),until:Date.now()+10000}
+ save();ring()
+ }),prev)
+}
+function ring(){
+ const signal=D.signal
+ const {method,fail,idx}=signal,p=D.people.find(x=>x.id===signal.pid),d=owner(p)
+ function done(){delete D.signal;save();if(person()===p)records(true,repaint);else repaint()}
+ if(!d)return done()
+ let c=contact(signal.ids[idx])
+ if(!c){show('呼叫结束',()=>box('无可接通的联系人')+wide('完成',done),done);return}
+ const record=r=>log(p,method+' · 第 '+(idx+1)+' 顺位 · '+c.name+' · '+r,true)
+ const missed=r=>{clearTimeout(callTimer);record(r);if(p.auto){signal.idx++;signal.until=Date.now()+10000;save();ring()}else done()}
+ function connected(){show('通话中',()=>box(short(p)+' 与 '+short(c)+' · 通话')+btn('挂断',done,'danger wide'),done)}
+ if(signal.answered)return connected()
+ show('紧急来电',()=>box(info(d.name+' · '+p.name,method)+(fail?line('识别失败，使用默认老人名单'):''))+box(title('第 '+(idx+1)+' 顺位')+'<div class="big">'+esc(c.name)+'</div>'+hint(p.auto?'倒计时 10 秒，未接听自动顺延':'自动呼叫已关闭'))+
+ wide('接听',()=>{clearTimeout(callTimer);signal.answered=true;record('已接听');connected()})+
+ btn('结束呼叫',()=>{record('已取消');done()},'danger wide'),done)
+ parent.scenario('触发超时',()=>missed('超时未接'))
+ parent.scenario('联系人不可达',()=>missed('不可达'))
+ callTimer=setTimeout(()=>{const live=read().signal;if(live?.until===signal.until&&!live.answered)missed('超时未接')},Math.max(0,signal.until-Date.now()))
+}
+function persona(){
+ const p=person();if(!p)return users()
+ show('切换对话角色',()=>hint('只改变对话音色与风格，不切换登录用户。')+eligible(p).map(c=>box(flex(avatar(c.name)+info(c.name,c.style)+btn(D.persona[p.id]===c.id?'当前角色':'使用',()=>{D.persona[p.id]=c.id;save();repaint()})))).join('')+btn('使用小林原声',()=>{delete D.persona[p.id];save();repaint()},'wide'))
+}
+function chip(b,x,y,w,h,text,fn){
+ let a=b(x,y,w,h,text,fn);a.textContent=text;a.className='careChip';return a
+}
+function bindButton(target,title,fn,locked=false){
+ let el=target.querySelector('button[title="'+title+'"]')
+ if(!el)return
+ el.onclick=fn?()=>fn():null;el.disabled=locked
+ if(locked){el.textContent='仅管理员';el.style.cssText+=';background:#eef2f9f5;color:#778aa4;font-size:3.7cqw;cursor:default'}
+}
+function mount(n,b){
+ parent.explainPage(n)
+ let p=person(),d=current(),label=p?.name||'选择用户'
+ const host=pad?sheet:app,link=(t,f,l)=>bindButton(host,t,f,l)
+ if(pad){
+ if([73,74,273,61,62].includes(n)){
+ if(n===61||n===62){const ring=document.createElement('div');ring.style.cssText='position:absolute;left:27%;top:16.5%;width:46%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 5cqw #408fff,0 0 0 .6cqw #409eff;pointer-events:none';host.append(ring)}
+ link('呼叫记录',()=>records());link('记录查询',()=>{if(!p)return users();go(138)})
+ if(n===273){link('舌诊',()=>tongue());link('互联网医院',()=>show('互联网医院',()=>box('互联网医院服务入口')+wide('舌诊',()=>tongue())))}
+ }
+ if(n===63){link('紧急联系人',contacts);link('通话聊天',calls);link('用户管理',()=>p?profile(p):users())}
+ if(n===52){
+ const device=d||{id:nextRobot()}
+ ;['App 下载码','设备绑定码'].forEach((label,i)=>{
+  const image=qr(i?'robot':'app',device.id)
+  const pair=b(i*100,646,100,106,label,()=>{
+   pair.scrollIntoView({block:'center'})
+   show(label,()=>'<div class="qrLead"><strong>'+esc(i?code(device):'小林智伴 App')+'</strong></div>'+image+wide('返回设置',repaint),repaint)
+  })
+  pair.className='pair'
+  pair.innerHTML='<span>'+image+label+'</span>'
+ })
+ host.style.height='403cqw'
+ const login=chip(b,10,760,180,36,'切换被看护人登录',loginHere)
+ login.style.cssText+=';font-size:4.4cqw;color:var(--accent);background:#edf4ff;border-radius:3cqw'
+ }
+ if(n===138)link('更多记录',()=>show('本人记录',()=>
+  wide('紧急呼救记录',()=>records(true))+btn('日常通话',()=>records(),'wide')+
+  btn('健康监测',()=>health(person(),undefined,caller()),'wide')))
+ if(n===89)link('确定保存',()=>{if(p){p.oxygen=94;p.limits={...p.limits,7:'94-100'};save()}stack.pop();back();say(label+' · 保存成功')})
+ return
+ }
+ if(n===10||n===11){
+ link('告警记录',alarms);link('紧急联系人',contacts);link('健康监测',()=>health());link('智能硬件管理',hardware);link('用户管理',users);link('呼叫记录',()=>records());link('智能提醒',reminders);
+ const picker=chip(b,9,23,68,22,p?.name||'选择被看护人',wardPicker)
+ picker.classList.add('wardPicker')
+ const name=document.createElement('span')
+ name.textContent=picker.textContent
+ picker.replaceChildren(name)
+ picker.title='切换被看护人'
+ picker.setAttribute('aria-label',p?'切换被看护人，当前为'+p.name:'选择被看护人')
+ host.querySelector('button[title="切换小林"]')?.remove()
+ const card=host.querySelector('button[title="智能硬件管理"]')
+ if(card){
+  card.classList.add('hardwareCard')
+  const text=document.createElement('span')
+  text.textContent='智能硬件管理'
+  card.append(text)
+ }
+ link('通话聊天',homeCall)
+ link('实时监控',()=>p?go(12):users())
+ parent.scenario('触发紧急来电',emergency)
+ }
+ if(n===83){
+ link('主动关怀',()=>p?go(90):users())
+ }
+ if(n===60)chip(b,124,24,72,19,label+' ⌄',users)
+ if([90,91,92].includes(n)){
+ chip(b,127,23,68,18,label+' ⌄',users)
+ if(n===90)link('关怀记录',()=>show('关怀记录',()=>scope()+((p?.careLogs??(p?.id===1?[{text:'晨起问候',time:'昨天 08:00'}]:[])).map(t=>box(info(t.text,t.time))).join('')||box('暂无关怀记录'))))
+ }
+ if(n===12){chip(b,38,171,124,21,label+' · '+(d?.name||'')+' · 画面',users)
+ if(p&&p.id!==1){const im=host.querySelector('#cam img');if(im)im.style.transform='scale(1.45) translateX('+(p.id%2?3:-3)+'%)'}}
+ if(n>=41&&n<=54){chip(b,119,22,74,22,label+' ⌄',users);link('智能手表',hardware)}
+ if(n===77){link('系统消息',()=>show('系统消息',()=>scope()+box(info('设备状态',p?.hw.length?'已绑定 '+p.hw.length+' 台智能硬件':'暂无智能硬件'))+wide(pad?'设备管理':'智能硬件管理',hardware)));link('紧急消息',alarms);link('消息记录',()=>records());chip(b,118,17,77,22,label+' ⌄',users)}
+ enforceView(n,host)
+}
+let shot=0
+function openTabletPage(n,resume){
+ stack.push([page,view.scrollTop,resume])
+ go(n,true)
+}
+function tongue(){
+ if(!person())return users()
+ shot=0;if(q('header'))openTabletPage(208,caller());else go(208)
+}
+function tongueScreen(n,b){
+ if(!pad||n<208||n>226)return
+ function tag(x,y,w,h,t,fn){let e=chip(b,x,y,w,h,t,fn);e.style.fontSize='3.4cqw';return e}
+ const p=person()
+ if([208,209,210].includes(n)){
+ let busy=false
+ tag(43,13,93,18,'采集 · '+(n-207)+'/3',()=>say('请将舌面置于取景框内'))
+ b(141,10,54,28,'查看历史',()=>show('舌诊历史',()=>info(p.name,'只显示当前登录用户的记录')+(p.reports.map(t=>btn(t+' · 体检报告',()=>openTabletPage(214,caller()),'wide')).join('')||box('暂无报告'))))
+ let shutter=b(70,252,60,56,'拍摄',()=>{
+ if(busy)return;busy=true;shutter.disabled=true
+ let t=3
+ const badge=tag(79,129,42,22,'3 秒',()=>{});badge.style.cssText+=';background:#18395a;color:white;font-size:5cqw'
+ function tick(){if(--t>0){badge.textContent=t+' 秒';delay=setTimeout(tick,1000);return}
+ if(n<210)go(n+1,true)
+ else{const active=person();if(!active||active.id!==p.id)return exit();active.reports.unshift(new Date().toLocaleString('zh-CN'));save();go(214,true);say('报告 · 不用于诊断')}}
+ delay=setTimeout(tick,1000)
+ })
+ tag(22,228,156,25,['点击下方圆钮拍摄舌面','点击下方圆钮拍摄舌底','点击下方圆钮拍摄面部'][n-208],()=>shutter.click())
+ }
+ if([214,217,218,219,220,221,223,226].includes(n)){
+ ;[214,217,223,226].forEach((v,i)=>b(7+46*i,38,46,23,['评估报告','常见表现','健康关注','调理建议'][i],v,true))
+ tag(126,12,70,18,'仅供参考',()=>say('报告仅供参考'))
+ if(n===214){
+ b(103,326,88,106,'舌形对照',215);b(103,433,88,95,'舌质对照',216)
+ }
+ if(n>=217&&n<=221)tag(122,64,68,18,'换一组 '+(n-216)+'/5',()=>go(n===221?217:n+1,true))
+ }
+ if(n===215||n===216){
+ b(8,n===215?224:300,184,52,'关闭对照',back)
+ b(20,n===215?94:143,160,28,'切换对照',n===215?216:215,true)
+ }
+}
+window.addEventListener('storage',e=>{if(e.key===key)sync()})
+function sync(){
+ const old=D,next=read()
+ if(setupPage&&pad&&!next.signal){D=next;if(setupPage==='qr')return hash==='#login'?startSetup():codes(!!D.setup?.completed);if(JSON.stringify(old.setup)!==JSON.stringify(next.setup)||JSON.stringify(old.people)!==JSON.stringify(next.people))startSetup();return}
+ if(pad&&!next.signal?.fromPad&&!old.signal?.fromPad&&page>=208&&page<=226){D=next;return}
+ if(JSON.stringify(old.signal)!==JSON.stringify(next.signal)&&next.signal&&(!pad||next.people.find(p=>p.id===next.signal.pid)?.dev===next.pad)){
+ D=next;if(!pad&&!allowed('notify',D.people.find(p=>p.id===next.signal.pid)))return;call=null;ring();return
+ }
+ if(!old.signal&&!next.signal&&['people','contacts','devs',...(pad?['login','pad','persona']:['app','view'])].every(k=>JSON.stringify(old[k])===JSON.stringify(next[k]))){
+ for(const k of pad?['app','view']:['login','pad','persona'])D[k]=next[k]
+ D.demoInstalled=next.demoInstalled;D.setup=next.setup
+ return
+ }
+ D=next
+ if(old.signal&&!next.signal)return repaint()
+ if(!pad&&root.querySelector('.hardwareList'))return hardwareList()
+ if(root.querySelector('.monitorPage'))return monitor(person(),selectedDevice)
+ if(document.querySelector('#care header span')?.textContent===(pad?'设备管理':'智能硬件管理')&&person())return hardware()
+ if(document.querySelector('#care header span')?.textContent==='健康监测'&&person())return health(person(),selectedDevice)
+ if(!call&&(!pad||page<208||page>226)){close();go(page,pad?true:1)}
+}
+window.previewBoard=(n,first)=>{
+ if(pad){
+  if(n===104){film=-1;role=-1;filter=0;photo=false}
+  if(n>=106&&n<=110&&film<0)film=0
+  if(n>=107&&n<=110&&role<0)role=0
+  if(n>=108&&n<=110)photo=true
+  first?home(n):go(n)
+ }else go(n,first?2:0)
+}
+return {careSwitch,quietHours,tabletReminders,startSetup,diagram,scopeId:()=>person()?.id||0,mount,close,back:()=>{if(route){route();return true}return false},tongueScreen,users,health,devices}
+})()
+</script>
+
+<script>
+const pics=ASSETS,stack=[],state={}
+let page,timer,start
+function say(s){let m=document.querySelector('#msg');m.textContent=s;clearTimeout(timer);timer=setTimeout(()=>m.textContent='',1900)}
+function back(){if(Care.back())return;go(stack.pop()||10,1)}
+// Source artboards include a mood card below the last health record.
+function healthArtwork(host,id,img){
+ const end={41:63.2,42:79.2,44:67.7,45:63.2,50:65.2,51:92.4,53:57.3,54:52.3}[id]
+ if(!end)return
+ host.style.background='#f5f6f8'
+ if(!img){
+  img=document.createElement('img')
+  img.alt='';img.src=pics[id];host.prepend(img)
+ }
+ img.style.clipPath='inset(0 0 '+(100-end)+'% 0)'
+ const bar=document.createElement('div')
+ bar.style.cssText='position:absolute;bottom:1%;left:32%;width:36%;height:.6%;border-radius:99px;background:black;pointer-events:none'
+ host.append(bar)
+}
+function go(n,mode=0){
+Care.close()
+if(mode===2)stack.length=0;else if(!mode&&page&&page!==n)stack.push(page)
+page=n;app.innerHTML='<img alt="小林智伴 App 界面" src="'+pics[n===83?'profileNew':n]+'"><div id="msg"></div>'
+healthArtwork(app,n,app.firstElementChild)
+function b(l,t,w,h,label,k,r=0){
+let el=document.createElement('button');el.title=label;el.setAttribute('aria-label',label);el.style.cssText='left:'+l/2+'%;top:'+t/4.32+'%;width:'+w/2+'%;height:'+h/4.32+'%'
+el.onclick=()=>typeof k==='function'?k():go(k,r);app.append(el);return el}
+function toggle(t,init=true){let key=([90,91,92].includes(n)?Care.scopeId()+'-':'')+n+'-'+t;state[key]??=init;let el=b(160,t-6,23,13,'切换开关',()=>{state[key]=!state[key];paint()});function paint(){el.className='toggle'+(state[key]?'':' off');el.setAttribute('aria-pressed',state[key])}paint()}
+if([10,11,77,83].includes(n)){[10,77,83].forEach((k,i)=>b(i*66,383,66,40,['首页','消息','我的'][i],k,2))}
+else b(0,18,32,34,'返回',back)
+if(n===10||n===11){
+let second=n===11
+;(second?[60,61,26,75]:[15,25,41,55]).forEach((k,i)=>b(9+i%2*92,192+Math.floor(i/2)*38,90,37,(second?['互联网医院','智能提醒','用户管理','呼叫记录']:['告警记录','紧急联系人','健康监测','智能硬件管理'])[i],k))
+b(43,269,114,16,'切换功能',second?10:11,1);b(9,300,182,80,'实时监控',12);b(161,20,36,36,'通话聊天',75);b(25,46,150,106,'切换小林',Care.devices)}
+if(n===77)[79,80,81].forEach((k,i)=>b(8,59+i*57,184,51,['系统消息','紧急消息','消息记录'][i],k))
+if(n===80)b(5,150,190,44,'查看详情',17)
+if(n===83){
+ const links=[[90,110,'主动关怀'],[96,138,'系统设置'],[84,166,'语言切换'],[110,228,'意见反馈'],[102,255,'关于我们'],[()=>say('当前已是最新版本'),282,'检查更新']]
+ for(const [target,y,label] of links)b(10,y,180,27,label,target)
+ b(8,36,184,43,'个人资料',96)
+}
+if(n===96){
+ // The settings artwork uses a 200 × 432 coordinate system.
+ const list=app.firstElementChild.cloneNode()
+ list.alt=''
+ list.style.cssText='position:absolute;left:0;top:-4.94%;clip-path:inset(53.15% 4.55% 3% 4.55% round 4.5% 4.5% 0 0)'
+ const base=document.createElement('div')
+ base.style.cssText='position:absolute;inset:47.7% 0 2.6%;background:#f5f7ff;pointer-events:none'
+ app.append(base,list)
+ b(8,229,184,22,'隐私设置',105)
+ toggle(325)
+ app.lastElementChild.style.cssText+=";top:73.5%;height:3.4%;width:12%;border-radius:30px"
+}
+if(n===105)[124,163,202].forEach(t=>toggle(t,false))
+if(n===90){toggle(78);[91,92,94].forEach((k,i)=>b(8,104+i*36,184,34,['分场景开关','免打扰时段','关怀记录'][i],k))}
+if(n===91)for(let i=0;i<8;i++)toggle(74+32*i)
+if(n===92){toggle(71);toggle(162)}
+if(n===15){b(7,92,186,48,'摔倒监测',17);b(7,145,186,49,'体征异常',18)}
+if(n===17)b(39,214,149,85,'查看监控',12)
+if(n===18)b(7,186,186,41,'血氧记录',42)
+if(n===25||n===26){b(8,91,92,25,'已通过',26,1);b(100,91,92,25,'其它状态',25,1)}
+if(n===75||n===76){b(8,91,92,25,'日常通话',75,1);b(100,91,92,25,'呼救通话',76,1)}
+if(n===55){b(6,119,188,70,'智能手表',56);b(163,52,32,35,'添加设备',57)}
+if(n===56){[44,45,41,50,53,54].forEach((k,i)=>b(9+i%3*61,154+Math.floor(i/3)*89,60,54,'查看指标',k));b(140,83,54,23,'同步',()=>say('同步完成'))}
+if(n>=41&&n<=54){
+;[41,44,45,50,53,54].forEach((k,i)=>b(5+i*23,82,23,24,['血氧','血压','心率','步数','热量','距离'][i],k,1))
+b(145,82,52,24,'智能手表',56)
+let pair={41:42,42:41,50:51,51:50}[n]
+if(pair)b(8,244,184,28,'展开或收起记录',pair,1)
+if(n===44||n===45)b(9,246,182,43,'测量记录',()=>say(n===44?'11:42　124/84　 ·　15:23　128/88':'共 8 次测量，平均心率 76 次/分'))}
+if(n===12){
+let z=1,x=0,y=0;app.insertAdjacentHTML('afterbegin','<div id="cam"><img src="'+pics[12]+'"></div>')
+function move(dx,dy,v){z=Math.max(1,Math.min(2.5,v));let lim=(z-1)*50;x=Math.max(-lim,Math.min(lim,x+dx));y=Math.max(-lim,Math.min(lim,y+dy));document.querySelector('#cam img').style.transform='translate('+x*.9+'%,'+y*.266+'%) scale('+z+')'}
+;[[82,223,0,8],[45,260,8,0],[118,260,-8,0],[82,296,0,-8],[82,260,0,0]].forEach(([l,t,a,c],i)=>b(l,t,36,36,['上','左','右','下','复位'][i],()=>i===4?move(0,0,1):move(a,c,Math.max(1.4,z))))
+b(12,348,52,59,'放大',()=>move(0,0,z+.25));b(74,348,52,59,'缩小',()=>move(0,0,z-.25))
+b(133,348,54,59,'截图',()=>{let cv=document.createElement('canvas');cv.width=720;cv.height=460;cv.getContext('2d').drawImage(app.querySelector('#cam img'),400-(360+x*7.2)/z,461-(230+y*4.6)/z,720/z,460/z,0,0,720,460);let a=document.createElement('a');a.href=cv.toDataURL();a.download='监控.png';a.click()})}
+Care.mount(n,b)
+}
+app.onpointerdown=e=>start=e.clientX
+app.onpointerup=e=>{let dx=e.clientX-start;if(Math.abs(dx)>45&&[10,11].includes(page))go(dx<0?11:10,1)}
+app.onclick=e=>{if(e.target===app)say('')}
+document.onkeydown=e=>{if(e.key==='Escape')back()}
+go(10)
+</script></html>
+
+

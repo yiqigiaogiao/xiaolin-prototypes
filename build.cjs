@@ -7,13 +7,17 @@ if(new Set(versions.map(v=>v.id)).size!==versions.length) throw Error('重复版
 for(const product of ['app','tablet']){
  const {nodes,name,svg}=require("./login-paths.cjs")(product)
  const data={product,loginSteps:nodes,loginName:name,flow:svg,versions,pics:JSON.parse(read(product+'/pictures.json')),screens:{}}
+ if(product==='tablet'){
+  const boards=JSON.parse(read('app/pictures.json'))
+  for(const id of [41,44,45,50,53,54])data.pics['monitor'+id]=boards[id]
+ }
  for(const v of versions){
   const frame=v.id==='1.6'
   const css=read('zhl-v1.4.css')+(frame?read('frame/frame.css'):'')
   const setup=read('setup-v1.4.js').replace('#v1.4','#v'+v.id)
    .replace('// TABLET_LOGIN',()=>product==='tablet'?read('tablet/login.js'):'').replace('FLOW_SVG',()=>svg)
   const code=['/*'+read('vendor/qrcode.LICENSE.txt')+'*/',read('vendor/qrcode.js'),
-   read('access-v1.4.js'),read('reference-v1.4.js'),
+   read('access-v1.4.js'),read('reference-v1.4.js'),read('health-monitor.js'),
    product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'',setup].join('\n')
   const care=read('care-v1.4.html').replace('</style>',()=>css+'</style>')
    .replace('// SETUP_CODE',()=>frame?code+'\n'+read('frame/frame.js').replace('STORY_DATA',()=>read('frame/stories.json').trim()):code)

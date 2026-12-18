@@ -452,36 +452,8 @@ function connect(s){
 }
 let selectedDevice
 function health(p=person(),selected,prev=caller('健康监测')){
- if(!pad)return monitor(p,selected,prev)
- if(!allowed('health',p))return denied()
- if(!p||p!==person())return users()
- const all=[...p.hw,...Object.keys(p.instruments||{}).filter(s=>!p.hw.includes(s)&&p.instruments[s].rows.length)]
- const s=all.includes(selected)?selected:all[0]
- selectedDevice=s
- if(!s)return show('健康监测',()=>scope()+box(info('还没有测量数据','添加并连接设备后，第一次测量就会显示在这里。'))+wide(pad?'设备管理':'智能硬件管理',hardware),prev)
- if(!measures(s).length)return show('健康监测',()=>scope()+box(info(s,online(p,s)?'已连接':'已绑定 · 待连接'))+wide(pad?'设备管理':'智能硬件管理',hardware),prev)
- const h=instrument(p,s),bound=p.hw.includes(s),ok=bound&&online(p,s),rows=h.rows,last=rows[0]
- function sample(){
- const i=rows.length%5
- rows.unshift({time:new Date().toLocaleString('zh-CN'),values:[98-i%3,(123+i)+'/'+(79-i),[72,78,75,73,76][i],3280+i*210,130+i*9,(1.9+i*.12).toFixed(2),(36.4+i*.1).toFixed(1),(5.1+i*.1).toFixed(1)]})
- save();health(p,s,prev)
- }
- function trend(k){
- const data=rows.filter(r=>r.values[k]!=null).slice(0,7).reverse()
- if(data.length<3)return ''
- const vals=data.map(r=>parseFloat(r.values[k])),min=Math.min(...vals),max=Math.max(...vals)
- const points=vals.map((v,i)=>[5+190*i/(vals.length-1),max===min?24:41-34*(v-min)/(max-min)])
- return '<svg viewBox="0 0 200 48" style="width:100%;display:block"><polyline fill="none" stroke="#3986fa" stroke-width="2" points="'+points.join(' ')+'"/>'+points.map(([x,y])=>'<circle fill="#3986fa" cx="'+x+'" cy="'+y+'" r="3"/>').join('')+'</svg>'+hint('最近 '+vals.length+' 次'+(k===1?'收缩压':'')+' · '+min+' – '+max+' '+metrics[k][1])
- }
- function history(k){
- show(metrics[k][0]+'记录',()=>scope()+box(info(s,'按时间从新到旧')+rows.filter(r=>r.values[k]!=null).map(r=>line(flex(info(r.time)+esc(r.values[k])+' '+metrics[k][1]))).join('')),()=>health(p,s,prev))
- }
- show('健康监测',()=>scope()+'<div style="display:flex;gap:1.5cqw;flex-wrap:wrap;margin-top:3cqw">'+all.map(v=>btn(v,()=>health(p,v,prev),s===v?'primary':'')).join('')+'</div>'+
- box(flex(info(!bound?'已解绑 · 历史记录':ok?'已连接 · '+current().name:'已绑定 · 待连接',last?'最近测量 '+last.time:'暂未收到数据')+ (allowed('hardware')?btn(pad?'设备管理':'智能硬件管理',hardware):''))+
- (!bound?'':!ok?line('请在 '+short(current())+' 的设备管理中连接 '+esc(s)+'。'):write()?wide('同步数据',sample):''))+
- (!last?box(info('等待首次测量',ok?'设备已就绪。完成一次测量后，这里会显示结果。':'连接后即可同步测量结果。')):
- hint(rows.length===1?'已有 1 次测量，先看看本次结果。':rows.length===2?'再测 1 次即可查看变化趋势。':'已同步 '+rows.length+' 次测量')+
- measures(s).map(k=>last.values[k]==null?'':box(flex(info(metrics[k][0],metrics[k][1])+'<b class="big">'+esc(last.values[k])+'</b>'+btn('记录',()=>history(k)))+trend(k))).join('')),prev)
+ if(pad&&(!p||p!==person()))return users()
+ return monitor(p,selected,prev)
 }
 function tabletReminders(){
  const p=person()
@@ -823,7 +795,7 @@ function sync(){
  D=next
  if(old.signal&&!next.signal)return repaint()
  if(!pad&&root.querySelector('.hardwareList'))return hardwareList()
- if(!pad&&root.querySelector('.monitorPage'))return monitor(person(),selectedDevice)
+ if(root.querySelector('.monitorPage'))return monitor(person(),selectedDevice)
  if(document.querySelector('#care header span')?.textContent===(pad?'设备管理':'智能硬件管理')&&person())return hardware()
  if(document.querySelector('#care header span')?.textContent==='健康监测'&&person())return health(person(),selectedDevice)
  if(!call&&(!pad||page<208||page>226)){close();go(page,pad?true:1)}

@@ -270,3 +270,17 @@ main .phoneOptions button:first-of-type{position:absolute;top:6cqw;right:4.5cqw;
 #care.addressBook .contactItem{touch-action:pan-y;overflow:hidden}
 #care.addressBook .eraseContact{display:none}
 #care.addressBook .revealed .eraseContact{display:block;background:#ff474d;color:white;height:100%;border-radius:0;margin:0 -4cqw 0 2cqw}
+
+main .padHealth button.healthManage{color:#126eea;background:transparent;font-size:3.5cqw}
+.padHealth .value.healthSource{background:transparent;justify-content:center;color:#566d8b;font-size:3.35cqw}
+.padHealth .metricPlot,.padHealth .monitorEmpty,.padHealth .healthHistory{border-radius:4cqw;box-shadow:0 1cqw 4cqw #35618a0a;background:white}
+.padHealth .metricPlot{padding:3cqw;box-sizing:border-box}
+.padHealth .metricPlot p{font-size:3.3cqw}
+.padHealth .healthHistory{overflow:auto;padding:2cqw 4cqw 11cqw;box-sizing:border-box}
+.padHealth .healthHistory div{display:flex;justify-content:space-between;font-size:3.5cqw;line-height:10cqw;border-bottom:1px solid #edf2fa}
+.padHealth .healthHistory strong{color:#1877ff}
+main .padHealth .metricPlot button{position:absolute;font-size:3.5cqw}
+.padHealth .metricPlot:has(.pressure) svg{max-height:33%}
+.padHealth .metricPlot svg{display:block;max-height:39%}
+.padHealth .metricPlot .pressure{margin:1cqw 0}
+main .padHealth .healthHistory+button.healthManage{background:white}
