@@ -16,6 +16,7 @@
 |---|---|---|
 | 首页、画板、点击区域、返回 | `app/v1.4.html` 或 `tablet/v1.4.html` | 同端 `pictures.json`、底部步骤和右侧说明 |
 | 用户、设备、联系人、通话、健康 | `care-v1.4.html`、`access-v1.4.js` | `person()`、`current()`、`allowed()`、保存和跨端同步 |
+| V1.7 通话与设备 | `calls17.js`、`devices17.js`、`ui17.css` | `app/boards17.json`、`tablet/boards17.json` 以 u 加 PDF 页码索引，旧版不加载新交互 |
 | 两端健康监测 | `health-monitor.js`、`zhl-v1.4.css` | 复用健康画板，核对设备切换、日期、记录及平板同步 |
 | 手机家庭及监控 | `app/family.js`、`app/monitor.js` | 手机入口、授权范围、切换用户后的数据 |
 | 首次使用、绑定、登录 | `setup-v1.4.js`、`tablet/login.js` | `login-paths.cjs`、`scan-guide.html`、设置内独立入口 |

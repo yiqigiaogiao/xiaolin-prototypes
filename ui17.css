@@ -1,0 +1,32 @@
+.ui17 .family17{padding:1cqw 4cqw;overflow:auto;background:#f5f8fc;color:#183252;font-size:3.7cqw}
+.family17 article{position:relative;padding:3cqw;background:white;border-radius:3cqw;margin-bottom:2cqw}
+.family17 small{display:block;font-size:3.15cqw;color:#59728e;margin:1cqw 0}
+.family17 article div{display:flex;gap:2cqw;border-top:1px solid #edf1f8;padding-top:2cqw}
+main .ui17 .family17 button,main .ui17 button.submit17{position:relative;display:block;width:100%;padding:2.4cqw 1cqw;background:#eaf3ff;color:#1670e8;font-size:3.65cqw;margin:1cqw 0;border-radius:2cqw;font-weight:600}
+main .ui17 .family17 button.green17,main .ui17 button.green17{background:#e7f8f2;color:#008e62}
+main .ui17 .family17 button.pick17{position:absolute;top:10%;right:2%;width:22%;background:white;color:#277bf7;font-size:4cqw}
+main .ui17 button.submit17{background:#2478fe;color:white}
+main .ui17 button.submit17:disabled{background:#e4ebf4;color:#8596ad}
+main .ui17 .family17 button[aria-pressed=true]{background:#287cff;color:white}
+.ui17 .value.count17,.ui17 .value.callLabel17,.ui17 .value.confirm17{justify-content:center;border-radius:0;font-size:4cqw;font-weight:bold}
+.ui17 .value.callLabel17{color:white;white-space:nowrap;overflow:hidden;font-size:4.2cqw}
+main .ui17 button.muted17{background:#455977;color:white;font-size:3.2cqw}
+.ui17 .value.serial17,.ui17 .value.pending17{font-size:3.4cqw;color:#48648b;border-radius:0}
+.ui17 .value.pending17{background:#e8f2ff}
+.ui17 .value.week17{border-radius:8cqw}
+main .ui17 button.day17,.ui17 .value.dayDate17{font-size:3.3cqw;color:#435b77;justify-content:center}
+main .ui17 button.day17[aria-pressed=true]{background:#267cff;color:white;border-radius:6cqw}
+.ui17 input{font-size:3.6cqw}
+.extra17{display:flex;gap:3cqw;padding:4cqw;background:#f5f6f8}
+main .ui17 .extra17 button{position:relative;flex:1;background:white;color:#1476ff;font-size:4cqw}
+main .family17 article{width:100%;box-shadow:none;overflow:visible}
+.portrait17{float:left;margin:0 3cqw 0 0;width:11cqw;height:11cqw;background-size:1000% auto;border-radius:50%}
+.family17 article div{clear:both;padding-top:2cqw}
+.tiles17{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;background:#242f3d;overflow:auto}
+.tiles17 div{position:relative;width:47%;aspect-ratio:1;background-size:266% auto}
+.tiles17 span{position:absolute;bottom:0;width:100%;left:0;text-align:center;color:white;background:linear-gradient(#263344,#142033);padding:2cqw;font-size:4cqw}
+main .hardwareRows .device17 .hwName{width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main .hardwareRows .device17 .rename17{position:absolute;left:64%;top:10%;width:10%;height:32%;font-size:4cqw;color:#267aff;background:white}
+main .ui17 button.recordTab17{background:white;color:#3a5876;font-size:3.6cqw}
+main .ui17 .family17{box-sizing:border-box}
+main .ui17 .family17 article{box-sizing:border-box}

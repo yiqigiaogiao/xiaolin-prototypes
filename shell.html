@@ -110,6 +110,7 @@ async function render(){
  const token=++generation
  dismiss()
  current=data.versions.find(v=>location.hash.split('/')[0]==='#v'+v.id)||latest
+ selectReleaseFlows()
  document.title=nameOfProduct+' · V'+current.id
  $('#badge').textContent=document.title
  hideMenu();$('#dock').hidden=!hasGuide();document.body.classList.toggle('guided',hasGuide())

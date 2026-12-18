@@ -167,6 +167,11 @@ if(tabletFlow){
  flow('提醒开关','10>11>智能提醒','点击已有提醒右侧的开关启用或停用。')
  flow('导入或录制音频','10>紧急联系人>添加紧急联系人=＋ 添加>添加紧急联系人 · 人设=下一步>自定义音色克隆=前往创建>录制音频')
 }
+if(tabletFlow){
+ group='通话与联系人'
+ flow('视频通话','73>63>通话聊天>视频通话>邀请成员')
+ flow('通话记录','73>63>通话聊天>通话记录')
+}
 group='电子相框'
 if(tabletFlow){
  flow('电子相框','74>167>电子相框','第二屏进入照片，或从第三屏直接打开电子相框。')
@@ -273,8 +278,16 @@ function navigateFlow(flow,index){
    const from=flow.nodes[i-1]?.key
    const {key,label,control=key==='100'&&from==='117'?'照片优化':key==='12'&&from==='17'?'查看监控':entries[key]||label}=flow.nodes[i]
    const doc=win.document
+   if(tabletFlow&&flow.name==='多方通话'&&key==='视频通话'&&from==='选择联系人'){
+    const options=[...doc.querySelectorAll('.pick17[aria-pressed=false]')]
+    if(!doc.querySelector('.pick17[aria-pressed=true]'))options.slice(0,2).forEach(b=>b.click())
+   }
    if(pages[key]&&(!i||tabletFlow&&(timedBoards.has(key)||['106','107','108'].includes(key)))){
     win.previewBoard(Number(key),i===0)
+   }else if(control==='pickHardware'&&current.id==='1.7'&&!tabletFlow){
+    const item=doc.querySelector('button[aria-label="'+key+'"]')
+    if(!item){drawFlow('请选择支持的设备。');return}
+    item.click()
    }else if(control==='pickHardware'){
     if(!tabletFlow){
      const devices=[...doc.querySelectorAll('.artboard button[aria-label]')]
@@ -317,7 +330,8 @@ function enterFeature(f){
    const key=entry[f.name]
    if(key&&f.nodes.some(n=>n.key===key))at=f.nodes.findIndex(n=>n.key===key)
    if(at<0)at=f.nodes.length-1
-   if(['联系人视角','多方通话','语音通话','视频通话'].includes(f.name))at=f.nodes.findIndex(n=>['联系人详情','选择通话方式'].includes(n.label))
+   if(['联系人视角','多方通话','语音通话','视频通话'].includes(f.name))at=Math.max(0,f.nodes.findIndex(n=>['联系人详情','选择通话方式','选择联系人',f.name].includes(n.label)))
+   if(current.id==='1.7'&&['视频通话','语音通话'].includes(f.name))at=f.nodes.findIndex(n=>n.label===f.name)
    navigateFlow(f,f===onboarding?0:at)
 }
 
@@ -330,6 +344,25 @@ for(const v of data.versions){
  }
 }
 for(const f of flows)f.version=updated.get(f.name)||latest.id
+function selectReleaseFlows(){
+ for(const f of flows){
+  const releases=data.versions.slice(releaseOrder.indexOf(current.id))
+  f.version=releases.find(v=>v.features[data.product].includes(f.name))?.id||updated.get(f.name)||latest.id
+  f.originalNodes??=f.nodes
+  f.nodes=f.originalNodes
+  if(current.id!=='1.7')continue
+  if(!tabletFlow){
+   if(f.group==='硬件绑定'){
+    const radar=f.nodes.at(-1).key==='毫米波雷达'
+    f.nodes=[...f.nodes,{key:'确认绑定',label:'确认绑定',control:radar?'确定':'识别设备码'}]
+   }
+   continue
+  }
+  if(f.name==='通话聊天')f.nodes=f.nodes.slice(0,3)
+  if(f.name==='语音通话')f.nodes=f.nodes.filter(n=>n.label!=='选择通话方式')
+  if(f.name==='多方通话')f.nodes=[...f.nodes.slice(0,3),{key:'选择联系人',label:'选择联系人',control:'多人通话'},{key:'视频通话',label:'视频通话'}]
+ }
+}
 function tagVersion(el,f){
  el.dataset.version='V'+(f.version||updated.get(f.name)||current.id)
 }
