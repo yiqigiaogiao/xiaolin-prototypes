@@ -9,11 +9,11 @@ footer{margin-top:20px;display:flex;align-items:center;gap:8px}footer button{pad
 main .toggle{background:#2681ff;border-radius:50px}main .off{background:#d7e0ef}.toggle:after{content:"";position:absolute;top:9%;height:82%;aspect-ratio:1;background:white;border-radius:50%;right:5%}.off:after{left:5%}
 @media(max-width:540px){main{width:min(100vw,calc((100dvh - 52px)*.463));border-radius:0;box-shadow:none}footer{margin-top:6px;font-size:12px}footer button{padding:6px 10px}}
 </style>
-<main id="app"></main><footer><button onclick="back()">‹ 返回</button><button onclick="go(10,2)">首页</button><button id="tip" onclick="document.body.classList.toggle('show')">可点区域</button><span>模拟体验</span></footer>
+<main id="app" data-family-inbox></main><footer><button onclick="back()">‹ 返回</button><button onclick="go(10,2)">首页</button><button id="tip" onclick="document.body.classList.toggle('show')">可点区域</button><span>模拟体验</span></footer>
 <!--CARE14-->
 <script>
 const pics=ASSETS,stack=[],state={}
-let page,timer,start
+let page,timer
 function say(s){let m=document.querySelector('#msg');m.textContent=s;clearTimeout(timer);timer=setTimeout(()=>m.textContent='',1900)}
 function back(){if(Care.back())return;go(stack.pop()||10,1)}
 // Source artboards include a mood card below the last health record.
@@ -33,7 +33,12 @@ function healthArtwork(host,id,img){
 function go(n,mode=0){
 PhotoFrame.stop();Care.close()
 if(mode===2)stack.length=0;else if(!mode&&page&&page!==n)stack.push(page)
-page=n;app.innerHTML='<img alt="小林智伴 App 界面" src="'+pics[n===83?'profileNew':n]+'"><div id="msg"></div>'
+page=n
+const basicPage=n===10?1:n===11?2:n==='basic3'?3:0
+if(basicPage===3)n=11
+app.dataset.basicPage=basicPage
+app.onpointerdown=app.onpointerup=app.onpointercancel=null
+app.innerHTML='<img alt="小林智伴 App 界面" src="'+pics[n===83?'profileNew':n]+'"><div id="msg"></div>'
 healthArtwork(app,n,app.firstElementChild)
 function b(l,t,w,h,label,k,r=0){
 let el=document.createElement('button');el.title=label;el.setAttribute('aria-label',label);el.style.cssText='left:'+l/2+'%;top:'+t/4.32+'%;width:'+w/2+'%;height:'+h/4.32+'%'
@@ -43,8 +48,8 @@ if([10,11,77,83].includes(n)){[10,77,83].forEach((k,i)=>b(i*66,383,66,40,['首�
 else b(0,18,32,34,'返回',back)
 if(n===10||n===11){
 let second=n===11
-;(second?[60,61,26,75]:[15,25,41,55]).forEach((k,i)=>b(9+i%2*92,192+Math.floor(i/2)*38,90,37,(second?['互联网医院','智能提醒','用户管理','呼叫记录']:['告警记录','紧急联系人','健康监测','智能硬件管理'])[i],k))
-b(43,269,114,16,'切换功能',second?10:11,1);b(9,300,182,80,'实时监控',12);b(161,20,36,36,'通话聊天',75);b(25,46,150,106,'切换小林',Care.devices)}
+if(basicPage!==3)(second?[60,61,26,75]:[15,25,41,55]).forEach((k,i)=>b(9+i%2*92,192+Math.floor(i/2)*38,90,37,(second?['互联网医院','智能提醒','用户管理','呼叫记录']:['告警记录','紧急联系人','健康监测','智能硬件管理'])[i],k))
+b(9,300,182,80,'实时监控',12);b(161,20,36,36,'通话聊天',75);b(25,46,150,106,'切换小林',Care.devices)}
 if(n===77)[79,80,81].forEach((k,i)=>b(8,59+i*57,184,51,['系统消息','紧急消息','消息记录'][i],k))
 if(n===80)b(5,150,190,44,'查看详情',17)
 if(n===83){
@@ -65,8 +70,25 @@ if(n===96){
  app.lastElementChild.style.cssText+=";top:73.5%;height:3.4%;width:12%;border-radius:30px"
 }
 if(n===105)[124,163,202].forEach(t=>toggle(t,false))
-if(n===90){toggle(78);[91,92,94].forEach((k,i)=>b(8,104+i*36,184,34,['分场景开关','免打扰时段','关怀记录'][i],k))}
-if(n===91)for(let i=0;i<8;i++)toggle(74+32*i)
+function familyCareToggle(t,prefKey,label){
+ const pref=Care.careSwitch(prefKey)
+ const el=b(160,t-6,23,13,label,()=>{pref.toggle();paint()})
+ function paint(){
+  const enabled=pref?.get()??false
+  el.disabled=!pref
+  el.className=enabled?'toggle':'toggle off'
+  el.setAttribute('aria-pressed',String(enabled))
+ }
+ paint()
+}
+if(n===90){familyCareToggle(78,'41主动关怀','主动关怀总开关');[91,92,94].forEach((k,i)=>b(8,104+i*36,184,34,['分场景开关','免打扰时段','关怀记录'][i],k))}
+if(n===91){
+ for(let i=0;i<8;i++)toggle(74+32*i)
+ const row=b(8,318,184,32,'家人约定设置',()=>app.querySelector('[aria-label="家人约定"]').click())
+ row.textContent='家人约定'
+ row.style.cssText+=';background:white;color:#162c45;text-align:left;padding-left:4cqw;font-size:4cqw'
+ familyCareToggle(334,'familyPlan','家人约定')
+}
 if(n===92){toggle(71);toggle(162)}
 if(n===15){b(7,92,186,48,'摔倒监测',17);b(7,145,186,49,'体征异常',18)}
 if(n===17)b(39,214,149,85,'查看监控',12)
@@ -88,9 +110,8 @@ function move(dx,dy,v){z=Math.max(1,Math.min(2.5,v));let lim=(z-1)*50;x=Math.max
 b(12,348,52,59,'放大',()=>move(0,0,z+.25));b(74,348,52,59,'缩小',()=>move(0,0,z-.25))
 b(133,348,54,59,'截图',()=>{let cv=document.createElement('canvas');cv.width=720;cv.height=460;cv.getContext('2d').drawImage(app.querySelector('#cam img'),400-(360+x*7.2)/z,461-(230+y*4.6)/z,720/z,460/z,0,0,720,460);let a=document.createElement('a');a.href=cv.toDataURL();a.download='监控.png';a.click()})}
 Care.mount(n,b);PhotoFrame.mount(n,b)
+if(basicPage)parent.mountBasicPages(app,basicPage,i=>go([10,11,'basic3'][i-1],1),()=>PhotoFrame.open())
 }
-app.onpointerdown=e=>start=e.clientX
-app.onpointerup=e=>{let dx=e.clientX-start;if(Math.abs(dx)>45&&[10,11].includes(page))go(dx<0?11:10,1)}
 app.onclick=e=>{if(e.target===app)say('')}
 document.onkeydown=e=>{if(e.key==='Escape')back()}
 go(10)

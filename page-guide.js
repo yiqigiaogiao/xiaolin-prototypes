@@ -60,6 +60,16 @@ const descriptions={
  血压阈值:'查看收缩压和舒张压的正常范围及预警边界。',心率阈值:'查看心率的正常范围和高危预警上下限。',血氧阈值:'查看血氧饱和度正常范围和高危下限。',保存阈值:'核对变更前后的阈值，确认保存或返回继续调整。'
 }
 function explainPage(id){
+ if(data.product==='tablet'&&current.id==='1.6'){
+  if(id===74)return describe(0,tabletPages[id],'「我的照片」只显示本机照片。向左滑到第三屏，打开「家人时光」查看家人分享。')
+  if(id===273)return describe(0,tabletPages[id],'打开「家人时光」可查看分享记录和时光相册。向右滑到第二屏可查看本机照片。')
+ }
+ if(data.product==='app'&&current.id==='1.6'){
+  const pos=$('iframe').contentDocument?.getElementById('app')?.dataset.basicPage
+  if(id===10)return describe(0,'首页','先在左上角确认被看护人。「基本功能」共三页，向左滑动两次或点第三个圆点，可打开电子相框。')
+  if(id===11&&pos==='3')return describe(0,'基本功能第三页','点左上角的「电子相框」给当前老人分享照片。向右滑动回到上一页。|卡片布局|与互联网医院同级。两列栅格，左上第一格，整卡可点。下方三个圆点标明当前页。|返回与切换|返回首页时保留第三页，切换收件人仅在首页操作。')
+  if(id===11)return describe(0,'首页服务','基本功能第二页。点击互联网医院、智能提醒、用户管理或呼叫记录。继续向左滑动，进入第三页的电子相框。')
+ }
  const title=typeof id==='number'?(data.product==='app'?appPages:tabletPages)[id]:id
  const name=title||'首页'
  const tabletTips={

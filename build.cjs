@@ -1,6 +1,12 @@
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto')
 process.chdir(__dirname)
 const read=f=>fs.readFileSync(f,'utf8')
+const basicStyle=read('frame/basic.css'),basicPages=read('frame/basic.js')
+const tour=require('./frame/tour.cjs')
+const presenterLines=read('frame/presenter.json').trim()
+const voiceKeys=require('./frame/voice-check.cjs')(tour,JSON.parse(presenterLines))
+const photoStyle=read('frame/photo-tabs.css')+'\n'+read('frame/standby.css')
+const photoViews=read('frame/photo-talk.js')+'\n'+read('frame/photo-tabs.js')+'\n'+read('frame/album.js')+'\n'+read('frame/standby.js')
 const switchBar=product=>read('switch.html').replace('ENDPOINT',product)
 const versions=JSON.parse(read('versions.json'))
 if(new Set(versions.map(v=>v.id)).size!==versions.length) throw Error('重复版本号')
@@ -14,14 +20,17 @@ for(const product of ['app','tablet']){
  Object.assign(data.pics,JSON.parse(read(product+'/boards17.json')))
  for(const v of versions){
   const revised=v.id==='1.5',frame=revised||v.id==='1.6'
-  const css=read('zhl-v1.4.css')+(frame?read('frame/frame.css'):'')+(revised?read('ui17.css'):'')
+  // Preserve the original frame embedded in the V1.5 call and health screens.
+  const frameRoot=revised?'frame/v1.5/':'frame/'
+  const photoTabs=product==='tablet'&&v.id==='1.6'
+  const css=read('zhl-v1.4.css')+(frame?read(frameRoot+'frame.css'):'')+(photoTabs?photoStyle:'')+(revised?read('ui17.css'):'')+(v.id==='1.6'&&product==='app'?basicStyle:'')
   const setup=read('setup-v1.4.js').replace('#v1.4','#v'+v.id)
    .replace('// TABLET_LOGIN',()=>product==='tablet'?read('tablet/login.js'):'').replace('FLOW_SVG',()=>svg)
   const code=['/*'+read('vendor/qrcode.LICENSE.txt')+'*/',read('vendor/qrcode.js'),
    read('access-v1.4.js'),read('reference-v1.4.js'),read('health-monitor.js'),
    product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'',setup,...(revised?[read('calls17.js'),product==='app'?read('devices17.js'):'']:[])].join('\n')
   const care=read('care-v1.4.html').replace('</style>',()=>css+'</style>')
-   .replace('// SETUP_CODE',()=>frame?code+'\n'+read('frame/frame.js').replace('STORY_DATA',()=>read('frame/stories.json').trim()):code)
+   .replace('// SETUP_CODE',()=>frame?code+'\n'+(photoTabs?photoViews+'\n':'')+read(frameRoot+'frame.js').replace(' // LIVE_ALBUM',()=>photoTabs?read('frame/live-album.js'):'').replace('STORY_DATA',()=>read(frameRoot+'stories.json').trim()):code)
   const html=read(product+'/v'+v.id+'.html').replace('<!--CARE14-->',()=>care)
   if(!html.includes('ASSETS')||!v[product]?.length)throw Error('检查模板和版本说明')
   data.screens[v.id]=frame?html.replace(/\r\n/g,'\n'):html
@@ -32,10 +41,40 @@ for(const product of ['app','tablet']){
   const mime=file.endsWith('.mp3')?'audio/mpeg':'image/jpeg'
   data.pics['frame16/'+file]='data:'+mime+';base64,'+fs.readFileSync('frame/media/'+file,'base64')
  }
+ // Keep the walkthrough out of the device iframe. Pages shares one set of boards.
+ const guide={}
+ for(const file of fs.readdirSync('frame/guide').filter(f=>f.endsWith('.webp'))){
+  // Preserve the source art for legacy links without shipping retired story screens.
+  if(/^(A13|T1[5-8])\.webp$/.test(file))continue
+  guide[file.slice(0,-5)]='data:image/webp;base64,'+fs.readFileSync('frame/guide/'+file,'base64')
+ }
+ // Package only scripted clips, and fail the build if a step has no recording.
+ for(const key of voiceKeys){
+  const file=key+'.mp3'
+  guide['presenter-'+file]='data:audio/mpeg;base64,'+fs.readFileSync('frame/voice/'+file,'base64')
+ }
+ const appPics=product==='app'?data.pics:JSON.parse(read('app/pictures.json'))
+ const tabletPics=product==='tablet'?data.pics:JSON.parse(read('tablet/pictures.json'))
+ guide.home1=appPics[10]
+ guide.home2=appPics[11]
+ guide.AM=appPics[77]
+ guide.wardFace2=appPics.wardFace2
+ guide.TH=tabletPics.family68[1]
+ guide.TF=tabletPics.family69[1]
+ guide.TP=tabletPics[167][1]
+ for(const file of fs.readdirSync('frame/media').filter(f=>f.endsWith('.mp3'))){
+  if(!data.pics['frame16/'+file])guide[file]='data:audio/mpeg;base64,'+fs.readFileSync('frame/media/'+file,'base64')
+ }
+ data.guide=guide
  const out=path.join('dist',product)
  fs.mkdirSync(out,{recursive:true})
- const shell=read('shell.html').replace('<!--DOCK-->',()=>read('flow-dock.html')).replace('// FLOW_JS',()=>read('flow.js')).replace('<!--SCAN_GUIDE-->',()=>read('scan-guide.html')).replace('// PAGE_GUIDE',()=>read('page-guide.js')).replace('<div id="mobile">',()=>switchBar(product)+'<div id="mobile">')
  const serialize=value=>JSON.stringify(value).replaceAll('<','\\u003c')
+ const shell=read('shell.html')
+  .replace('/* GUIDE_STYLE */',()=>basicStyle+'\n'+read('frame/guide.css')+'\n'+read('frame/presenter.css')+'\n'+read('frame/diagrams.css')+'\n'+read('frame/care.css')+'\n'+photoStyle)
+  .replace('// FRAME_GUIDE',()=>basicPages+'\n'+photoViews+'\n'+read('frame/markers.js')+'\n'+read('frame/guide.js').replace('TOUR_DATA',()=>serialize(tour)).replace('// SCENES',()=>read('frame/scenes.js')+'\n'+read('frame/paths.js')+'\n'+read('frame/care.js')).replace('NARRATION_DATA',()=>read('frame/stories.json')))
+  .replace('// PRESENTER',()=>read('frame/presenter.js').replace('PRESENTER_LINES',()=>presenterLines))
+  .replace('// FLOW_DIAGRAMS',()=>read('frame/diagrams.js'))
+  .replace('<!--DOCK-->',()=>read('flow-dock.html')).replace('// FLOW_JS',()=>read('flow.js')).replace('<!--SCAN_GUIDE-->',()=>read('scan-guide.html')).replace('// PAGE_GUIDE',()=>read('page-guide.js')).replace('<div id="mobile">',()=>switchBar(product)+'<div id="mobile">')
  fs.writeFileSync(path.join(out,'index.html'),shell.replace('DATA_HERE',()=>serialize(data)))
  if(process.argv.includes('--pages')){
   const folder=path.join('docs',product,'assets')
@@ -51,6 +90,16 @@ for(const product of ['app','tablet']){
    return './assets/'+name
   }
   const online={...data,pics:Object.fromEntries(Object.entries(data.pics).map(([key,value])=>[key,externalize(value)]))}
+  const shared=path.join('docs','frame')
+  fs.mkdirSync(shared,{recursive:true})
+  online.guide={}
+  for(const [key,value] of Object.entries(guide)){
+   const content=Buffer.from(value.split(',')[1],'base64')
+   const suffix=value.startsWith('data:audio')?'mp3':value.split(';')[0].split('/')[1].replace('jpeg','jpg')
+   const name=createHash('sha256').update(content).digest('hex').slice(0,20)+'.'+suffix
+   fs.writeFileSync(path.join(shared,name),content)
+   online.guide[key]='../frame/'+name
+  }
   online.screens={...data.screens}
   for(const v of versions){
    const template=online.screens[v.id]

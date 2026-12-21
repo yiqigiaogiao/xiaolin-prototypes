@@ -1,0 +1,370 @@
+{
+ "1-5": {
+  "text": "af79b9d95b95ed92d01a",
+  "audio": "0ad9a97051a107509bce"
+ },
+ "1-7": {
+  "text": "494bb1241443644a737b",
+  "audio": "85ea3dfd0cc56a6374e0"
+ },
+ "1-T02": {
+  "text": "8722661ef535107f6014",
+  "audio": "47a342c0aecca0023a94"
+ },
+ "1-T09": {
+  "text": "b8d7e9946da797dd73ed",
+  "audio": "31fa03f3d68ae7eb266d"
+ },
+ "1-TF": {
+  "text": "7511f20f3a6e35241180",
+  "audio": "9d34fb69ff30f9e693a5"
+ },
+ "2-T09": {
+  "text": "8d6dcde1db60c7c9acb0",
+  "audio": "c8146bbb5551e85c13b6"
+ },
+ "2-T35": {
+  "text": "72349a4a3424cdd8f1fb",
+  "audio": "76d0c82daf34ed2023e2"
+ },
+ "3-T04": {
+  "text": "4bfc2810f6abc88eb695",
+  "audio": "273d94a0ab8fc57aa7e8"
+ },
+ "3-T05": {
+  "text": "4cddc1a4418bf06c23ca",
+  "audio": "5abbf49aa937ae97323d"
+ },
+ "3-T06": {
+  "text": "6b513c7877bfd0a534da",
+  "audio": "db40458cd4c2777a811a"
+ },
+ "3-T07": {
+  "text": "ce052e11860e47298f84",
+  "audio": "a872c7640ca33f156547"
+ },
+ "3-T08": {
+  "text": "a61c6684266e7b65439a",
+  "audio": "39c423ef105fd078d8a9"
+ },
+ "3-T09": {
+  "text": "fc4595ebc4cedac9b2d2",
+  "audio": "4165803a4da6139f31dd"
+ },
+ "4-A06": {
+  "text": "069fac6ec1dff84d1fd7",
+  "audio": "8c16943f5b400f263afa"
+ },
+ "4-A07": {
+  "text": "dbf3cb323dcac7deaa65",
+  "audio": "0d541a48d73f125eee9a"
+ },
+ "4-T01": {
+  "text": "537eae8454fab8bbc5fe",
+  "audio": "8545ead57a05eab9dde4"
+ },
+ "A01": {
+  "text": "f0d9ca516424ffaf0faf",
+  "audio": "6bc101b1cdc20c5fed16"
+ },
+ "A02": {
+  "text": "fbafe83cda8d9e61efee",
+  "audio": "0e05b4bce906d5940364"
+ },
+ "A03": {
+  "text": "56427c22b8280a7051f2",
+  "audio": "8276cb406527e198dbea"
+ },
+ "A04": {
+  "text": "f15ff4735d3707ca9b12",
+  "audio": "e0145c160e1f7248dfdb"
+ },
+ "A05": {
+  "text": "b767edd0aada91a00bc2",
+  "audio": "685ef894e5954ae9598c"
+ },
+ "A06": {
+  "text": "5b05f73f058312318876",
+  "audio": "d30dd79240929f24a142"
+ },
+ "A07": {
+  "text": "5bc0deb54bcf6f59f5f0",
+  "audio": "11e852dbd5b3b8523c06"
+ },
+ "A08": {
+  "text": "5bd6916eb8688dd1eb29",
+  "audio": "5ddf88ae1f688c19611a"
+ },
+ "A08D": {
+  "text": "07f6b36bd1e1fb398424",
+  "audio": "8270298523cbc85f0107"
+ },
+ "A08G": {
+  "text": "32fde868efaf373cb6a5",
+  "audio": "b90e879cae8539b6c445"
+ },
+ "A09": {
+  "text": "cfeb620264dfc0c9f805",
+  "audio": "d7f0bd186cdc578a782e"
+ },
+ "A10": {
+  "text": "734d999940825ef1d42e",
+  "audio": "8f920041c78d6c76220a"
+ },
+ "A11": {
+  "text": "e30e7beef929d22dfca0",
+  "audio": "62025b76351e3e1f8350"
+ },
+ "A15": {
+  "text": "e6cfc371fa68a9aea894",
+  "audio": "6085126663d717518d15"
+ },
+ "A16": {
+  "text": "72f4acb21f21cc764c07",
+  "audio": "0e6ab0634aedf84355bb"
+ },
+ "AB2": {
+  "text": "e3f2bc05f3682d482b26",
+  "audio": "055c2cce3e660cf19807"
+ },
+ "AB3": {
+  "text": "8bea43da0641fab64643",
+  "audio": "3e2e0ebe104b3814ad0a"
+ },
+ "AM": {
+  "text": "244e324dd242040403d7",
+  "audio": "859eae224407d4aa4ec5"
+ },
+ "AN": {
+  "text": "fe15ff115de16be1c9c5",
+  "audio": "7053b64f42b2bfa7c157"
+ },
+ "AR": {
+  "text": "0a32de3e7876329a5809",
+  "audio": "cb34b7adb84c181ca9a6"
+ },
+ "AS": {
+  "text": "da68f1a8baed24ca38fd",
+  "audio": "4a75ebad4c1c045bbeb6"
+ },
+ "T01": {
+  "text": "49f928d57b0c7111968f",
+  "audio": "ff3b7bd46b5dfb32f91d"
+ },
+ "T02": {
+  "text": "8133d2b4fdbc14e821f9",
+  "audio": "a11445934a8df50217c5"
+ },
+ "T03": {
+  "text": "19be8cbc478536436174",
+  "audio": "42d8f6658f21ffa3d72e"
+ },
+ "T04": {
+  "text": "b94a315b664e76fb9ce3",
+  "audio": "7f3686ccca1e99cadbb6"
+ },
+ "T05": {
+  "text": "a2313992cbffe7c218b8",
+  "audio": "eb354eff7088543c85ee"
+ },
+ "T06": {
+  "text": "c33ad7280cc2aa8702a5",
+  "audio": "2a86f8bd34738123ef14"
+ },
+ "T07": {
+  "text": "ed5988c016a5358f02b7",
+  "audio": "b76514afd5144c23cdfa"
+ },
+ "T08": {
+  "text": "b11487cc4976bbb10d89",
+  "audio": "fbdbd7deba7a49d47713"
+ },
+ "T09": {
+  "text": "a931a69685a0c937382d",
+  "audio": "3fcc8346f7b4c69a95fb"
+ },
+ "T09-empty": {
+  "text": "99e3a4dfc396e60c1a0e",
+  "audio": "cee3b2be4313cc196287"
+ },
+ "T09-first": {
+  "text": "c22fa5ded1c4753351e7",
+  "audio": "1a9f4d8a0e1cd8097aaf"
+ },
+ "T10": {
+  "text": "41b4593d10d4f1e33f1a",
+  "audio": "7d32ae896c74d9fd9ac7"
+ },
+ "T11": {
+  "text": "5a5a8ed3fbe0f88296e0",
+  "audio": "ae1e6114aea82880d4f3"
+ },
+ "T12": {
+  "text": "85d5372bcfa4aa2fb92f",
+  "audio": "a882de3fdf5a64eee170"
+ },
+ "T13": {
+  "text": "b3e6fb0bbfc5936a3959",
+  "audio": "3aa0a49ba54c69ab8dc0"
+ },
+ "T19": {
+  "text": "5e9836d3b283ed70073f",
+  "audio": "6cdf4920c418a25ace3d"
+ },
+ "T20": {
+  "text": "b5695da8f9c167b4e702",
+  "audio": "6c17341d88740f5cb36d"
+ },
+ "T21": {
+  "text": "40141037eaf4c3143422",
+  "audio": "d7e709718b407e259b2a"
+ },
+ "T22": {
+  "text": "7e628d7f8db737d73e1b",
+  "audio": "7c0c4145ae2800e407ec"
+ },
+ "T23": {
+  "text": "345354d8260e45fe40fd",
+  "audio": "062de9179b05cd5b41f9"
+ },
+ "T25": {
+  "text": "d91fc128db74332aeeb2",
+  "audio": "de667ecbc401e650d425"
+ },
+ "T26": {
+  "text": "da30d362a4b72fa58b9d",
+  "audio": "332acf941193e048780a"
+ },
+ "T27": {
+  "text": "a3961c4c25872698bb99",
+  "audio": "1755ece6b7a69fe0c516"
+ },
+ "T28": {
+  "text": "8ca31fee16082c588c37",
+  "audio": "0fa67d8dfb177e41ffde"
+ },
+ "T28-empty": {
+  "text": "ffba648ef763b1c79f0f",
+  "audio": "0be44f48d761b167ba02"
+ },
+ "T28-first": {
+  "text": "e629768cdb221f36a7bb",
+  "audio": "757da8bc1de4c0f9f365"
+ },
+ "T29": {
+  "text": "5e1e9de621ca8464796a",
+  "audio": "3c89c5fa26e73fbc4c95"
+ },
+ "T30": {
+  "text": "8497ebfbef84d33359c1",
+  "audio": "34845eab7bc055031273"
+ },
+ "T31": {
+  "text": "5de7bd6e540805231a3c",
+  "audio": "b3b5dbb35a13b53d8698"
+ },
+ "T32": {
+  "text": "b5f60f62ec62c1737e92",
+  "audio": "e4b462578de273c36d51"
+ },
+ "T33": {
+  "text": "421218a2c8f9db0d5974",
+  "audio": "72c306a3d757cf3e5f70"
+ },
+ "T35": {
+  "text": "990fad9f884c0332b977",
+  "audio": "3fc7e86000adec306edd"
+ },
+ "T35-fixed": {
+  "text": "e3ae17a43ed85eb57686",
+  "audio": "0f8ff580d1fb6ad8c509"
+ },
+ "T35-manual": {
+  "text": "429045eba17eef99c400",
+  "audio": "54d456726e8b41f203a7"
+ },
+ "T35-single": {
+  "text": "0e84b66199e207262c52",
+  "audio": "4de8177488936e9c9cfa"
+ },
+ "T36": {
+  "text": "445ab2be79bb23de5995",
+  "audio": "91137731cc7b4ca036b4"
+ },
+ "T37": {
+  "text": "f07da98ff662c2e06c0c",
+  "audio": "a64dafaba2821abb93ca"
+ },
+ "T38": {
+  "text": "7da0ca28d5054c30bb89",
+  "audio": "8e16ad16323cc14c24f8"
+ },
+ "T39": {
+  "text": "d2a7943e38ad0027caeb",
+  "audio": "c312fdb61502d1a28eef"
+ },
+ "T40": {
+  "text": "230c35a9587a6a6ea3fe",
+  "audio": "9e06577138fdeaea1170"
+ },
+ "T41": {
+  "text": "35ba15c4ae55d11857d4",
+  "audio": "763081a64cbeba0c1247"
+ },
+ "T42": {
+  "text": "52d7b4f97914ec226ff9",
+  "audio": "501a7f94e005ac25f92b"
+ },
+ "T43": {
+  "text": "c0eb5c366f411ac4509c",
+  "audio": "562f049286360aa188ea"
+ },
+ "T44": {
+  "text": "0952f62f92fc6b2b6b68",
+  "audio": "72d556e5b8125d457652"
+ },
+ "T45": {
+  "text": "be74136d887eadcc5add",
+  "audio": "d6425f5e76495af67bdb"
+ },
+ "T46": {
+  "text": "78fd12fb24f1649a691b",
+  "audio": "75e7c7ccea318cecbb67"
+ },
+ "T47": {
+  "text": "f7d8206e51b1c1dad776",
+  "audio": "570323671de60b84c13d"
+ },
+ "T48": {
+  "text": "1ee8b12b68fc9f11e61c",
+  "audio": "43c6f66a30945588e0fa"
+ },
+ "TE": {
+  "text": "04b1f14d65f3d883eb96",
+  "audio": "083bd7ead07bbfbe4e6f"
+ },
+ "TF": {
+  "text": "2a9755f2865bfeca06e4",
+  "audio": "5bea0e9f33d7f3d99c60"
+ },
+ "TH": {
+  "text": "b5f5c0d9bb5cb38b847d",
+  "audio": "e6bcad31221d3aead2a5"
+ },
+ "TP": {
+  "text": "1b1daf742870a6fbde88",
+  "audio": "79212d7b3e2e25e24a03"
+ },
+ "TR": {
+  "text": "3758aa7d22ae62fdcb03",
+  "audio": "487571f89bebcae95bd2"
+ },
+ "TR-first": {
+  "text": "e6a35fcdfa2cbf999a47",
+  "audio": "447482abf420f4b542d2"
+ },
+ "care-off": {
+  "text": "72c0a742f64520988cdf",
+  "audio": "e99db69d2a3554bc1f7f"
+ }
+}

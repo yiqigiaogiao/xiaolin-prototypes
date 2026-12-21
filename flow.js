@@ -174,14 +174,15 @@ if(tabletFlow){
 }
 group='电子相框'
 if(tabletFlow){
- flow('电子相框','74>167>电子相框','第二屏进入照片，或从第三屏直接打开电子相框。')
- flow('待机相框','273>电子相框>待机相框','打开安卓端给同一位老人分享照片，也可点模拟收到照片。')
- flow('时光相册','273>电子相框>时光相册','选择周、月、季或年，听旁白与原声。')
- flow('模拟语音指令','273>电子相框>模拟语音指令','直接点选要说的话，不采集麦克风。')
+ flow('电子相框','74>273>电子相框','从首页第三屏打开，默认查看分享记录。')
+ flow('待机相框','74>273>电子相框>待机相框','点「停在这张」暂停轮播，点「换个主题」按日期或喜欢筛选。点「回看照片」按日期选图，点「回到主页」退出待机。')
+ flow('回看与新消息','74>273>电子相框>待机相框>回看照片','已有分享时，按日期选照片。留在旧图听新语音，或打开新照片后返回。')
+ flow('时光相册','74>273>电子相框>时光相册','在顶部打开「时光相册」。本周的照片随时可看，月度、季度和年度记忆在相应周期结束后自动生成。')
+ flow('模拟语音指令','74>273>电子相框>模拟语音指令=frameVoice','直接点选要说的话，不采集麦克风。')
 }else{
- flow('电子相框','10>电子相框','更换接收人请先回首页，再次进入。')
- flow('选择照片','10>电子相框>选择照片','可多选示例照片，可录制示例语音或只发照片。')
- flow('相框互动','77>相框互动','听取被看护人的回复，在原图下接着聊。')
+ flow('电子相框','10>11>基本功能第三页=基本功能第3页>电子相框','首页确认收件人，向左滑动「基本功能」两次，点第三页的电子相框。')
+ flow('分享新鲜事','10>11>基本功能第三页=基本功能第3页>电子相框>选择照片=分享新鲜事','点「分享新鲜事」，选好照片后可以直接发，也可以配一句话或一段语音。')
+ flow('相框互动','77>相框互动','打开家人的回复，听语音或看笑脸，想回话时再发文字或语音。')
 }
 // Standalone reference boards have no live entry on the current dashboard.
 group='独立画板示例'
@@ -201,7 +202,7 @@ function drawFlow(message){
  if(!activeFlow)return
  $('#flowHint').hidden=tabletFlow&&activeFlow.nodes[0]?.step===0
  const {nodes,name,hint}=activeFlow
- $('#flowTitle').textContent=name;tagVersion($('#flowTitle'),activeFlow)
+ $('#flowTitle').textContent=activeFlow.displayName||name;tagVersion($('#flowTitle'),activeFlow)
  $('#flowCount').textContent=(position+1)+' / '+nodes.length
  $('#flowPrev').disabled=!position
  $('#flowNext').disabled=position===nodes.length-1&&activeFlow!==phoneOnly
@@ -261,6 +262,7 @@ function parentHardwareNote(type){
  describe(0,'添加'+type,tabletFlow?'核对设备类型和编号，点击添加并连接。':'核对设备编号完成绑定，再到平板连接硬件。')
 }
 function navigateFlow(flow,index){
+ if(frameGuide.active())frameGuide.leave()
  if(!flow?.nodes[index]||flow.contextOnly)return
  const win=$('iframe').contentWindow
  hideMenu();dismiss()
@@ -307,7 +309,13 @@ function navigateFlow(flow,index){
      if(select){select.value='自定义音色';select.dispatchEvent(new win.Event('change'))}
     }
     const buttons=[...doc.querySelectorAll('main button,main input[type=range]')].filter(b=>b.getClientRects().length&&!b.disabled)
-    const target=control==="触发紧急来电"?$("#flowActions .action"):control.startsWith('.')?doc.querySelector(control):buttons.reverse().find(b=>[b.title,b.getAttribute('aria-label'),b.textContent.trim()].includes(control))
+    const named=btn=>[btn.title,btn.getAttribute('aria-label'),btn.textContent.trim()].includes(control)
+    let target
+    if(!tabletFlow&&key==='11'&&doc.querySelector('.basicPager'))target=doc.querySelector('.basicPager [aria-label="基本功能第2页"]')
+    else if(control==='frameVoice')target=[...$('#flowActions').querySelectorAll('button')].find(b=>b.textContent==='模拟语音指令')
+    else if(control==='触发紧急来电')target=$('#flowActions .action')
+    else if(control.startsWith('.'))target=doc.querySelector(control)
+    else target=buttons.reverse().find(named)||[...document.querySelectorAll('#details .frameCommands button')].find(named)
     if(!target||target.getAttribute('aria-disabled')==='true'){
      drawFlow('请在当前页面操作「'+label+'」，部分步骤需要相应权限或已有记录。')
      return
@@ -324,6 +332,7 @@ function navigateFlow(flow,index){
 }
 
 function enterFeature(f){
+ if(current.id==='1.6'&&f.group==='电子相框'&&frameGuide.enter(f.name))return
    let at=f.nodes.findIndex(n=>n.label===f.name||n.label===f.name.replace(' SOS',''))
    if(at<0&&f.group!=='硬件绑定')at=f.nodes.findIndex((n,i)=>i>0&&!['11','74','273','63','52','83','77'].includes(n.key)&&f.name.includes(n.label))
    const entry={'舌诊':'208','舌形与舌质对照':'215','健康关注与调理建议':'223','照片预览与优化':'117','个人资料与体征阈值':'用户信息','体征阈值':'86','用户管理':'用户信息','音色管理':'音色管理','设置默认用户':'用户管理','添加联系人':'添加紧急联系人','切换登录用户':'手机号登录','编辑与删除提醒':'编辑提醒','提醒确认状态':'待确认','录制声音':'录制声音','管理自定义音色':'管理','导入或录制音频':'自定义音色克隆','日常与呼救通话':'呼叫记录','联系人权限与关联':'编辑联系人','联系人关联管理':'编辑联系人','原视频播放':'109'}
@@ -335,7 +344,7 @@ function enterFeature(f){
    navigateFlow(f,f===onboarding?0:at)
 }
 
-// 历史记录用于确定可见范围，角标只取当前版本的功能清单。
+// 最近一次功能变更。版本号取自各端发布记录，历史画板保留首版标记。
 const updated=new Map()
 const releaseOrder=data.versions.map(v=>v.id)
 for(const v of data.versions){
@@ -350,6 +359,16 @@ function selectReleaseFlows(){
   f.version=releases.find(v=>v.features[data.product].includes(f.name))?.id||updated.get(f.name)||latest.id
   f.originalNodes??=f.nodes
   f.nodes=f.originalNodes
+  // Keep the original flow key for old links and the family App.
+  if(tabletFlow&&f.group==='电子相框'){
+   const label=current.id==='1.6'?photoViews.title:'电子相框'
+   if(f.name==='电子相框')f.displayName=label
+   f.nodes=f.nodes.map(n=>n.key==='电子相框'?{...n,label}:n)
+  }
+  if(tabletFlow&&f.nodes.at(-1)?.key==='167')f.name=current.id==='1.6'?'我的照片':'照片'
+  if(tabletFlow&&current.id==='1.6'&&f.nodes.some(n=>n.key==='167')){
+   f.nodes=f.nodes.map(n=>n.key==='167'?{...n,label:'我的照片',control:'我的照片'}:n)
+  }
   if(current.id!=='1.5')continue
   if(!tabletFlow){
    if(f.group==='硬件绑定'){
@@ -363,54 +382,61 @@ function selectReleaseFlows(){
   if(f.name==='多方通话')f.nodes=[...f.nodes.slice(0,3),{key:'选择联系人',label:'选择联系人',control:'多人通话'},{key:'视频通话',label:'视频通话'}]
  }
 }
-function changedInRelease(f){
- return current.features[data.product].includes(f.name)
-}
 function tagVersion(el,f){
- if(changedInRelease(f))el.dataset.version='V'+current.id
- else delete el.dataset.version
+ delete el.dataset.version
+ if(current.features[data.product].includes(f.name)){
+  el.dataset.version='V'+current.id
+  if(el.tagName==='BUTTON')el.setAttribute('aria-label',el.textContent)
+ }
 }
 function menuItems(){
  const list=$('#flowList'),query=$('.flowHead input').value.trim().toLowerCase()
  list.replaceChildren()
+ // Use the selected release's catalogue order for both walkthroughs and live entries.
+ const features=current.features[data.product],featured=new Map()
+ if(current.id==='1.6')frameGuide.menu(featured,query)
  let section,buttons
- const loginSteps=document.createElement('div')
- const ordered=[...flows].sort((a,b)=>Number(changedInRelease(b))-Number(changedInRelease(a)))
- for(const f of ordered){
-  // The renamed snapshot already contains the photo frame, but it is not a new feature here.
-  const includedFrame=current.id==='1.5'&&f.group==='电子相框'
-  if(!includedFrame&&releaseOrder.indexOf(f.version)<releaseOrder.indexOf(current.id))continue
-  const changed=changedInRelease(f)
-  if(![changed?'V'+current.id:'',f.name,f.group,f.hint,...f.nodes.map(n=>n.label)].join(' ').toLowerCase().includes(query))continue
-  const heading=changed?'本次更新':f.group
-  if(section!==heading){
-   section=heading
-   const title=document.createElement('h3');title.textContent=section
+ function appendToGroup(name,button){
+  if(section!==name){
+   section=name
+   const title=document.createElement('h3');title.textContent=name
    buttons=document.createElement('div');list.append(title,buttons)
   }
+  buttons.append(button)
+ }
+ for(const f of flows){
+  if(current.id==='1.6'&&f.group==='电子相框')continue
+  const includedFrame=current.id==='1.5'&&f.group==='电子相框'
+  if(!includedFrame&&releaseOrder.indexOf(f.version)<releaseOrder.indexOf(current.id))continue
+  if(![features.includes(f.name)?'V'+current.id:'',f.name,f.group,f.hint,...f.nodes.map(n=>n.label)].join(' ').toLowerCase().includes(query))continue
   const b=document.createElement('button')
   b.textContent=f.name;tagVersion(b,f)
-  if(f===activeFlow)b.setAttribute('aria-current','true')
-  b.title=(changed?'V'+current.id+' · ':'')+f.nodes.map(n=>n.label).join(' → ')
+  if(!frameGuide.active()&&f===activeFlow)b.setAttribute('aria-current','true')
+  b.title=(features.includes(f.name)?'V'+current.id+' · ':'')+f.nodes.map(n=>n.label).join(' → ')
   b.onclick=()=>{
    enterFeature(f)
   }
-  buttons.append(b)
-  if(f===onboarding||f===faceLogin)f.nodes.forEach(({label},i)=>{
+  if(features.includes(f.name))featured.set(f.name,b)
+  else appendToGroup(f.group,b)
+  if(current.id!=='1.6'&&(f===onboarding||f===faceLogin))f.nodes.forEach(({label},i)=>{
    if(f===faceLogin&&i<2)return
    if(query&&!('v'+f.version).includes(query)&&!f.name.includes(query)&&!label.includes(query))return
    const jump=document.createElement('button')
    jump.textContent=(i+1)+' · '+label
    jump.onclick=()=>navigateFlow(f,i)
-   loginSteps.append(jump)
+   appendToGroup(f.group,jump)
   })
  }
- if(loginSteps.childElementCount){
-  const title=document.createElement('h3')
-  title.textContent='登录步骤直达'
-  list.append(title,loginSteps)
+ if(featured.size){
+  const title=document.createElement('h3'),grid=document.createElement('div')
+  title.textContent='V'+current.id+' 本次更新 · '+featured.size+(current.id==='1.6'?' 个功能':' 项')
+  grid.className='releaseFeatures'
+  for(const name of features)if(featured.has(name))grid.append(featured.get(name))
+  list.prepend(title,grid)
  }
- if(!section)list.textContent='没有匹配的功能'
+ if(!list.childElementCount)list.textContent='没有匹配的功能'
+ list.scrollTop=0
+ $('#flowMenu').scrollTop=0
 }
 function hideMenu(){
  $('#flowMenu').hidden=true
@@ -421,13 +447,14 @@ $('#flowPick').onclick=()=>{
  $('#flowMenu').hidden=false
  $('#flowPick').setAttribute('aria-expanded','true')
  $('.flowHead input').value=''
- menuItems();$('#flowList').scrollTop=0
- $('.flowHead input').focus()
+ menuItems()
+ if(matchMedia('(pointer:fine)').matches)$('.flowHead input').focus({preventScroll:true})
 }
 $('.flowHead input').oninput=menuItems
 $('#flowClose').onclick=hideMenu
-$('#flowPrev').onclick=()=>navigateFlow(activeFlow,position-1)
+$('#flowPrev').onclick=()=>frameGuide.active()?frameGuide.move(-1):navigateFlow(activeFlow,position-1)
 $('#flowNext').onclick=()=>{
+ if(frameGuide.active())return frameGuide.move(1)
  const doc=$('iframe').contentDocument
  const layer=doc.querySelector('[data-login-step]')
  const step=activeFlow.nodes[position]?.step

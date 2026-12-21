@@ -82,3 +82,28 @@ main .frame-arrival img{width:12cqw;height:12cqw;object-fit:cover;border-radius:
 #frame16 .row .wave{display:none}
 #frame16.paper .line img{width:15cqw}
 #frame16.paper .line{padding:2.8cqw}
+
+#frame16 .foot:empty,#frame16 .incoming:empty{display:none}
+#frame16.dark .incoming:not(:empty){background:#253f5f;border-radius:3cqw;padding:2cqw;gap:1.6cqw}
+#frame16.dark .scroll:has(.incoming:not(:empty)){gap:1.8cqw}
+#frame16.dark .scroll:has(.incoming:not(:empty))>img{height:44cqw;object-fit:contain;background:#102039}
+
+/* Conversations distinguish authors without relying on colour alone. */
+#frame16 .conversation:empty{display:none}
+#frame16 .message{align-self:flex-start;background:#fff;border-radius:4cqw 4cqw 4cqw 1cqw;padding:2.6cqw 3.6cqw;max-width:88%;overflow-wrap:anywhere}
+#frame16 .message.mine{align-self:flex-end;background:#daebff;border-radius:4cqw 4cqw 1cqw 4cqw}
+#frame16 .message small{margin-bottom:1cqw;font-size:.78em;color:#425d7e}
+#frame16 .message.mine small{text-align:right}
+#frame16 .message .wave{white-space:nowrap;letter-spacing:0;font-size:.86em}
+#frame16 .message p{white-space:pre-wrap}
+#frame16 .message p+button{margin-top:1.8cqw}
+#frame16 .foot.writing{display:flex;flex-direction:column}
+#frame16 button.recall{align-self:center;font-size:.92em;font-weight:500;color:#516880}
+#frame16 .cover img{display:block;object-fit:contain;background:#ebf2fc}
+#frame16 .caption{white-space:pre-wrap}
+
+main button.frameReplyDot::after{content:'';position:absolute;top:9%;right:29%;width:2.5cqw;height:2.5cqw;background:#e53342;border:.45cqw solid white;border-radius:50%}
+main .frame-entry.inbox.frameReplyDot::after{right:5%;top:34%}
+#frame16 .replyFlag{margin-left:2cqw;color:#c12535;font-size:.85em}
+#frame16 .previewText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#frame16.dark .row>button.review{flex:none;padding-inline:3cqw;color:#fff;background:#234e81}

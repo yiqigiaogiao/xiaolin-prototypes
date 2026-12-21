@@ -1,0 +1,88 @@
+/* The underline switches frame sections. Pills only filter shared photos. */
+:is(#frame16,#walkScreen) button.photoNav.solid{
+ display:flex;align-items:center;justify-content:center;gap:1.25cqw;
+ font:600 4.25cqw/1.2 "PingFang SC","Microsoft YaHei",sans-serif;
+ background:#fff;color:#46617e;box-shadow:inset 0 0 0 .28cqw #ccddef;border-radius:7cqw
+}
+:is(#frame16,#walkScreen) button.photoNav.source.solid{
+ font-size:4.8cqw;background:transparent;box-shadow:none;color:#526881;border-radius:0
+}
+:is(#frame16,#walkScreen) button.photoNav.source.solid[aria-pressed=true]{
+ font-weight:700;color:#1066dd
+}
+:is(#frame16,#walkScreen) .photoNav.source[aria-pressed=true]::after{
+ content:"";position:absolute;bottom:0;width:11cqw;height:1cqw;border-radius:2cqw;background:#237aff
+}
+:is(#frame16,#walkScreen) button.photoNav.filter[aria-pressed=true]{
+ color:#fff;background:#176ce4;box-shadow:none
+}
+.photoNav.filter span{font:5cqw/1 sans-serif;color:#de4761}
+.photoNav.filter[aria-pressed=true] span{color:white}
+#frame16 .photoNav.source{position:relative}
+#frame16 .photoSources{margin:0 0 3cqw}
+#frame16 .photoFilters{display:flex;gap:2cqw;margin-bottom:2cqw}
+#frame16 .photoFilters button{min-width:21cqw;padding-inline:4cqw}
+#frame16 .localGrid{display:grid;grid-template-columns:1fr 1fr;gap:2.5cqw}
+#frame16 .localGrid button{padding:0}
+.localThumb{display:block;width:100%;height:100%;background-repeat:no-repeat;border-radius:3cqw}
+#frame16 .localThumb,.walkShade .localThumb{aspect-ratio:var(--ratio);height:auto}
+
+#frame16 .photoSources{flex-shrink:0}
+#frame16 .photoFilters{flex-shrink:0}
+#frame16 .foot>.row{width:100%}
+#frame16 .scroll>.localThumb{flex:none}
+#walkScreen .walkHit .localThumb{height:auto;aspect-ratio:var(--ratio);max-height:100%}
+#frame16 .periodList summary{font-weight:600;color:#1256ab;cursor:pointer;padding:1.5cqw 0}
+#frame16 .periodList button{width:100%;margin-top:1.5cqw}
+
+/* Keep the original local gallery icon on the second home screen. */
+#sheet button.localEntry,#walkScreen button.localEntry{
+ display:flex;align-items:flex-end;justify-content:center;
+ padding-bottom:1.7cqw;color:#14273e;font:600 4.25cqw/1.3 sans-serif;
+ background:linear-gradient(transparent 67%,#e3f6ff 67%);border-radius:3cqw
+}
+
+#frame16 .memoryGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqw}
+#frame16 .memoryGrid>*{border-radius:3cqw;overflow:hidden;aspect-ratio:1.36}
+#frame16 .memoryPhoto{position:relative;padding:0;background:#453a2d;color:white}
+#frame16 .memoryPhoto img{width:100%;height:100%;object-fit:cover}
+#frame16 .memoryPhoto span{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#1d1511cc 45%,#1d1511eb);padding:6cqw 1cqw 2cqw;font-size:3.85cqw;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#frame16 .missingSeason{display:grid;place-items:center;background:#fff9ee;color:#886441}
+
+#frame16 .foot.photoReply{grid-template-columns:1fr 2fr}
+#frame16 .photoReply button:first-child{background:transparent;color:#345980;font-size:3.8cqw}
+#frame16 button.heart[aria-pressed=false]{color:#1b62b9}
+#frame16 .talkCard{padding:3cqw;background:white;border-radius:3cqw;font-size:4.15cqw;line-height:1.45;overflow-wrap:anywhere}
+#frame16 .talkCard p{margin:0 0 2cqw}
+#frame16 .talkCard .familyLine{color:#135ba7}
+#frame16 .talkCard strong{color:#844310}
+#frame16.talking .scroll>img{width:100%;height:52cqw;object-fit:contain;border-radius:3cqw}
+
+/* 800 px tablet. Equal side columns keep the heading on the device centreline. */
+:is(#walkScreen,#frame16) header.familyNav{
+ display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:0;
+ box-sizing:border-box;height:13.75cqw;padding:0 3.5cqw;color:#172f49;
+ font:700 5.5cqw/1.25 "PingFang SC","Microsoft YaHei",sans-serif
+}
+/* The live tablet already has a 4.5cqw page inset. Match the walkthrough's 28px gutter. */
+#frame16 header.familyNav{margin-inline:-1cqw;padding-inline:0}
+#walkScreen header.familyNav{left:0;right:0;top:4.5cqw;z-index:3;background:linear-gradient(105deg,#e0f4ff,#eceffe)}
+#walkScreen header.familyNav.compact{top:0;height:14cqw;background:linear-gradient(100deg,#fffaf4 28%,#ffe3b8)}
+#walkScreen:is([data-board=T37],[data-board=T28]) header.familyNav{background:none}
+#walkScreen[data-board=T30] header.familyNav{background:linear-gradient(100deg,#d0f4ed,#fffcf4)}
+#walkScreen[data-board=T32] header.familyNav{background:linear-gradient(100deg,#112641,#385578)}
+:is(#walkScreen,#frame16) header.familyNav button{
+ position:static;display:flex;align-items:center;justify-content:center;gap:1cqw;
+ height:8.5cqw;min-height:0;width:auto;padding:0 2.5cqw;justify-self:end;background:#e9f3ff;
+ color:#1868d6;border:0;border-radius:2.75cqw;white-space:nowrap;
+ font:600 3.5cqw/1.2 "PingFang SC","Microsoft YaHei",sans-serif
+}
+:is(#walkScreen,#frame16) header.familyNav button:first-child{
+ justify-self:start;color:#255986;width:8.5cqw;padding:0
+}
+:is(#walkScreen,#frame16) header.familyNav svg{width:3.75cqw;height:3.75cqw;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:is(#walkScreen,#frame16) header.familyNav button:first-child svg{width:5cqw;height:5cqw}
+.walking #walkScreen header.familyNav button:is(.walkHit,.walkBack):hover,#frame16 header.familyNav button:hover{background:var(--nav-hover,#dcecff)}
+:is(#walkScreen,#frame16) header.familyNav button:focus-visible{outline:2px solid #1469d7}
+:is(#frame16.dark,#walkScreen[data-board=T32]) header.familyNav{color:white;--nav-hover:#325b87}
+:is(#frame16.dark,#walkScreen[data-board=T32]) header.familyNav button{color:white;background:#254569}

@@ -1,0 +1,87 @@
+/* Version catalogue entry and the V1.6 walkthrough map. */
+#catalog #openFrameMap{float:right;display:inline-flex;align-items:center;gap:4px;border:1px solid #b6d3fa;background:white;color:#125cc2;font-size:13px;font-weight:600;line-height:24px;padding:1px 8px;border-radius:8px}
+#catalog #openFrameMap:hover{background:#1266dd;color:white;border-color:#1266dd}
+#catalog .releaseName:has(#openFrameMap) strong{display:block;line-height:28px}
+#frameMap{--edge:#92aaca;--gap:28px;width:min(1140px,95vw);height:min(860px,90dvh);max-width:none;max-height:none;padding:0;border:0;border-radius:20px;box-shadow:0 24px 90px #102c5852;color:#152e50;overflow:hidden}
+#frameMap::backdrop{background:#0e234663;backdrop-filter:blur(4px)}
+#frameMap .mapWindow{height:100%;display:grid;grid-template:68px minmax(0,1fr)/210px minmax(0,1fr)}
+#frameMap header{grid-column:1/-1;display:flex;align-items:center;gap:14px;border-bottom:1px solid #dce6f3;padding:0 20px 0 25px}
+#frameMap h2{font-size:21px;margin:0}
+#frameMap header span{color:#526a89;border-left:1px solid #cedbeb;padding-left:14px}
+#frameMap .mapClose{margin-left:auto;width:36px;height:36px;font:24px/1 sans-serif;border-radius:50%;background:#eff4fc;color:#405b7f}
+#frameMap .mapClose:hover{background:#e1edff;color:#075acc}
+#frameMap :focus-visible{outline:2px solid #176ee4;outline-offset:-2px}
+#frameMap select{display:none}
+#frameMap .mapIndex,#frameMap .mapPanel{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#frameMap .mapIndex{padding:22px 14px;border-right:1px solid #dfe8f4}
+#frameMap .mapIndex h3{margin:0 10px 6px;font-size:15px}
+#frameMap .mapIndex button+h3{margin-top:22px}
+#frameMap .mapIndex button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 11px;border-radius:9px;color:#455f82;text-align:left}
+#frameMap .mapIndex button span{font:12px/20px sans-serif;text-align:center;min-width:20px;background:#f0f4fa;border-radius:6px}
+#frameMap .mapIndex button:hover{background:#f4f8ff}
+#frameMap .mapIndex [aria-current]{background:#e6f0ff;color:#095bc9;font-weight:bold}
+#frameMap .mapIndex [aria-current] span{background:#196adf;color:white}
+#frameMap .mapBody{display:flex;flex-direction:column;background:#f3f7fd;min-height:0}
+#frameMap .mapTip{display:flex;gap:18px;align-items:center;color:#506988;font-size:13px;padding:12px 25px 0}
+#frameMap .mapTip span+span{display:flex;gap:6px;align-items:center}
+#frameMap .mapTip span+span::before{content:"";width:10px;height:10px;border:2px solid #2878f0;border-radius:4px}
+#frameMap .mapPanel{position:relative;padding:0 24px 24px}
+#frameMap .mapScene{padding-top:12px}
+#frameMap .mapScene h3{display:flex;gap:12px;align-items:center;font-size:20px;margin:0 0 12px}
+#frameMap .mapScene h3 span{font-size:13px;font-weight:400;color:#526a89}
+#frameMap .mapCard{border:1px solid #dbe6f4;background:white;border-radius:15px;padding:17px 20px;margin-bottom:14px;box-shadow:0 3px 8px #112d5b05}
+#frameMap .mapCard h4{margin:0;font-size:16px;display:flex;align-items:center;gap:9px}
+#frameMap .mapCard h4 span{font-size:12px;padding:2px 7px;border-radius:6px;white-space:nowrap}
+#frameMap .mapNew{background:#dcf6ed;color:#056749}
+#frameMap .mapChanged{background:#fff0d8;color:#905000}
+#frameMap .mapCard p{margin:0;font-size:13px;color:#4b6282}
+#frameMap .mapChart,#frameMap .mapChain,#frameMap .mapBranch{display:flex;align-items:center}
+#frameMap .mapChart{margin:16px 0}
+#frameMap .mapChain{flex:1 1 0;gap:var(--gap);min-width:0}
+#frameMap .mapPage{flex:1 1 0;min-width:0;position:relative;display:grid;gap:1px;background:#f0f7ff;border:1px solid #c4daf6;border-radius:10px;padding:7px 3px;line-height:1.5;color:#17385f}
+#frameMap .mapPage span{font-size:12px;color:#2263b8}
+#frameMap .mapPage[data-client=App]{background:#edfaf8;border-color:#b8e3db}
+#frameMap .mapPage[data-client=App] span{color:#087569}
+#frameMap .mapPage[aria-current]{box-shadow:0 0 0 2px #2878f0;border-color:white}
+#frameMap .mapPage:hover{border-color:#2878f0;background:#e4efff}
+#frameMap .mapPage+.mapPage::before,#frameMap .mapFork::before{content:"";position:absolute;right:100%;top:50%;width:var(--gap);border-top:1.5px solid var(--edge)}
+#frameMap .mapPage+.mapPage::after,#frameMap .mapBranch::after{content:"";position:absolute;top:calc(50% - 4px);right:calc(100% + 3px);border:4px solid transparent;border-left:6px solid var(--edge);border-right:0}
+#frameMap .mapFork{position:relative;flex:1 0 112px;margin-left:18px}
+#frameMap .mapFork::before{width:18px}
+#frameMap .mapBranch{position:relative;padding:6px 0 6px 108px}
+#frameMap .mapBranch::before{content:"";position:absolute;top:0;left:0;bottom:0;border-left:1.5px solid var(--edge)}
+#frameMap .mapBranch:first-child::before{top:50%}
+#frameMap .mapBranch:last-child::before{bottom:50%}
+#frameMap .mapBranch::after{left:99px;right:auto}
+#frameMap .mapCondition{position:absolute;left:0;top:50%;width:99px;border-top:1.5px solid var(--edge);color:#46658c;font-size:12px;text-align:center;line-height:24px}
+#frameMap .mapCondition span{display:block;transform:translateY(-100%)}
+@media(max-width:980px){
+ #frameMap .mapWindow{grid-template:56px 50px minmax(0,1fr)/minmax(0,1fr)}
+ #frameMap .mapIndex{display:none}
+ #frameMap select{display:block;margin:6px 15px;font:inherit;border:1px solid #bed4f3;border-radius:8px;color:#0a59b7;background:white;padding:0 8px}
+ #frameMap .mapPanel{padding:0 14px 14px}
+ #frameMap .mapTip{padding-left:15px}
+}
+@media(max-width:760px){
+ #frameMap{height:94dvh;--gap:24px}
+ #frameMap header{padding:0 12px;gap:9px}
+ #frameMap h2{font-size:17px}
+ #frameMap header span{font-size:12px;padding-left:9px}
+ #frameMap .mapTip{gap:10px;font-size:12px;padding-right:8px;flex-wrap:wrap}
+ #frameMap .mapScene h3{font-size:17px}
+ #frameMap .mapCard{padding:14px}
+ #frameMap .mapChart,#frameMap .mapChain{flex-direction:column;align-items:stretch}
+ #frameMap .mapPage{display:flex;align-items:center;gap:10px;padding:9px 12px;flex-basis:auto}
+ #frameMap .mapPage span{min-width:72px;text-align:left}
+ #frameMap .mapPage+.mapPage::before{top:auto;bottom:100%;left:50%;height:var(--gap);width:0;border-left:1.5px solid var(--edge)}
+ #frameMap .mapPage+.mapPage::after{top:-9px;left:calc(50% - 4px);right:auto;border:4px solid transparent;border-top:6px solid var(--edge);border-bottom:0}
+ #frameMap .mapFork{margin:0 0 0 10px;flex-basis:auto}
+ #frameMap .mapFork::before{display:none}
+ #frameMap .mapBranch{flex-direction:column;align-items:stretch;padding:10px 0 0 24px}
+ #frameMap .mapBranch:first-child::before{top:0}
+ #frameMap .mapBranch:last-child::before{bottom:auto;height:22px}
+ #frameMap .mapBranch::after{top:18px;left:14px}
+ #frameMap .mapCondition{position:static;width:auto;text-align:left;border:0}
+ #frameMap .mapCondition::before{content:"";position:absolute;left:0;top:22px;width:16px;border-top:1.5px solid var(--edge)}
+ #frameMap .mapCondition span{transform:none}
+}

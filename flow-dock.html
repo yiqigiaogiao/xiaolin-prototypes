@@ -4,11 +4,15 @@
   <div id="flowList"></div>
  </div>
  <div class="flowLine">
-  <button id="flowPick" aria-expanded="false" aria-controls="flowMenu">操作流程 ⌃</button>
-  <b id="flowTitle"></b><small id="flowCount"></small><progress id="flowBar" aria-label="操作流程进度"></progress>
+  <div class="featureLine">
+   <button id="flowPick" aria-expanded="false" aria-controls="flowMenu">操作流程 ⌃</button>
+   <b id="flowTitle"></b>
+  </div>
+  <div class="sceneLine"><span>场景</span><div id="chapters" role="group" aria-label="当前功能的场景" hidden></div></div>
+  <div class="stepProgress"><small id="flowCount"></small><progress id="flowBar" aria-label="操作流程进度"></progress></div>
   <button id="flowPrev">上一步</button><button id="flowNext">下一步</button>
  </div>
- <div id="flowSteps"></div>
+ <div id="flowSteps" role="group" aria-label="操作步骤"></div>
  <div id="flowFooter"><div id="flowActions"></div><div id="flowHint" role="status"></div></div>
 </section>
 <style>
@@ -40,6 +44,10 @@ body.guided{--dock:116px}
 #flowList{max-height:50dvh;overflow:auto}
 #flowList h3{font-size:13px;color:#677f9f;margin:12px 0 4px}
 #flowList div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:4px}
+#flowList h3:has(+.releaseFeatures){color:#155bb4;font-size:14px}
+#flowList .releaseFeatures{padding-bottom:12px;border-bottom:1px solid #dce7f4}
+#flowList .releaseFeatures button{min-height:36px}
+@media(min-width:380px) and (max-width:460px){#flowList .releaseFeatures{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #flowList button{text-align:left;background:#f4f8fe;overflow:hidden;text-overflow:ellipsis}
 #flowList button:hover,#flowList button[aria-current]{color:#146be0;background:#e2efff}
 @media(max-width:1180px),(max-aspect-ratio:128/100){.guided iframe{height:calc(100% - 46px - var(--dock))}}
@@ -53,6 +61,106 @@ body.guided:has(#flowActions .faceChoice){--dock:152px}
 @media(max-width:420px){#flowActions button.faceChoice{padding:6px 8px;font-size:14px;gap:5px}}
 
 #flowList button[data-version],#dock #flowTitle[data-version]{position:relative;padding-right:44px;min-height:26px;line-height:22px}
-#flowList button[data-version]::after,#flowTitle[data-version]::after{content:attr(data-version);position:absolute;right:4px;top:2px;background:#d82435;color:white;border-radius:5px;font:600 10px/16px Arial;padding:0 5px}
-.flowHead strong::after{content:'红色角标表示当前版本更新';display:block;font-size:11px;font-weight:400;color:#536b89}
+#flowList button[data-version]::after,#flowTitle[data-version]::after{content:attr(data-version);position:absolute;right:4px;top:2px;background:#d52a3c;color:white;border-radius:5px;font:600 10px/16px Arial;padding:0 5px}
+#flowList button[aria-current]::after,#flowTitle[data-version]::after{background:#d52a3c;color:white}
+.flowHead strong::after{content:'红色角标仅标注当前版本更新';display:block;font-size:11px;font-weight:400;color:#536b89}
+
+/* Only the V1.6 walkthrough has a feature → scene → step hierarchy. */
+.featureLine,.stepProgress{display:contents}
+.sceneLine{display:none}
+body.guided.walking{--featureH:48px;--sceneH:42px;--stepH:42px;--hintH:30px;--dock:calc(var(--featureH) + var(--sceneH) + var(--stepH) + var(--hintH))}
+.walking #dock{
+ --indent:36px;--rail:#acc7ec;--navGap:10px;
+ display:grid;align-items:center;gap:0 var(--navGap);padding:0 4vw;border:0;
+ grid-template-columns:auto minmax(0,1fr) auto auto;
+ grid-template-rows:var(--featureH) var(--sceneH) var(--stepH) var(--hintH);
+ grid-template-areas:"feature feature feature feature" "scene scene scene scene" "count steps prev next" ". foot foot foot";
+ background:linear-gradient(to bottom,#edf5ff var(--featureH),#f7faff 0 calc(var(--featureH) + var(--sceneH)),white 0);
+ box-shadow:0 -1px 0 #c9daf0,0 -6px 28px #25466c0c
+}
+.walking #dock .flowLine{display:contents}
+.walking .featureLine,.walking .sceneLine{display:flex;align-items:center;gap:12px;min-width:0}
+.walking .featureLine{grid-area:feature}
+.walking #dock #flowPick{display:flex;align-items:center;gap:8px;padding:0 13px;height:34px;font-weight:600;box-shadow:0 2px 5px #216cdb22}
+.walking #flowPick::before{content:"";width:6px;height:6px;margin:-8px 8px 0 0;border-radius:1.5px;background:currentColor;box-shadow:8px 0,0 8px,8px 8px}
+.walking #dock #flowTitle{font-size:18px;letter-spacing:.02em;line-height:26px}
+.walking #dock #flowTitle[data-version]::after{top:5px}
+.walking .sceneLine{grid-area:scene;margin-left:var(--indent)}
+.walking .sceneLine,.walking .stepProgress{position:relative}
+.walking .sceneLine::before,.walking .stepProgress::before{
+ content:"";position:absolute;right:calc(100% + 8px);bottom:50%;height:23px;width:calc(var(--indent) - 21px);
+ border:solid var(--rail);border-width:0 0 2px 2px;border-bottom-left-radius:8px
+}
+.walking .sceneLine>span,.walking #flowCount::before{font-size:14px;font-weight:650;color:#355478;white-space:nowrap}
+.walking #dock :is(#chapters,#flowSteps){position:relative;display:flex;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.walking #dock #chapters button{height:30px;line-height:20px;background:#eaf0fa;font-size:13px;font-weight:500}
+.walking #dock #chapters button:not([aria-current]):hover{background:#dceaff}
+.walking #dock #chapters [aria-current]{background:#193f70;color:white;font-weight:600}
+.walking #dock .stepProgress{grid-area:count;display:grid;gap:3px;margin-left:calc(2 * var(--indent))}
+.walking #flowCount{color:#506b8d;font:600 12px/18px sans-serif;white-space:nowrap}
+.walking #flowCount::before{content:"步骤";margin-right:7px}
+.walking #flowBar{width:100%;height:3px;border:0;border-radius:2px;background:#e1eaf7;appearance:none;overflow:hidden}
+.walking #flowBar::-webkit-progress-bar{background:#e1eaf7}
+.walking #flowBar::-webkit-progress-value{background:#367df0;border-radius:2px}
+.walking #dock #flowSteps{grid-area:steps;margin:0;gap:14px}
+.walking #dock #flowSteps button{display:flex;align-items:center;position:relative;height:32px;padding:0 9px}
+.walking #flowSteps button+button::before{content:"";position:absolute;right:calc(100% + 2px);width:10px;height:1px;background:#b8cce5}
+.walking #flowSteps .past i{color:#1c62b6;background:#dcecff}
+.walking #flowSteps :is(.elder,.family){flex:none;font-size:11px;margin-right:5px;font-weight:600}
+.walking #flowSteps .family{color:#2369c2}
+.walking #flowSteps .elder{color:#067266}
+.walking #flowPrev{grid-area:prev}
+.walking #flowNext{grid-area:next}
+.walking #dock :is(#flowPrev,#flowNext){font-weight:600;font-size:13px;height:32px;border:1px solid #d8e5f4}
+.walking #dock #flowNext{border-color:transparent}
+.walking #dock :is(#flowPick,#flowNext):hover{background:#115ed8}
+.walking #dock #flowFooter{grid-area:foot;min-width:0;align-self:start;padding-left:5px;max-height:var(--hintH)}
+.walking #dock #flowActions{flex-shrink:0}
+.frameRelease .featureSummary{display:block;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:400;color:#526d8d}
+#dock.frameRelease #flowList .releaseFeatures button{font-weight:600;padding:8px 10px}
+#dock.frameRelease #flowList .releaseFeatures button[aria-current]{box-shadow:inset 0 0 0 1px #82b8ff}
+#dock.frameRelease .flowHead strong::after{content:'选功能，再选场景，按步骤体验'}
+@media(max-height:800px){
+ body.guided.walking{--featureH:42px;--sceneH:37px;--stepH:38px;--hintH:26px}
+ .walking .sceneLine::before,.walking .stepProgress::before{height:19px}
+}
+@media(max-width:900px){
+ body.guided.walking{--hintH:44px}
+ .walking #dock{--indent:28px;--navGap:6px;padding:0 12px}
+ .walking #dock #flowFooter{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-left:calc(2 * var(--indent))}
+ .walking #dock #flowActions{overflow-x:auto;scrollbar-width:none}
+ .walking #dock #flowHint{white-space:nowrap;line-height:19px}
+ .walking #dock #flowActions:empty+#flowHint{white-space:normal;max-height:38px}
+}
+@media(max-width:620px){
+ body.guided.walking{--featureH:44px;--sceneH:40px;--stepH:46px}
+ .walking #dock{--indent:21px;--navGap:4px;padding:0 9px}
+ .walking #dock #flowTitle{flex:0 1 auto;font-size:16px}
+ .walking #dock #flowPick{height:31px;padding:0 9px}
+ .walking .sceneLine{gap:7px}
+ .walking #dock #chapters button{font-size:12px;height:29px;padding:4px 8px}
+ .walking .sceneLine>span,.walking #flowCount::before{font-size:12px}
+ .walking .sceneLine::before,.walking .stepProgress::before{right:calc(100% + 5px);width:9px;height:20px}
+ .walking #dock .stepProgress{gap:1px}
+ .walking #flowCount{font-size:11px;line-height:14px}
+ .walking #flowCount::before{display:block;margin:0}
+ .walking #dock #flowSteps button{height:40px;font-size:12px;line-height:1.35;white-space:normal;text-align:left;flex:none;max-width:100%;padding:0 5px}
+ .walking #flowSteps i{flex:none;margin-right:4px}
+ .walking #flowSteps .stepLabel{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}
+ .walking #dock #flowFooter{padding-left:calc(2 * var(--indent) + 35px)}
+ .walking #dock :is(#flowPrev,#flowNext){padding:0 5px;font-size:12px;height:34px}
+ #dock.frameRelease #flowList .releaseFeatures{grid-template-columns:1fr}
+ #dock.frameRelease .flowHead strong::after{display:none}
+}
+@media(max-width:370px){
+ .walking #dock #flowSteps button{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:22px 15px;column-gap:4px;align-content:center}
+ .walking #flowSteps i,.walking #flowSteps :is(.elder,.family){justify-self:center;margin:0}
+ .walking #flowSteps i{width:19px;height:19px}
+ .walking #flowSteps .stepLabel{grid-column:2;grid-row:1/3}
+ .walking #dock #flowPrev,.walking #dock #flowNext:not(.changeTarget){font-size:0;width:30px}
+ .walking #dock #flowPrev::after,.walking #dock #flowNext:not(.changeTarget)::after{
+  content:"";display:inline-block;width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:3px
+ }
+ .walking #dock #flowPrev::after{transform:rotate(-135deg);margin:0 0 0 3px}
+}
 </style>

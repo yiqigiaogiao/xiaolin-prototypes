@@ -1,0 +1,46 @@
+/* Family plans use the existing tablet canvas. Speech stays above the home screen. */
+#walkScreen:is([data-board=T45],[data-board=A16]){background:linear-gradient(150deg,#e1f3ff,#f6f9ff 50%,#fffcf6)}
+#walkScreen:is([data-board=T45],[data-board=A16]) .boardArt{visibility:hidden}
+#walkScreen .walkHit:is(.careCover,.careLine,.careSwitch,.careRecord){
+ display:flex;flex-direction:column;align-items:flex-start;text-align:left;justify-content:center;
+ color:#16304d;background:white;border-radius:3.4cqw;box-shadow:0 1cqw 4cqw #16304d0a;
+ padding:3.5cqw;gap:1.6cqw;line-height:1.42;font-size:4.55cqw;overflow:hidden
+}
+#walkScreen .walkHit.careCover{padding:0}
+#walkScreen .careCover img{width:100%;height:100%;object-fit:cover}
+#walkScreen .careCover span{position:absolute;bottom:0;width:100%;padding:8cqw 4cqw 3cqw;background:linear-gradient(transparent,#092346a6);color:#fff}
+#walkScreen .walkHit.careLine[data-area="1"]{background:#e4f1ff}
+#walkScreen .careLine small,#walkScreen .careSwitch small,#walkScreen .careRecord small{color:#546d89;font-size:3.65cqw;font-weight:500}
+#walkScreen .careLine span{overflow:auto;overflow-wrap:anywhere}
+#walkScreen .patch.careDate{color:#657991;background:none;font-size:3.5cqw;font-weight:500}
+#walkScreen .patch.careStamp{justify-content:start;padding-left:3.5cqw;color:#192536;background:linear-gradient(110deg,#eaf4f8,#eef2f3);font-size:2.15cqw}
+#walkScreen .careSpeech,#walkScreen .careListen{
+ box-sizing:border-box;background:#fff;color:#172f49;border-radius:4cqw;
+ box-shadow:0 2cqw 10cqw #2443652e,0 0 0 .22cqw #c3ddfa;
+ font:600 5.25cqw/1.5 "PingFang SC","Microsoft YaHei",sans-serif
+}
+#walkScreen .careSpeech{display:flex;flex-direction:column;justify-content:center;gap:2cqw;padding:3cqw 5cqw}
+#walkScreen .careSpeech:before{content:"";position:absolute;left:47%;top:-2cqw;width:4cqw;height:4cqw;background:white;transform:rotate(45deg);border-left:.22cqw solid #c3ddfa;border-top:.22cqw solid #c3ddfa}
+#walkScreen .careSpeech b{color:#2368bf;font-size:3.8cqw;max-width:79%;line-height:1.4}
+#walkScreen .careSpeech p{margin:0}
+#walkScreen .careSpeech button{position:absolute;top:2.2cqw;right:2.5cqw;padding:1.4cqw 2.5cqw;border-radius:2cqw;background:#eef5ff;color:#205799;font-size:3.6cqw}
+#walkScreen .careListen{display:flex;gap:2cqw;align-items:center;justify-content:center;border-radius:10cqw;background:#146be3;color:white;font-size:4cqw}
+#walkScreen .careListen:before{content:'';width:4.8cqw;height:4cqw;background:repeating-linear-gradient(90deg,white 0 .55cqw,transparent .55cqw 1cqw);clip-path:polygon(0 35%,25% 20%,50% 0,75% 20%,100% 35%,100% 65%,75% 80%,50% 100%,25% 80%,0 65%)}
+#walkScreen .patch:is(.careAppTitle,.careAppPerson){background:none;font-size:5.4cqw}
+#walkScreen .patch.careAppPerson{justify-content:start;font-size:4.8cqw}
+#walkScreen .careSwitch i{position:absolute;right:4cqw;width:12cqw;height:7cqw;background:#97aac1;border-radius:6cqw;padding:.8cqw;box-sizing:border-box}
+#walkScreen .careSwitch i:after{content:'';display:block;width:5.4cqw;height:5.4cqw;background:white;border-radius:50%}
+#walkScreen .careSwitch[aria-checked=true] i{background:#216fec}
+#walkScreen .careSwitch[aria-checked=true] i:after{margin-left:auto}
+#walkScreen .walkHit.careRecord{display:grid;grid-template-columns:35% 1fr;gap:2cqw;align-items:center;padding:5cqw;font-size:4.1cqw;opacity:1}
+#walkScreen .careRecord b{grid-column:1/-1;font-size:4.7cqw}
+#walkScreen .careRecord strong{position:absolute;right:5cqw;top:6cqw;color:#1161bf;font-size:4.1cqw}
+#walkScreen .careRecord span{text-align:right}
+#details .careChoices{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#details .careChoices button{padding:5px 9px;font-size:12px;background:#e8f2ff;color:#13539e;border-radius:8px}
+#details .careChoices button[aria-pressed=true]{background:#1f6eee;color:white}
+#details .careRules .talkPrompt{overflow-wrap:anywhere}
+#walkScreen[data-board=T45] header.familyNav{background:none}
+@media(max-width:900px){
+ .walking:has(#walkScreen:is([data-board=T45],[data-board=T46],[data-board=T47],[data-board=T48],[data-board=A16])) #dock #flowHint{white-space:nowrap;flex-shrink:0}
+}

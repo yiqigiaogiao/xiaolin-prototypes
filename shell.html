@@ -8,7 +8,8 @@ aside{position:fixed;top:8vh;max-height:84vh;overflow:auto;width:clamp(206px,20v
 h2{font-size:18px;margin:0 0 20px;display:flex;justify-content:space-between;align-items:center}
 small,time{color:#637a96;font-size:12px}button,a{cursor:pointer;color:inherit;font:inherit;text-decoration:none;border:0;background:transparent}
 #catalog a{display:block;border-radius:14px;margin:7px 0;padding:13px;border:1px solid transparent}
-#catalog a:hover,button:hover{background:#eaf3ff}
+/* Device hotspots sit over the artwork and must stay transparent on hover. */
+#catalog a:hover,:where(aside,#mobile,#dock) button:hover{background:#eaf3ff}
 #catalog a[aria-current=true]{background:#e9f3ff;border-color:#a8cfff;color:#105dcc}
 strong{font-size:18px;display:block;line-height:1.5}
 em{float:right;background:#2476ef;color:white;font:12px/22px sans-serif;border-radius:7px;padding:0 7px}
@@ -32,11 +33,32 @@ iframe{height:calc(100% - 46px)}#mobile{display:flex;height:46px;justify-content
 #catalog .changes a{margin:0;padding:5px 9px;border-radius:8px;background:#eef5ff;color:#155dbd;font-size:13px}
 #catalog .changes a:hover,#catalog .changes a[aria-current=true]{background:#226fe9;color:white}
 #catalog .changes a::after{content:' ›'}
+/* GUIDE_STYLE */
 </style>
 <div id="mobile"><button onclick="showSide('catalog')">版本目录</button><b id="badge"></b><button onclick="openReleaseNotes()">页面说明</button></div>
-<iframe title="交互模拟器"></iframe><div id="veil" onclick="dismiss()"></div>
+<iframe title="交互模拟器"></iframe>
+<section id="walk" hidden aria-label="双端操作演示">
+ <div id="walkHead"></div>
+ <div id="walkScreen"></div>
+ <div id="walkTools"></div>
+</section><div id="veil" onclick="dismiss()"></div>
 <aside id="catalog"><h2>版本目录<button class="close" aria-label="关闭目录" onclick="dismiss()">×</button></h2><nav></nav><small id="product"></small><button id="share">复制版本链接</button></aside>
-<aside id="notes"><h2>页面说明<button class="close" aria-label="关闭说明" onclick="dismiss()">×</button></h2><div id="details" aria-live="polite"></div></aside>
+<aside id="notes"><h2>页面说明<button id="noteToggle" type="button" role="switch" aria-label="显示编号" aria-checked="false" hidden>显示编号<span></span></button><button class="close" aria-label="关闭说明" onclick="dismiss()">×</button></h2><div id="details" aria-live="polite"></div></aside>
+<dialog id="frameMap" aria-labelledby="mapTitle">
+ <div class="mapWindow">
+  <header>
+   <h2 id="mapTitle">流程图</h2>
+   <span></span>
+   <button type="button" class="mapClose" autofocus aria-label="关闭流程图">×</button>
+  </header>
+  <select aria-label="选择流程场景"></select>
+  <div class="mapIndex" role="navigation" aria-label="按功能查看流程"></div>
+  <div class="mapBody">
+   <div class="mapTip"><span>点击节点打开对应演示</span><span>蓝框标记当前页面</span></div>
+   <div class="mapPanel" tabindex="0" role="region" aria-label="当前功能的流程图"></div>
+  </div>
+ </div>
+</dialog>
 <!--DOCK-->
 <!--SCAN_GUIDE-->
 <script>
@@ -80,19 +102,57 @@ function scenario(label,run){
  $('#flowActions').append(button)
 }
 
+// Device actions stay inside the iframe. Review-only events belong to the host.
+function frameRehearsal(commands,receive,expand=false){
+ const section=document.createElement('details')
+ section.className='frameCommands'
+ const title=document.createElement('summary')
+ title.textContent='模拟语音指令'
+ section.append(title)
+ for(const [label,run] of commands){
+  const b=document.createElement('button')
+  b.textContent=label
+  b.onclick=()=>{dismiss();run()}
+  section.append(b)
+ }
+ $('#details p').after(section)
+ if(receive)scenario('模拟收到照片',receive)
+ function showCommands(){
+  section.open=true
+  if(getComputedStyle($('#notes')).display==='none')openReleaseNotes()
+  section.scrollIntoView({block:'nearest'})
+ }
+ scenario('模拟语音指令',showCommands)
+ if(expand)showCommands()
+ return section
+}
 let generation=0
 function hasGuide(){return Array.isArray(current.entries[data.product])}
 function catalogItem(v){
  const entries=v.entries[data.product]
  const names=Array.isArray(entries)?entries:Object.keys(entries)
  const href=name=>'#v'+v.id+'/'+encodeURIComponent(name)
- const heading=(v===latest?'<em>最新</em>':'')+'<strong>V'+v.id+'</strong>'+v.title+'<br><time>'+v.date+'</time>'
+ const date=v.updated?'更新于 '+v.updated:v.date
+ const heading=(v===latest?'<em>最新</em>':'')+'<strong>V'+v.id+'</strong>'+v.title+'<br><time>'+date+'</time>'
+ if(current===v&&v.overview){
+  const changes=(key,label)=>'<details><summary><b>'+label+'</b>'+v.scope[key]+'</summary><ul>'+
+   v[key].map(text=>'<li>'+text+'</li>').join('')+'</ul></details>'
+  const highlights=v.highlights.map(({title,text})=>'<p><b>'+title+'</b>'+text+'</p>').join('')
+  const diagram=v.id==='1.6'?'<button type="button" id="openFrameMap" aria-haspopup="dialog" aria-controls="frameMap">'+
+   '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="2" width="6" height="5" rx="1"/><path d="M10 7v3M4 13v-3h12v3"/><rect x="1" y="13" width="6" height="5" rx="1"/><rect x="13" y="13" width="6" height="5" rx="1"/></svg>流程图</button>':''
+  return '<section class="currentRelease"><div class="releaseName" aria-current="true">'+diagram+heading+'</div>'+
+   '<section><h3>本次更新</h3><p>'+v.overview+'</p></section>'+
+   '<section><h3>各端变化</h3>'+changes('app','家人 App')+changes('tablet','小林平板')+'</section>'+
+   '<section><h3>特色功能</h3>'+highlights+'</section></section>'
+ }
+ if(current.id==='1.6'||v.id==='1.6')return '<a href="'+href(names[0])+'">'+heading+'</a>'
  const links=names.map(name=>'<a href="'+href(name)+'" aria-current="'+(location.hash===href(name))+'">'+name+'</a>').join('')
  return '<a aria-current="'+(current===v)+'" href="'+href(names[0])+'">'+heading+'</a>'+
  '<div class="changes">'+links+'</div><details '+(current===v?'open':'')+'><summary>更新说明</summary><ul>'+
  v[data.product].map(t=>'<li>'+t+'</li>').join('')+'</ul></details>'
 }
 function showEntry(win){
+ if(current.id==='1.6'&&frameGuide.fromHash())return
  const entries=current.entries[data.product]
  const names=hasGuide()?entries:Object.keys(entries)
  const name=names.find(t=>location.hash==='#v'+current.id+'/'+encodeURIComponent(t))
@@ -107,6 +167,8 @@ function showEntry(win){
  }
 }
 async function render(){
+ $('#frameMap').close()
+ frameGuide.leave()
  const token=++generation
  dismiss()
  // Keep shared links to the renamed release working until the old number is reused.
@@ -114,13 +176,18 @@ async function render(){
   history.replaceState(null,'',location.hash.replace('#v1.7','#v1.5'))
  }
  current=data.versions.find(v=>location.hash.split('/')[0]==='#v'+v.id)||latest
+ pageMarkers.reset(current.id)
  selectReleaseFlows()
+ $('#flowPick').textContent=current.id==='1.6'?'选择功能 ⌃':'操作流程 ⌃'
+ $('.flowHead strong').textContent=current.id==='1.6'?'功能目录':'操作流程'
+ $('#dock').classList.toggle('frameRelease',current.id==='1.6')
  document.title=nameOfProduct+' · V'+current.id
  for(const link of document.querySelectorAll('#xl-switch a[href]:not([data-to="admin"])'))link.hash='v'+current.id
  $('#badge').textContent=document.title
  hideMenu();$('#dock').hidden=!hasGuide();document.body.classList.toggle('guided',hasGuide())
  $('#product').textContent=nameOfProduct+' · 共 '+data.versions.length+' 个版本'
  $('nav').innerHTML=data.versions.map(catalogItem).join('')
+ if($('#openFrameMap'))$('#openFrameMap').onclick=frameGuide.openMap
  describe(0,current.title,'选择页面中的功能继续，底部可查看可点区域。')
  const id=current.id
  let screen=data.screens[id]
@@ -150,7 +217,9 @@ $('nav').onclick=e=>{const link=e.target.closest('a');if(link){dismiss();if(link
 
 // PAGE_GUIDE
 // FLOW_JS
+// FRAME_GUIDE
 function describe(step,title,tip){
+ if(frameGuide.active())return
  const box=$('#details')
 
  box.replaceChildren()
@@ -170,6 +239,10 @@ function describe(step,title,tip){
  if(!hasGuide())return
  if(step===3&&data.product==='app')attachScan($('iframe').contentWindow.downloadCode())
  followFlow(step,title)
+ if(current.id==='1.6'){
+  frameGuide.attachLive(title)
+  pageMarkers.live(title)
+ }
  if(data.product==='app'&&step){
   const link=document.createElement('a')
   link.className='action';link.style.display='block';link.target='_blank';link.href=guideUrl??=URL.createObjectURL(new Blob([data.flow],{type:'image/svg+xml'}));link.textContent=data.loginName+'端流程图 ↗'

@@ -1,0 +1,46 @@
+/* The second home board is 800 × 1733. Retain its header and monitor. */
+:is(#app,#walkScreen) .basicPager{
+ position:absolute;inset:61.55% 0 auto;height:3.55%;display:flex;justify-content:center;align-items:center;
+ gap:0;isolation:isolate;touch-action:pan-y
+}
+:is(#app,#walkScreen) .basicPager::before{
+ content:"";position:absolute;inset:0 33%;pointer-events:none;z-index:-1;
+ background:linear-gradient(90deg,#eaf3fc,#e5f1ff);
+ mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)
+}
+:is(#app,#walkScreen) .basicPager.page1::before{background:linear-gradient(90deg,#e8f3fe,#e5efff)}
+:is(#app,#walkScreen) .basicPager.page3::before{
+ inset:-507% 0 0;background:linear-gradient(165deg,#e1effd,#e8f3ff 58%,#e2effe);
+ mask-image:linear-gradient(transparent,#000 3%,#000 95%,transparent)
+}
+:is(#app,#walkScreen) .basicPager button{
+ position:relative;display:grid;place-items:center;width:6cqw;height:100%;padding:0;border:0;border-radius:50%
+}
+.basicPager button::after{content:"";display:block;width:2.15cqw;aspect-ratio:1;border-radius:50%;background:#c5d1e0}
+.basicPager button[aria-current]::after{background:#3386fa}
+:is(#app,#walkScreen) button.basicFrame{
+ position:absolute;z-index:1;left:5%;top:44.6%;width:43.75%;height:7.9%;box-sizing:border-box;display:flex;align-items:center;
+ padding:0 3.6cqw 0 3.35cqw;gap:3.25cqw;border:1px solid #ffffffed;border-radius:4.25cqw;
+ background:#f4faff;color:#112956;font:600 3.45cqw/1.2 "PingFang SC","Microsoft YaHei",sans-serif;white-space:nowrap
+}
+.basicFrame .frameDisc{display:grid;place-items:center;flex:none;width:12.8cqw;aspect-ratio:1;border-radius:50%;background:#e7f1ff}
+.basicFrame svg{width:6.6cqw;height:6.6cqw}
+.basicFrame i{margin-left:auto;width:1.55cqw;height:1.55cqw;border:solid #729ad3;border-width:.55cqw .55cqw 0 0;transform:rotate(45deg)}
+:is(#app,#walkScreen) button.basicFrame:active{background:#deeeff}
+#walkScreen:has(.basicPager){touch-action:pan-y}
+/* Mirror the phone shortcut. Keep the entire control left of the robot on both boards. */
+:is(#walkScreen,#app[data-family-inbox]) button.wardPicker{
+ position:absolute;left:4.5%;top:13cqw;width:19cqw;height:10cqw;box-sizing:border-box;
+ display:flex;align-items:center;justify-content:center;gap:1.5cqw;padding:0 1.35cqw;
+ border:1px solid #ffffffed;border-radius:10cqw;background:#ffffffc9;box-shadow:0 .6cqw 1.8cqw #20539a0c;
+ font:600 3.733cqw/1.4 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;color:#0a2149;
+ white-space:nowrap;overflow:visible
+}
+:is(#walkScreen,#app[data-family-inbox]) .wardPicker span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+:is(#walkScreen,#app[data-family-inbox]) .wardPicker::before{content:"";position:absolute;inset:-.87cqw 0}
+:is(#walkScreen,#app[data-family-inbox]) .wardPicker::after{
+ content:"";flex:none;width:1.55cqw;height:1.55cqw;border:solid #1a75fa;border-width:0 .48cqw .48cqw 0;
+ transform:translateY(-18%) rotate(45deg)
+}
+:is(#walkScreen,#app[data-family-inbox]) button.wardPicker:active{background:#eaf3ff}
+:is(#walkScreen,#app[data-family-inbox]) button.wardPicker:focus-visible{outline:2px solid #1a75fa;outline-offset:2px}

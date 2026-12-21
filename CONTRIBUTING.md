@@ -34,7 +34,7 @@ git pull --ff-only origin main
 
 ## 构建和提交
 
-1. 遵循 [开发规范](AGENTS.md)。网页变更执行 `node build.cjs --pages`，验证受影响的页面、返回路径、权限和流程，核对版本记录、功能角标与页面说明。纯文档任务检查链接和差异即可。
+1. 每次更新都按 [开发规范](AGENTS.md) 主动同步阿程的讲解、选讲目录和配音，按 [维护说明](README.md#阿程讲解维护) 验收。网页变更执行 `node build.cjs --pages`，验证受影响的页面、返回路径、权限和流程，核对版本记录、功能角标与页面说明。纯文档任务检查链接和差异即可。
 2. 用 `git status --short` 查看改动，按实际路径逐项暂存源码及对应的 `docs/` 产物。运行 `git diff --cached --check`、`git diff --cached --stat`，确认只包含任务相关文件且没有敏感数据。
 3. 以任务为单位提交，例如 `git commit -m "fix(tablet): 从设备绑定码返回设置并保留登录状态"`。
 
