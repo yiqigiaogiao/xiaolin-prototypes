@@ -4,6 +4,17 @@
 
 [开发规范与 Agent 指引](AGENTS.md) · [成员协作流程](CONTRIBUTING.md) · [PR 模板](.github/pull_request_template.md)
 
+## ZHL原型模板_V1.0
+
+[在线体验](https://yiqigiaogiao.github.io/xiaolin-prototypes/zhl-v1/) · [下载可运行模板](https://yiqigiaogiao.github.io/xiaolin-prototypes/zhl-v1/ZHL原型模板_V1.0.zip) · [调用方法和改造清单](templates/ZHL原型模板_V1.0/README.md)
+
+以 V1.6 为范例，复用版本目录、设备画面、说明编号、三级导航、流程图与阿程讲解。可直接对 Codex 说「调用《ZHL原型模板_V1.0》，根据需求新建原型」或「用《ZHL原型模板_V1.0》改造现有原型，保留原入口和业务逻辑」。
+
+```sh
+node templates/ZHL原型模板_V1.0/build.cjs init ../我的原型 "智能提醒"
+node templates/ZHL原型模板_V1.0/build.cjs adapt ../旧项目/index.html ../新版走查 "设备管理" tablet
+```
+
 ## 本地运行
 
 安装 Node.js 18 或更新版本，在仓库根目录运行 `node build.cjs`，随后用浏览器打开对应入口。构建无需安装第三方依赖。

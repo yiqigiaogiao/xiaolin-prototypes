@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZHL原型模板_V1.0</title>
+<style>:root{--blue:#2376f5;--ink:#162f52;--line:#dae6f4;--gap:clamp(12px,1.8vw,32px);--pad:clamp(16px,3vw,65px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{height:100vh;height:100dvh;margin:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 5%,#dcecff,#f3f7fd 75%);color:var(--ink);font:14px/1.6 "PingFang SC","Microsoft YaHei",sans-serif}
+button,input,a{font:inherit;color:inherit}
+button,a{cursor:pointer;background:transparent;border:none;border-radius:10px;padding:6px 10px;text-decoration:none}
+button:hover,a:hover{background:#e7f1ff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #4e9aff;outline-offset:-2px}
+button.blue,[aria-current=true]{background:var(--blue);color:white;font-weight:600}
+button.blue:hover{background:#1263dc}
+h1,h2,h3,p{margin:0}
+h1{font-size:19px;margin:4px 0}
+h2,.release div,.presenter,.row{display:flex;align-items:center;justify-content:space-between}
+h2{font-size:18px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+h3{font-size:15px;margin:12px 0 5px}
+h3:before{content:"";display:inline-block;vertical-align:-2px;height:15px;width:4px;border-radius:3px;background:var(--blue);margin-right:8px}
+small{font-size:12px;color:#5b7594;display:block}
+header,.close{display:none}
+main{min-height:0;flex:1;display:grid;grid-template-columns:clamp(200px,17vw,268px) minmax(0,1fr) clamp(312px,24.5vw,380px);gap:var(--gap);padding:16px var(--pad) 12px}
+.column,#stage{display:flex;flex-direction:column;gap:14px;min-height:0;min-width:0}
+aside,.tabs,dialog{background:#fff;border:1px solid #fff;box-shadow:0 12px 38px #294c7810;border-radius:22px;padding:19px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.tabs{display:flex;flex-shrink:0;border-radius:16px;padding:4px;border-color:#d9e5f7}
+.tabs button{flex:1;font-weight:bold;white-space:nowrap}
+.release{padding:10px 12px;background:#e9f3ff;color:#105cc6;border:1px solid #a8cfff;border-radius:14px}
+.release b{font-size:19px}
+.release strong{display:block;margin:2px 0}
+#map{background:white;border:1px solid #b1d3ff;padding:3px 9px;font-weight:bold;font-size:13px}
+#catalog section:not(.release){border-bottom:1px solid var(--line);padding-bottom:12px}
+#catalog p{font-size:13.5px;line-height:1.7;color:#3b5678}
+#catalog p+p{margin-top:7px}
+#catalog p b{margin-right:7px;color:#125bbb}
+.credit #download{display:inline;padding:0;color:#105cc6;font-weight:600;margin-left:4px}
+.credit,#history a{display:block;margin-top:12px}
+#stage{gap:7px}
+.caption,#tools{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:#345375;white-space:nowrap}
+.caption b,#badge{font-size:12px;padding:1px 6px;background:#2166c8;color:white;border-radius:6px}
+.caption strong{color:#1755a4}
+.caption span{border-left:1px solid #adc6e4;padding-left:10px;overflow:hidden;text-overflow:ellipsis}
+#space{min-height:0;flex:1;display:grid;place-items:center}
+#device{position:relative;border-radius:22px;box-shadow:0 0 0 4px #172d49,0 0 0 6px #a5b7cc,0 14px 38px #253e612b;overflow:hidden;background:white}
+#screen,#overlay,#screen img{position:absolute;inset:0;width:100%;height:100%}
+#screen iframe{border:0;display:block;transform-origin:top left}
+#overlay{pointer-events:none}
+#overlay button{position:absolute;padding:0;pointer-events:auto}
+#overlay .hit{background:transparent;border-radius:0}
+#overlay .pin,#points i,#steps i{display:inline-grid;place-items:center;border-radius:50%;width:23px;height:23px;font:600 12px/1 sans-serif;flex-shrink:0}
+#overlay .pin,#points i{color:white;background:#135fcb;box-shadow:0 0 0 2px white,0 2px 7px #132f6540}
+#overlay .pin{transform:translate(-50%,-50%);z-index:1}
+#overlay .pin.active,#points .active i{background:#e05a14}
+#overlay .focus{position:absolute;border:3px solid var(--blue);border-radius:12px;box-shadow:inset 0 0 0 2px white}
+#tools button,#tools a,#prev{padding:4px 10px;background:#ffffffce;border:1px solid #c9ddf4}
+#guide{flex-shrink:0;overflow:visible;padding:0;background:linear-gradient(115deg,#e2efff,white 55%)}
+.presenter{justify-content:flex-start;gap:6px;height:78px;padding-right:9px;white-space:nowrap}
+.presenter img{width:26%;height:112%;object-fit:contain;object-position:left bottom;align-self:end;border-bottom-left-radius:20px}
+.presenter b{font-size:17px}
+.presenter small{font-size:11px}
+#play{margin-left:auto;padding:6px 10px;border-radius:20px;font-size:13px}
+#pick,.row button{padding:4px;color:#155ab9;font-weight:bold;font-size:13px}
+#talk{padding:8px 14px;background:#fff;border-radius:0 0 21px 21px}
+#script{max-height:13vh;overflow:auto}
+.row{margin-top:6px;gap:6px}
+#status{flex:1;font-size:12px;color:#537098}
+progress{display:block;width:100%;height:5px;accent-color:var(--blue)}
+#marks{display:flex;align-items:center;gap:7px;color:#50698a;font-size:12px;padding:4px}
+#marks i{background:#abbdd4;border-radius:20px;width:36px;padding:3px}
+#marks i:before{content:"";display:block;background:white;border-radius:50%;width:15px;height:15px}
+#marks[aria-checked=true] i{background:var(--blue)}
+#marks[aria-checked=true] i:before{margin-left:auto}
+#instruction,.path{border-radius:12px;padding:12px;background:#edf5ff;color:#1458aa;font-size:13.5px}
+#points button{border-top:1px solid var(--line);display:flex;gap:10px;padding:12px 5px;text-align:left;width:100%;margin-top:8px}
+#points button.active{background:#eaf3ff}
+#points span{color:#38587b;font-size:13px}
+#points strong{display:block;color:#1c446f;font-size:14px;margin-bottom:4px}
+.path{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;margin-top:12px}
+.path span{color:#2f4e73}
+footer{flex-shrink:0;box-shadow:0 -1px #c6d9ef,0 -8px 25px #38619808;white-space:nowrap}
+footer>div,.scroll{display:flex;align-items:center;gap:10px;min-width:0}
+footer>div{height:48px;background:#edf5ff;padding:0 var(--pad)}
+footer button{font-size:13px;flex-shrink:0}
+.feature strong{font-size:18px;overflow:hidden;text-overflow:ellipsis}
+#badge,.tag{background:#d52a3c;font-size:11px;padding:1px 5px;border-radius:5px;color:#fff}
+.scene,.step{height:44px;position:relative;padding-left:calc(var(--pad) + 36px);background:#f7faff;color:#416084}
+.step{height:52px;background:white;padding-left:calc(var(--pad) + 72px)}
+.scene:before,.step:before{content:"";position:absolute;width:16px;height:24px;left:calc(var(--pad) + 12px);bottom:50%;border:solid #abc9f1;border-width:0 0 2px 2px;border-radius:0 0 0 9px}
+.step:before{left:calc(var(--pad) + 49px)}
+.scroll{overflow:auto;scrollbar-width:none;gap:6px;height:100%}
+#scenes button{background:#e9f0fa;color:#265078;font-weight:600}
+#scenes button[aria-current]{background:#193f70;color:white}
+#steps{flex:1}
+#steps button{display:flex;gap:7px;align-items:center}
+#steps i{background:#eaf2fb}
+#steps small{color:#08796e;font-weight:600;font-size:11px}
+#steps [aria-current]{background:#e6f1ff;color:#1063d3}
+#steps [aria-current] i{background:var(--blue);color:white}
+dialog{color:var(--ink);width:min(680px,94vw);max-height:85dvh;padding:24px}
+dialog::backdrop,#veil{background:#102b4c57}
+#dismiss{font-size:23px;line-height:1}
+input{width:100%;border-radius:12px;padding:10px;background:#f3f7fe;border:1px solid #bed5f3}
+#list button{text-align:left;color:#1755a4;background:#eff6ff;margin:4px;max-width:100%}
+#list button:hover{background:#dcecff}
+#list [aria-current]{background:#1759be;color:white}
+#list .tag{margin-left:10px}
+#list section{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+#list p{font-weight:bold;margin:8px 0 3px}
+#toast{position:fixed;bottom:165px;left:50%;transform:translateX(-50%);background:#162e4e;color:white;padding:8px 16px;border-radius:16px;z-index:9}
+@media(max-width:1080px),(max-height:620px){
+ header{display:flex;justify-content:space-around;background:white;color:#145bbc;font-weight:bold;padding:4px}
+ main{display:flex;padding:8px 12px}
+ #stage{width:100%}
+ .column{display:contents}
+ .tabs,aside{display:none}
+ .close{display:inline-block;font-size:14px}
+ #veil{position:fixed;inset:0;z-index:3}
+ aside.open{display:block;position:fixed;z-index:4;top:50%;left:50%;transform:translate(-50%,-50%);width:min(405px,94vw);max-height:80dvh;overflow:auto}
+ #guide.open{overflow:visible}
+ .presenter{height:70px;gap:3px;padding-right:5px}
+ #play{font-size:12px;padding:6px}
+ .presenter .close{padding:5px}
+ .presenter img{width:21%}
+ .presenter small{font-size:10px}
+ .caption{font-size:12px;gap:6px}
+ #tools{gap:3px}
+ #tools button,#tools a{font-size:12px;padding:4px 6px}
+ footer>div{gap:6px;padding:0 10px}
+ .scene{padding-left:28px}
+ .step{padding-left:46px}
+ .scene:before{left:12px;width:11px}
+ .step:before{left:30px;width:11px}
+ .feature strong{font-size:15px}
+ footer button{padding:6px 8px}
+ #counter,.scene>b{font-size:12px}
+ footer .step>button{font-size:12px;padding:6px}
+ #notes{padding:14px}
+}
+</style>
+</head>
+<body>
+<header><button id="catalogBtn">版本目录</button><button id="guideBtn">阿程讲解</button><button id="notesBtn">页面说明</button></header>
+<main>
+ <div class="column left">
+  <div class="tabs" id="devices" aria-label="切换设备"></div>
+  <aside id="catalog">
+   <h2>版本目录 <button class="close">关闭</button></h2>
+   <section class="release"><div><b id="version"></b><button id="map">流程图</button></div><strong id="name"></strong><small id="date"></small></section>
+   <section><h3>本次更新</h3><p id="overview"></p></section>
+   <section id="scope"><h3>各端变化</h3></section>
+   <section id="highlights"><h3>特色功能</h3></section>
+   <div id="history"></div>
+   <small class="credit">ZHL原型模板_V1.0 <a id="download" hidden>下载模板 ↓</a></small>
+  </aside>
+ </div>
+ <section id="stage">
+  <div class="caption"><b id="platform"></b><strong id="role"></strong><span id="caption"></span></div>
+  <div id="space"><div id="device"><div id="screen"></div><div id="overlay"></div></div></div>
+  <div id="tools"><button id="reset">重置本场景</button><button id="share">复制步骤链接</button><a id="original" target="_blank" rel="noopener" hidden>打开原页面 ↗</a></div>
+ </section>
+ <div class="column right">
+  <aside id="guide">
+   <div class="presenter"><img id="avatar" alt=""><div><b>阿程</b><small>高级产品经理</small></div><button class="blue" id="play">▶ 开始讲解</button><button id="pick">选讲 ›</button><button class="close">×</button></div>
+   <div id="talk" hidden><p id="script"></p><div class="row"><span id="status" role="status"></span><button id="replay">重讲</button><button id="speed">1×</button><button id="stop">结束</button></div><progress id="progress" max="1" value="0"></progress></div>
+  </aside>
+  <aside id="notes">
+   <h2>页面说明 <button id="marks" role="switch" aria-checked="false">显示编号 <i></i></button><button class="close">关闭</button></h2>
+   <small id="meta"></small><h1 id="title"></h1>
+   <p id="instruction"></p><div id="points"></div>
+   <section class="path"><b>入口</b><span id="entry"></span><b>结果</b><span id="result"></span></section>
+  </aside>
+ </div>
+</main>
+<footer>
+ <div class="feature"><button id="features" class="blue"><i></i>选择功能 ⌃</button><strong id="feature"></strong><b id="badge"></b></div>
+ <div class="scene"><b>场景</b><div id="scenes" class="scroll"></div></div>
+ <div class="step"><b id="counter"></b><div id="steps" class="scroll"></div><button id="prev">上一步</button><button class="blue" id="next">下一步</button></div>
+</footer>
+<div id="veil" hidden></div>
+<dialog><h2><span id="dialogTitle"></span><button id="dismiss" aria-label="关闭弹窗">×</button></h2><input id="search" placeholder="搜索功能、场景、操作或编号" aria-label="搜索"><div id="list"></div></dialog>
+<div id="toast" hidden role="status"></div>
+<script>
+const {data,modes,download} = {"data":{"name":"电子相框与时光相册","version":"V1.6","updated":"2026-12-21","avatar":"assets/presenter.webp","overview":"家人把照片和留言发到平板，老人可以听原声，回顾一家人的故事。","scope":[["家人 App","确认收件人，发送照片，失败时只补传未完成的照片。"],["小林平板","查看新照片，点播家人语音，按周或月回顾。"]],"highlights":[["整组送达","两张照片传齐后，妈妈只收到一组。"],["时光相册","把几位家人的分享串成妈妈的回忆。"]],"history":[],"features":[{"name":"照片分享与互动","changed":true,"scenes":[{"name":"发送与接收","steps":[{"id":"A06","device":"app","role":"小敏","title":"确认分享","image":"assets/A06.jpg","entry":"选好两张照片，录完留言","instruction":"小敏核对收件人和照片顺序，点「发给妈妈」。","result":"两张传完后，查看送达状态。","script":"发送前，把收件人、照片顺序和留言放在一页核对。小敏确认后，这两张照片就作为一组发出。","audio":"assets/A06.mp3","voiceKey":"fd90fb38a91f97d02bfa","notes":[{"label":"收件人","text":"沿用首页选中的妈妈，避免把照片发给其他家人。","rect":[4,12,91,9]},{"label":"照片顺序","text":"妈妈将按从左到右的顺序看到这组照片。","rect":[4,29,92,18]},{"label":"试听留言","text":"点语音条试听，再点一次停止。试听不会发送。","rect":[6,66,88,7],"go":null,"sound":"assets/kite.mp3"},{"label":"发给妈妈","text":"把照片和留言作为一组发送，全部传完才送达。","rect":[4,88,91,8],"go":"A07"}]},{"id":"A07","device":"app","role":"小敏","title":"查看送达回执","image":"assets/A07.jpg","entry":"本组照片全部上传完成","instruction":"小敏看到「已送达」。点下一步，切到妈妈的平板。","result":"平板显示新照片，原声等妈妈点播。","script":"这里的已送达，说明设备收到了照片。妈妈有没有看、有没有听，要分开判断。","audio":"assets/A07.mp3","voiceKey":"369b69f14253bd94d9ce","notes":[{"label":"已送达","text":"设备已收到这组照片。查看照片和听留言分别记录。","rect":[5,27,90,5]},{"label":"两张照片","text":"核对两张照片的先后顺序。","rect":[7,33,85,19]},{"label":"语音留言","text":"可回听随照片发出的留言。","rect":[8,57,85,6],"go":null,"sound":"assets/kite.mp3"}]},{"id":"T02","device":"tablet","role":"妈妈","title":"收到新照片","image":"assets/T02.jpg","entry":"小敏的分享已送达","instruction":"妈妈轻触照片看大图，也可以单独听语音。","result":"打开这组照片，保留未听状态。","script":"小敏的照片到了。妈妈点照片就能看大图，点语音条才会听到女儿的声音。看过照片，语音仍然可以留着以后听。","audio":"assets/T02.mp3","voiceKey":"077a8ff74834150ab018","notes":[{"label":"查看照片","text":"点照片查看这一组，其他新消息不会打断。","rect":[5,18,89,37],"go":"T04"},{"label":"听新语音","text":"点语音条播放小敏的原声。","rect":[5,57,89,10],"go":null,"sound":"assets/kite.mp3"}]},{"id":"T04","device":"tablet","role":"妈妈","title":"查看照片和留言","image":"assets/T04.jpg","entry":"打开这组照片","instruction":"妈妈点语音条听留言，点左上角返回待机。","result":"返回原来的一组照片。","script":"妈妈可以点回一句，直接回复这组照片。要是不方便说话，还能发个笑脸。确认后，五秒内可以撤销。","audio":"assets/T04.mp3","voiceKey":"ea488845a942cff7949c","notes":[{"label":"返回待机","text":"回到收到照片时的画面。","rect":[3,4,8,5],"go":"T02"},{"label":"照片","text":"同组照片共用一条语音。","rect":[4,23,92,38]},{"label":"听留言","text":"播放当前分享人的原声。","rect":[4,78,92,8],"go":null,"sound":"assets/kite.mp3"}]}]},{"name":"上传失败与重试","steps":[{"id":"R01","device":"app","role":"小敏","title":"确认分享","image":"assets/A06.jpg","entry":"选好两张照片，录完留言","instruction":"小敏核对收件人和照片顺序，点「发给妈妈」。","result":"第二张上传中断，妈妈暂时收不到这组照片。","script":"再看一次发送，这次第二张照片上传中断。要保证妈妈不会先收到半组照片。","audio":"assets/4-A06.mp3","voiceKey":"256e5f68e52a650d59c4","notes":[{"label":"收件人","text":"沿用首页选中的妈妈，避免把照片发给其他家人。","rect":[4,12,91,9]},{"label":"照片顺序","text":"妈妈将按从左到右的顺序看到这组照片。","rect":[4,29,92,18]},{"label":"试听留言","text":"点语音条试听，再点一次停止。试听不会发送。","rect":[6,66,88,7],"go":null,"sound":"assets/kite.mp3"},{"label":"发给妈妈","text":"本场景模拟第二张上传失败。","rect":[4,88,91,8],"go":"A10"}]},{"id":"A10","device":"app","role":"小敏","title":"补传失败的照片","image":"assets/A10.jpg","entry":"第二张照片上传中断","instruction":"点「重试上传」，仅补传第二张。","result":"两张传齐，生成一条回执。","script":"第一张已经传好了。重试只补传失败的第二张，配文和录音都还在。","audio":"assets/A10.mp3","voiceKey":"98c029f2e01eb538b711","notes":[{"label":"失败项","text":"第一张保留，第二张标记失败。","rect":[4,30,91,20]},{"label":"保留留言","text":"重试不清空录音。","rect":[6,61,88,12],"go":null,"sound":"assets/kite.mp3"},{"label":"重试上传","text":"只补传未完成的照片，不重复发送。","rect":[4,88,91,8],"go":"R03"}]},{"id":"R03","device":"app","role":"小敏","title":"查看送达回执","image":"assets/A07.jpg","entry":"重试上传成功","instruction":"小敏看到「已送达」。核对照片没有重复。","result":"妈妈只收到一组。","script":"两张传齐以后，妈妈只收到一组。小敏可以从这条送达记录打开分享详情。","audio":"assets/4-A07.mp3","voiceKey":"69fbb8562d2228617cbe","notes":[{"label":"已送达","text":"设备已收到这组照片。查看照片和听留言分别记录。","rect":[5,27,90,5]},{"label":"两张照片","text":"核对两张照片的先后顺序。","rect":[7,33,85,19]},{"label":"语音留言","text":"可回听随照片发出的留言。","rect":[8,57,85,6],"go":null,"sound":"assets/kite.mp3"}]}]}]},{"name":"时光相册","changed":true,"scenes":[{"name":"按时间回顾","steps":[{"id":"T28","device":"tablet","role":"妈妈","title":"选择回顾周期","image":"assets/T28.jpg","entry":"家人时光 → 时光相册","instruction":"妈妈点「一周的故事」或「月度记忆」。","result":"按收到照片的时间整理。","script":"时光相册按妈妈收到的分享，整理每周、每月、每季和每年的回忆。家人发来的照片和留言，即使妈妈没有回复，也可以入选。","audio":"assets/T28.mp3","voiceKey":"3e520a1777c8783de2dd","notes":[{"label":"一周的故事","text":"本周收到的照片随收随看。","rect":[4,22,91,14],"go":"T13"},{"label":"月度记忆","text":"按老人查看多位家人分享的同一个月。","rect":[4,38,91,14],"go":"T29"}]},{"id":"T13","device":"tablet","role":"妈妈","title":"一周的故事","image":"assets/T13.jpg","entry":"从时光相册打开周报","instruction":"查看本周的风筝和绣球花，点右上角返回。","result":"回到时光相册。","script":"周报先看最近发生了什么。妈妈收到的照片当周就能看，周日傍晚整理，跨到周一再补齐。","audio":"assets/T13.mp3","voiceKey":"f4ee2ab645ed7748ddc5","notes":[{"label":"时光相册","text":"返回周期选择。","rect":[73,2,24,5],"go":"T28"},{"label":"阳台的绣球","text":"不同家人的分享各自保留来源。","rect":[6,22,58,32]}]},{"id":"T29","device":"tablet","role":"妈妈","title":"六月的约定","image":"assets/T29.jpg","entry":"从时光相册打开月报","instruction":"回顾三位家人发来的照片，点右上角返回。","result":"只有确实关联的两件事才串成故事。","script":"六月十四日，三位家人同时发来照片。妈妈说下回带上我，回的是小敏的风筝照。六天后，小敏发来合照，这次妈妈也去了。","audio":"assets/T29.mp3","voiceKey":"2faf5e42ac8a3b237029","notes":[{"label":"时光相册","text":"返回周期选择。","rect":[73,2,24,5],"go":"T28"},{"label":"六月十四日","text":"小刚、建国和小敏的分享分别注明出处。","rect":[5,21,90,19]},{"label":"六月二十日","text":"合照证实了放风筝的约定。","rect":[5,46,90,33]}]}]}]}]},"modes":{"app":[750,1624],"tablet":[800,1280],"admin":[1440,900]},"download":true}
+const $ = id => document.getElementById(id)
+const dialog = document.querySelector('dialog')
+const narrow = matchMedia('(max-width:1080px),(max-height:620px)')
+const names = {app:'安卓',tablet:'平板',admin:'后台'}
+const steps = data.features.flatMap(feature => feature.scenes.flatMap(scene =>
+ scene.steps.map(step => ({...step,feature,scene}))))
+const find = id => steps.find(s => s.id===id)
+let current, marked=false, focus=-1, popup, toastTimer
+function add(parent,tag,text,cls) {
+ const el = document.createElement(tag)
+ if (text!=null) el.textContent = text
+ if (cls) el.className = cls
+ parent.append(el)
+ return el
+}
+function button(parent,label,fn,active) {
+ const el = add(parent,'button',label)
+ if (active) el.setAttribute('aria-current','true')
+ el.onclick = fn
+ return el
+}
+function toast(text) {
+ $('toast').textContent = text
+ $('toast').hidden = false
+ clearTimeout(toastTimer)
+ toastTimer=setTimeout(()=>$('toast').hidden=true,2500)
+}
+function closePanel() {
+ document.querySelectorAll('aside.open').forEach(el=>el.classList.remove('open'))
+ $('veil').hidden=true
+}
+function panel(id) {
+ if (!narrow.matches) return
+ closePanel()
+ $(id).classList.add('open')
+ $('veil').hidden=false
+}
+for (const id of ['catalog','guide','notes']) $(id+'Btn').onclick=()=>panel(id)
+document.querySelectorAll('.close,#veil').forEach(el=>el.onclick=closePanel)
+document.addEventListener('keydown',e=>{if (e.key==='Escape'&&!dialog.open) closePanel()})
+narrow.onchange=closePanel
+document.title=data.name+' · '+data.version+' | ZHL原型模板_V1.0'
+for (const key of ['overview','name','version']) $(key).textContent=data[key]
+$('date').textContent=data.updated?'更新于 '+data.updated:''
+$('avatar').src=data.avatar
+if (download) {
+ $('download').hidden=false
+ $('download').href='ZHL原型模板_V1.0.zip'
+ $('download').download='ZHL原型模板_V1.0.zip'
+}
+for (const key of ['scope','highlights']) {
+ for (const [title,body] of data[key]) {
+  const line=add($(key),'p')
+  add(line,'b',title)
+  line.append(body)
+ }
+}
+for (const item of data.history||[]) add($('history'),'a',item.title).href=item.url
+
+const clip = new Audio()
+let queue=[], voice=null, reading=null, revision=0, speed=1, state='idle'
+function updatePlayer(mode,message) {
+ state=mode
+ $('talk').hidden=mode==='idle'
+ $('play').textContent=({idle:'▶ 开始讲解',playing:'Ⅱ 暂停',paused:'▶ 继续',error:'重试',done:'▶ 再听一次'})[mode]
+ $('status').textContent=message || ''
+ $('guideBtn').textContent=mode==='playing'?'阿程讲解 Ⅱ':'阿程讲解'
+}
+function halt() {
+ revision++
+ if (voice) {voice.pause();voice=null}
+ if (reading) {speechSynthesis.cancel();speechSynthesis.resume();reading=null}
+ clip.pause()
+}
+function stop() {
+ halt()
+ queue=[]
+ updatePlayer('idle')
+}
+function pause() {
+ if (state!=='playing') return
+ updatePlayer('paused','已暂停')
+ if (voice) voice.pause()
+ if (reading) speechSynthesis.pause()
+}
+function play(restart=true) {
+ if (restart) {
+  halt()
+  $('progress').value=0
+ }
+ const serial=revision
+ const index=queue.indexOf(current)
+ $('script').textContent=current.script
+ const label=(current.audio?'阿程配音':'系统朗读')+' · '+(index+1)+' / '+queue.length
+ updatePlayer('playing',label)
+ function failed() {
+  if (serial!==revision) return
+  halt()
+  updatePlayer('error','播放失败，请重试')
+  panel('guide')
+ }
+ function finish() {
+  if (serial!==revision || state!=='playing') return
+  $('progress').value=1
+  if (index+1===queue.length) {
+   halt()
+   updatePlayer('done','讲解完毕')
+  } else {
+   show(queue[index+1],true)
+   play()
+  }
+ }
+ if (current.audio) {
+  if (!voice) {
+   voice=new Audio(current.audio)
+   voice.onerror=failed
+   voice.onended=finish
+   voice.ontimeupdate=()=>{
+    if (serial===revision && voice?.duration) $('progress').value=voice.currentTime/voice.duration
+   }
+  }
+  voice.playbackRate=speed
+  voice.play().catch(()=>{if(state==='playing') failed()})
+ } else if (reading) {
+  speechSynthesis.resume()
+ } else if ('speechSynthesis' in window) {
+  reading=new SpeechSynthesisUtterance(current.script)
+  reading.lang='zh-CN'
+  reading.rate=speed
+  reading.onend=finish
+  reading.onerror=failed
+  reading.onboundary=e=>{
+   if (serial===revision) $('progress').value=e.charIndex/current.script.length
+  }
+  speechSynthesis.speak(reading)
+ } else failed()
+}
+function narrate(scope) {
+ queue=scope
+ if (current!==scope[0]) show(scope[0],true)
+ play()
+}
+$('play').onclick=()=>{
+ if (state==='playing') return pause()
+ closePanel()
+ if (state==='paused') return play(false)
+ if (state==='error') return play()
+ if (state==='done') return narrate(queue)
+ narrate(steps.slice(steps.indexOf(current)))
+}
+$('stop').onclick=stop
+$('replay').onclick=()=>play()
+$('speed').onclick=()=>{
+ speed=speed===1?1.25:speed===1.25?1.5:1
+ $('speed').textContent=speed+'×'
+ if (voice) voice.playbackRate=speed
+ if (reading && state==='playing') play()
+}
+document.addEventListener('visibilitychange',()=>{if (document.hidden) pause()})
+window.addEventListener('pagehide',stop)
+function listen(file) {
+ pause()
+ if (clip.getAttribute('src')===file&&!clip.paused) {clip.pause();return}
+ clip.src=file
+ clip.play().catch(error=>{if (error.name!=='AbortError') toast('留言无法播放，请重试')})
+}
+function position(el,rect) {
+ const [x,y,w,h]=rect
+ Object.assign(el.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'})
+}
+function markers() {
+ const overlay=$('overlay')
+ overlay.replaceChildren()
+ $('marks').setAttribute('aria-checked',String(marked))
+ current.notes.forEach((note,i)=>{
+  const selected=marked && focus===i
+  $('points').children[i].classList.toggle('active',selected)
+  if (note.go||note.sound) {
+   const hit=button(overlay,'',()=>note.go?show(find(note.go)):listen(note.sound))
+   hit.className='hit'
+   hit.setAttribute('aria-label',note.label)
+   position(hit,note.rect)
+  }
+  if (!marked) return
+  if (selected) position(add(overlay,'div',null,'focus'),note.rect)
+  const pin=button(overlay,i+1,()=>{
+   pause()
+   focus=i
+   markers()
+   panel('notes')
+   $('points').children[i].scrollIntoView({block:'nearest'})
+  })
+  pin.setAttribute('aria-label','查看说明 '+(i+1)+' '+note.label)
+  pin.className='pin'+(selected?' active':'')
+  const clamp=n=>'clamp(14px,'+n+'%,100% - 14px)'
+  pin.style.left=clamp(note.rect[0])
+  pin.style.top=clamp(note.rect[1])
+ })
+}
+$('marks').onclick=()=>{
+ marked=!marked
+ focus=-1
+ markers()
+ closePanel()
+}
+function centerSteps() {
+ for (const id of ['steps','scenes']) {
+  const rail=$(id), active=rail.querySelector('[aria-current]')
+  if (active) rail.scrollLeft+=active.getBoundingClientRect().left-rail.getBoundingClientRect().left-(rail.clientWidth-active.offsetWidth)/2
+ }
+}
+function fit() {
+ if (!current) return
+ centerSteps()
+ const [w,h]=current.size||modes[current.device]
+ const scale=Math.max(.01,Math.min(($('space').clientWidth-14)/w,($('space').clientHeight-16)/h))
+ Object.assign($('device').style,{width:w*scale+'px',height:h*scale+'px'})
+ const frame=$('screen').querySelector('iframe')
+ if(frame) frame.style.transform='scale('+scale+')'
+}
+new ResizeObserver(fit).observe($('space'))
+function renderBoard() {
+ $('screen').replaceChildren()
+ const [w,h]=current.size||modes[current.device]
+ $('original').hidden=!current.page
+ if (current.page) {
+  const frame=document.createElement('iframe')
+  frame.width=w
+  frame.height=h
+  frame.title=current.title
+  frame.onload=()=>{
+   const doc=frame.contentDocument
+   if (!doc) return
+   doc.addEventListener('pointerdown',pause,true)
+   doc.addEventListener('keydown',pause,true)
+  }
+  frame.src=current.page
+  $('screen').append(frame)
+  $('original').href=current.page
+ } else {
+  const img=add($('screen'),'img')
+  img.alt=current.title
+  img.src=current.image
+ }
+ fit()
+ $('meta').textContent=current.id+'　·　'+w+' × '+h+' px'
+ $('title').textContent=current.title
+ for (const key of ['instruction','entry','result']) $(key).textContent=current[key]
+ $('points').replaceChildren()
+ current.notes.forEach((n,i)=>{
+  const row=button($('points'),'',()=>{
+   pause()
+   focus=i
+   marked=true
+   markers()
+   closePanel()
+  })
+  add(row,'i',i+1)
+  const body=add(row,'span')
+  add(body,'strong',n.label)
+  body.append(n.text)
+ })
+ $('notes').scrollTop=0
+ markers()
+}
+$('screen').onpointerdown=pause
+// An embedded page may opt into navigation. Ignore other windows and unlisted targets.
+window.addEventListener('message',e=>{
+ const iframe=$('screen').querySelector('iframe')
+ if (!iframe || location.origin==='null'||e.origin!==location.origin||e.source!==iframe.contentWindow) return
+ if (e.data?.type==='zhl:step' && find(e.data.id)) show(find(e.data.id))
+})
+function show(step,automatic=false) {
+ if (!automatic) {stop();closePanel()}
+ current=step
+ focus=-1
+ const {feature,scene,device,role,title,id}=step
+ if (location.hash!=='#'+id) {
+  try {history.replaceState(null,'','#'+id)} catch {location.hash=id}
+ }
+ $('platform').textContent=names[device]
+ $('role').textContent=role
+ $('caption').textContent=id+'　'+title
+ $('feature').textContent=feature.name
+ $('badge').hidden=feature.changed===false
+ $('badge').textContent=data.version
+ for (const key of ['devices','scenes','steps']) $(key).replaceChildren()
+ for (const [type,label] of Object.entries(names)) {
+  const same=steps.find(s=>s.device===type && s.scene===scene)||steps.find(s=>s.device===type)
+  if (same) button($('devices'),label,()=>{if(device!==type)show(same)},device===type)
+ }
+ for (const s of feature.scenes) button($('scenes'),s.name,()=>show(find(s.steps[0].id)),s===scene)
+ const track=steps.filter(s=>s.scene===scene)
+ const i=track.indexOf(step)
+ $('counter').textContent='步骤 '+(i+1)+' / '+track.length
+ track.forEach((s,j)=>{
+  const item=button($('steps'),'',()=>show(s),s===step)
+  add(item,'i',j+1)
+  add(item,'small',names[s.device])
+  item.append(s.title)
+ })
+ $('prev').disabled=i===0
+ $('next').disabled=i===track.length-1
+ $('prev').onclick=()=>show(track[i-1])
+ $('next').onclick=()=>show(track[i+1])
+ $('reset').onclick=()=>show(track[0])
+ renderBoard()
+}
+$('share').onclick=async()=>{
+ try {await navigator.clipboard.writeText(location.href);toast('步骤链接已复制')}
+ catch {window.prompt('复制步骤链接',location.href)}
+}
+function list() {
+ const query=$('search').value.trim().toLowerCase()
+ const target=$('list')
+ target.replaceChildren()
+ const explain=popup==='pick'
+ function choose(parent,label,scope,active) {
+  return button(parent,label,()=>{
+   dialog.close()
+   closePanel()
+   if (explain) narrate(scope)
+   else show(scope[0])
+  },active)
+ }
+ if (explain&&!query) choose(target,'从头讲解全部',steps)
+ const groups=popup==='features'?[...data.features].sort((a,b)=>Number(a.changed===false)-Number(b.changed===false)):data.features
+ for (const f of groups) {
+  const full=steps.filter(s=>s.feature===f)
+  const found=full.filter(s=>[f.name,s.scene.name,s.title,s.id,s.role,names[s.device],s.instruction,s.script,...s.notes.map(n=>n.label)].join(' ').toLowerCase().includes(query))
+  if (!found.length) continue
+  const group=add(target,'section')
+  const btn=choose(group,(explain?'讲功能 · ':'')+f.name,full,current.feature===f)
+  if (f.changed!==false) add(btn,'b',data.version,'tag')
+  if (popup==='features'&&!query) {
+   add(group,'small',f.scenes.map(s=>s.name).join('　/　'))
+   continue
+  }
+  for (const scene of f.scenes) {
+   const track=found.filter(s=>s.scene===scene)
+   if (!track.length) continue
+   const row=add(group,'p')
+   if (explain) choose(row,'讲场景 · '+scene.name,full.filter(s=>s.scene===scene))
+   else row.textContent=scene.name
+   track.forEach((s,i)=>{
+    if (i) row.append(' → ')
+    choose(row,s.id+' '+names[s.device]+' · '+s.title,[s],s===current)
+   })
+   if (popup==='map') {
+    const links=track.flatMap(s=>s.notes.filter(n=>n.go).map(n=>s.id+' '+n.label+' → '+n.go))
+    if (links.length) add(group,'small',links.join('　·　'))
+   }
+  }
+ }
+ if (!target.children.length) add(target,'p','没有匹配项，请换个关键词。')
+}
+for (const [id,title] of [['pick','选择讲解范围'],['map','流程图'],['features','选择功能']]) {
+ $(id).onclick=()=>{
+  pause()
+  popup=id
+  $('dialogTitle').textContent=title
+  $('search').value=''
+  list()
+  dialog.showModal()
+  dialog.scrollTop=0
+ }
+}
+$('dismiss').onclick=()=>dialog.close()
+$('search').oninput=list
+function route() {show(find(location.hash.slice(1))||steps[0])}
+window.addEventListener('hashchange',route)
+route()
+
+</script>
+</body></html>

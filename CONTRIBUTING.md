@@ -32,11 +32,25 @@ git pull --ff-only origin main
 
 **提交 PR** 时，运行 `git fetch origin`，再用 `git switch -c fix/tablet-binding-return origin/main` 创建独立任务分支。按实际任务替换分支名，建议使用 feat、fix、docs 或 refactor 前缀。
 
+## 调用 ZHL原型模板_V1.0
+
+[使用手册与调用语句](templates/ZHL原型模板_V1.0/README.md) · [在线示例](https://yiqigiaogiao.github.io/xiaolin-prototypes/zhl-v1/) · [下载独立包](https://yiqigiaogiao.github.io/xiaolin-prototypes/zhl-v1/ZHL原型模板_V1.0.zip)
+
+新项目用 `init`，保留原项目并行接入用 `adapt`，已有走查外框的项目对照规范就地调整。提交时给出「原入口 → 场景与步骤 → 新入口 → 验收结果」映射。核对产品版本、功能置顶、三级导航、流程图、页面说明、编号、阿程、窄屏和原地址。不得提交客户数据与音色训练材料。
+
 ## 构建和提交
 
 1. 每次更新都按 [开发规范](AGENTS.md) 主动同步阿程的讲解、选讲目录和配音，按 [维护说明](README.md#阿程讲解维护) 验收。网页变更执行 `node build.cjs --pages`，验证受影响的页面、返回路径、权限和流程，核对版本记录、功能角标与页面说明。纯文档任务检查链接和差异即可。
 2. 用 `git status --short` 查看改动，按实际路径逐项暂存源码及对应的 `docs/` 产物。运行 `git diff --cached --check`、`git diff --cached --stat`，确认只包含任务相关文件且没有敏感数据。
 3. 以任务为单位提交，例如 `git commit -m "fix(tablet): 从设备绑定码返回设置并保留登录状态"`。
+
+修改模板本身时，额外执行以下命令。前两条使用 Node.js 18+，第三条使用 Python 3 标准库，生成独立下载包。提交 `templates/` 中相关源码及 `docs/zhl-v1/` 的预览和压缩包。只改小林业务时不需要重新打包模板。
+
+```sh
+node templates/test-zhl.cjs
+node build.cjs --pages
+python3 templates/package-zhl.py
+```
 
 ## 直接发布到 main
 

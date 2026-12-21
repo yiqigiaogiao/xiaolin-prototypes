@@ -124,3 +124,8 @@ if(process.argv.includes("--pages")){
  fs.copyFileSync("dist/index.html","docs/index.html")
  fs.writeFileSync("docs/.nojekyll","")
 }
+
+// Keep the reusable template separate from the product release registry.
+const template=require('./templates/ZHL原型模板_V1.0/build.cjs')
+template.render(path.resolve('dist/zhl-v1'))
+if(process.argv.includes('--pages'))template.render(path.resolve('docs/zhl-v1'),true)

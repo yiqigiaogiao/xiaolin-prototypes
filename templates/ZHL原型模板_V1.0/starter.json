@@ -1,0 +1,30 @@
+{
+ "name":"提醒设置",
+ "version":"草稿",
+ "updated":"",
+ "avatar":"assets/presenter.webp",
+ "overview":"用户可以开启或关闭每日提醒，保存后立即看到结果。",
+ "scope":[["安卓","新增每日提醒开关和保存结果页。"]],
+ "highlights":[["保存反馈","返回设置时保留已保存的选项。"]],
+ "history":[],
+ "features":[{"name":"提醒设置","changed":false,"scenes":[{"name":"调整提醒","steps":[
+  {
+   "id":"P01","device":"app","role":"使用者","page":"starter.html#P01","title":"调整提醒",
+   "entry":"提醒设置","instruction":"切换每日提醒，点「保存」。","result":"跳转到保存结果页。",
+   "script":"在提醒设置里，用户可以选择每天上午九点是否需要提醒。调整开关后，点保存。",
+   "notes":[
+    {"label":"每日提醒","text":"首次打开默认开启。修改后点保存才生效。","rect":[5,27,90,16]},
+    {"label":"保存","text":"保存当前选项并显示结果。","rect":[5,87,90,7]}
+   ]
+  },
+  {
+   "id":"P02","device":"app","role":"使用者","page":"starter.html#P02","title":"确认保存结果",
+   "entry":"保存设置后","instruction":"核对状态，点「返回设置」。","result":"返回时显示上次保存的选项。",
+   "script":"保存后可以看到提醒是否开启。点返回设置，还能继续调整。",
+   "notes":[
+    {"label":"当前设置","text":"演示数据仅保留在当前浏览器会话中。","rect":[5,27,90,15]},
+    {"label":"返回设置","text":"回到开关所在页面。","rect":[5,87,90,7]}
+   ]
+  }
+ ]}]}]
+}

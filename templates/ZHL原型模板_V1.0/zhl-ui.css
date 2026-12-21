@@ -1,0 +1,12 @@
+/* 在自有页面的容器上添加 class="zhl-page"，只影响显式选用的控件。 */
+.zhl-page{--zhl-blue:#2376f5;--zhl-text:#152e50;--zhl-soft:#edf5ff;box-sizing:border-box;margin:0;min-height:100vh;padding:5%;font:clamp(16px,3.7vw,30px)/1.6 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--zhl-text);background:linear-gradient(155deg,#e1f3ff,#f8fbff 58%,#fffaf5)}
+.zhl-page .zhl-title{font-size:1.4em;text-align:center;margin:.6em 0 1.2em}
+.zhl-page .zhl-card{padding:1em;background:white;border-radius:.85em;box-shadow:0 10px 40px #2244770a}
+.zhl-page .zhl-row{display:flex;align-items:center;justify-content:space-between;gap:1em;min-height:3.1em}
+.zhl-page .zhl-row+.zhl-row{border-top:1px solid #deebfa}
+.zhl-page .zhl-primary,.zhl-page .zhl-secondary{display:inline-block;box-sizing:border-box;cursor:pointer;border:0;border-radius:.8em;background:var(--zhl-blue);color:white;font:inherit;font-weight:600;line-height:1.3;padding:.8em;text-align:center;text-decoration:none}
+.zhl-page .zhl-secondary{background:var(--zhl-soft);color:#145dc3}
+.zhl-page .zhl-switch{appearance:none;width:2.4em;height:1.35em;font:inherit;border-radius:2em;background:#94a8bf;padding:.15em;cursor:pointer}
+.zhl-page .zhl-switch:checked{background:var(--zhl-blue)}
+.zhl-page .zhl-switch:before{display:block;content:"";height:1.05em;width:1.05em;background:white;border-radius:50%}
+.zhl-page .zhl-switch:checked:before{margin-left:auto}

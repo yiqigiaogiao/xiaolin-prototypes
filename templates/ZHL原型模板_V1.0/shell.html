@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZHL原型模板_V1.0</title>
+<style>/* ZHL_STYLE */</style>
+</head>
+<body>
+<header><button id="catalogBtn">版本目录</button><button id="guideBtn">阿程讲解</button><button id="notesBtn">页面说明</button></header>
+<main>
+ <div class="column left">
+  <div class="tabs" id="devices" aria-label="切换设备"></div>
+  <aside id="catalog">
+   <h2>版本目录 <button class="close">关闭</button></h2>
+   <section class="release"><div><b id="version"></b><button id="map">流程图</button></div><strong id="name"></strong><small id="date"></small></section>
+   <section><h3>本次更新</h3><p id="overview"></p></section>
+   <section id="scope"><h3>各端变化</h3></section>
+   <section id="highlights"><h3>特色功能</h3></section>
+   <div id="history"></div>
+   <small class="credit">ZHL原型模板_V1.0 <a id="download" hidden>下载模板 ↓</a></small>
+  </aside>
+ </div>
+ <section id="stage">
+  <div class="caption"><b id="platform"></b><strong id="role"></strong><span id="caption"></span></div>
+  <div id="space"><div id="device"><div id="screen"></div><div id="overlay"></div></div></div>
+  <div id="tools"><button id="reset">重置本场景</button><button id="share">复制步骤链接</button><a id="original" target="_blank" rel="noopener" hidden>打开原页面 ↗</a></div>
+ </section>
+ <div class="column right">
+  <aside id="guide">
+   <div class="presenter"><img id="avatar" alt=""><div><b>阿程</b><small>高级产品经理</small></div><button class="blue" id="play">▶ 开始讲解</button><button id="pick">选讲 ›</button><button class="close">×</button></div>
+   <div id="talk" hidden><p id="script"></p><div class="row"><span id="status" role="status"></span><button id="replay">重讲</button><button id="speed">1×</button><button id="stop">结束</button></div><progress id="progress" max="1" value="0"></progress></div>
+  </aside>
+  <aside id="notes">
+   <h2>页面说明 <button id="marks" role="switch" aria-checked="false">显示编号 <i></i></button><button class="close">关闭</button></h2>
+   <small id="meta"></small><h1 id="title"></h1>
+   <p id="instruction"></p><div id="points"></div>
+   <section class="path"><b>入口</b><span id="entry"></span><b>结果</b><span id="result"></span></section>
+  </aside>
+ </div>
+</main>
+<footer>
+ <div class="feature"><button id="features" class="blue"><i></i>选择功能 ⌃</button><strong id="feature"></strong><b id="badge"></b></div>
+ <div class="scene"><b>场景</b><div id="scenes" class="scroll"></div></div>
+ <div class="step"><b id="counter"></b><div id="steps" class="scroll"></div><button id="prev">上一步</button><button class="blue" id="next">下一步</button></div>
+</footer>
+<div id="veil" hidden></div>
+<dialog><h2><span id="dialogTitle"></span><button id="dismiss" aria-label="关闭弹窗">×</button></h2><input id="search" placeholder="搜索功能、场景、操作或编号" aria-label="搜索"><div id="list"></div></dialog>
+<div id="toast" hidden role="status"></div>
+<script>
+const {data,modes,download} = /* ZHL_DATA */
+// ZHL_PLAYER
+</script>
+</body></html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>提醒设置</title>
+<link rel="stylesheet" href="zhl-ui.css">
+<style>
+section{position:absolute;inset:0;padding:5%}
+section[hidden]{display:none}
+.zhl-title{padding-top:6vh}
+.zhl-card{position:absolute;top:27%;left:5%;right:5%}
+.zhl-row small{color:#536d8a}
+.actions{position:absolute;bottom:6%;left:5%;right:5%;display:flex;gap:1em;height:7%}
+.actions>*{flex:1;display:grid!important;place-items:center}
+</style>
+<body class="zhl-page">
+<section id="P01">
+ <h1 class="zhl-title">提醒设置</h1>
+ <div class="zhl-card">
+  <label class="zhl-row"><span>每日提醒<br><small>每天上午九点提醒我</small></span><input type="checkbox" class="zhl-switch" role="switch" checked></label>
+ </div>
+ <div class="actions"><button class="zhl-primary" data-next="P02">保存</button></div>
+</section>
+<section id="P02" hidden>
+ <h1 class="zhl-title">设置已保存</h1>
+ <div class="zhl-card"><div class="zhl-row">每日提醒 <strong></strong></div></div>
+ <div class="actions"><button class="zhl-secondary" data-next="P01">返回设置</button></div>
+</section>
+<script>
+const toggle=document.querySelector('input')
+let enabled=true
+try {enabled=sessionStorage.getItem('zhl-demo:'+location.pathname)!=='off'} catch {}
+toggle.checked=enabled
+document.querySelector('strong').textContent=enabled?'已开启':'已关闭'
+const step=location.hash==='#P02'?'P02':'P01'
+for (const section of document.querySelectorAll('section')) section.hidden=section.id!==step
+for (const btn of document.querySelectorAll('button')) btn.onclick=()=>{
+ if (step==='P01') {
+  try {sessionStorage.setItem('zhl-demo:'+location.pathname,toggle.checked?'on':'off')} catch {}
+ }
+ if (parent!==window && location.origin!=='null') parent.postMessage({type:'zhl:step',id:btn.dataset.next},location.origin)
+ else {location.hash=btn.dataset.next;location.reload()}
+}
+</script>
+</body></html>
