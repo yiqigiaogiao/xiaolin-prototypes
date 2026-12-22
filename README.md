@@ -6,9 +6,13 @@
 
 ## ZHL原型模板_V1.0
 
+**新增原型输出规则**
+
+所有新增的产品原型都必须按 ZHL 原型模板的形式输出。当前使用《ZHL原型模板_V1.0》。模板发布新版本后，新增原型默认使用最新发布的模板版本，无需另行指定。
+
 [在线体验](https://yiqigiaogiao.github.io/xiaolin-prototypes/zhl-v1/) · [下载可运行模板](https://yiqigiaogiao.github.io/xiaolin-prototypes/zhl-v1/ZHL原型模板_V1.0.zip) · [调用方法和改造清单](templates/ZHL原型模板_V1.0/README.md)
 
-以 V1.6 为范例，复用版本目录、设备画面、说明编号、三级导航、流程图与阿程讲解。可直接对 Codex 说「调用《ZHL原型模板_V1.0》，根据需求新建原型」或「用《ZHL原型模板_V1.0》改造现有原型，保留原入口和业务逻辑」。
+以 V1.6 为范例，复用版本目录、设备画面、说明编号、三级导航、流程图与阿程讲解。可直接对 Codex 说「调用最新版 ZHL 原型模板，根据需求新建原型」或「用《ZHL原型模板_V1.0》改造现有原型，保留原入口和业务逻辑」。
 
 ```sh
 node templates/ZHL原型模板_V1.0/build.cjs init ../我的原型 "智能提醒"
