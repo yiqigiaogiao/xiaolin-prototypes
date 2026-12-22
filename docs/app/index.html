@@ -1025,17 +1025,23 @@ body.guided.walking{--top:0px;background:radial-gradient(ellipse at 50% 15%,#dbe
 .archive .historyPM{display:flex;align-items:center;gap:6px;border-bottom:1px solid #d9e7fb;margin-bottom:14px;padding-bottom:10px}
 .historyPM img{width:62px;height:68px;object-fit:contain;align-self:end}
 .historyPM strong{flex:1;font-size:15px}
-.historyPM small,.historyPath small,.historyMeta{display:block;font-size:12px;color:#567196;font-weight:400}
+.historyPM small,.historyMeta{display:block;font-size:12px;color:#567196;font-weight:400}
 .historyPM button{font-size:13px;color:#1766cc;padding:5px 2px}
 .historyPM button:first-of-type{background:#196ff5;color:white;padding:8px 10px;border-radius:25px}
 .archive #details>p:first-of-type,.historyRoute{background:#edf5ff;color:#215398;border-radius:10px;padding:10px;font-size:13px;line-height:1.7}
 .historyRoute b{display:inline!important;color:#1754aa}
-.historyPath{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:16px 0;color:#8aa7cd}
-#frameMap .historyPath button{flex:1 0 100px;padding:10px;border:1px solid #bcd8ff;border-radius:10px;background:#f1f7ff;color:#153966;font-weight:bold}
-#frameMap .historyPath [aria-current],#frameMap .historyPath button:hover{box-shadow:inset 0 0 0 2px #1973ff}
+
+
+
 .archive .mapPanel{padding-top:14px!important}
 .archive #dock #flowSteps button{display:flex;align-items:center}
 @media(max-width:950px){.archive #notes{max-width:94vw;max-height:85dvh}}
+.archive #frameMap .historyOutcome{flex:1;background:#f4f6fa;color:#3b5778;border-radius:10px;padding:12px;text-align:center;font-size:14px;line-height:1.6}
+.archive #frameMap .mapCard .mapPage{white-space:normal;overflow-wrap:anywhere}
+.archive #frameMap .mapCard .mapPage span{font-size:12px}
+.archive #frameMap .mapCard .mapChart+.mapChart{border-top:1px dashed #dbe6f4;padding-top:12px}
+.archive #frameMap .mapTip:after{content:'灰底为操作结果，不执行实际操作'}
+@media(max-width:760px){.archive #frameMap .mapTip{flex-wrap:wrap;gap:4px 12px}}
 
 </style>
 <style>
@@ -1968,7 +1974,20 @@ function selectReleaseFlows(){
   if(tabletFlow&&current.id==='1.6'&&f.nodes.some(n=>n.key==='167')){
    f.nodes=f.nodes.map(n=>n.key==='167'?{...n,label:'我的照片',control:'我的照片'}:n)
   }
+  f.originalHint??=f.hint
+  f.hint=f.originalHint
   if(current.id!=='1.5')continue
+  if(f.group==='电子相框'){
+   if(!tabletFlow&&f.name!=='相框互动'){
+    f.nodes=f.nodes.filter(n=>!['11','基本功能第三页'].includes(n.key)).map(n=>n.key==='选择照片'?{...n,control:'选择照片'}:n)
+    f.hint='在首页打开电子相框，点击「选择照片」后可添加配文或原声。'
+   }
+   if(tabletFlow){
+    f.nodes=f.nodes.filter(n=>n.key!=='回看照片').map(n=>n.control==='frameVoice'?{...n,control:'模拟语音指令'}:n)
+    if(['待机相框','回看与新消息'].includes(f.name))f.hint='已有分享时可停在当前照片、继续轮播或查看聊天。新照片送达后可打开查看。'
+    if(f.name==='时光相册')f.hint='打开时光相册，选择想重温的故事。'
+   }
+  }
   if(!tabletFlow){
    if(f.group==='硬件绑定'){
     const radar=f.nodes.at(-1).key==='毫米波雷达'
@@ -2174,7 +2193,8 @@ const historyGuide=(()=>{
    doc.querySelector('#sheet button[aria-pressed]')?.click()
    doc.defaultView.go(106)
    doc.querySelector('[aria-label="角色1"]')?.click()
-   if(key===110)doc.defaultView.go(107)
+   if(key>=108&&f.nodes.some(n=>n.key==='107'))doc.defaultView.go(107)
+   if(key>=109)doc.defaultView.go(108)
   }
   doc.defaultView.go(key)
   if(tabletFlow&&f.name==='设置 · 版本与更新')doc.querySelector('[aria-label="设置"]')?.click()
@@ -2232,7 +2252,8 @@ const historyGuide=(()=>{
   meta.textContent=(tabletFlow?'平板':'家人 App')+' · V'+current.id+' · '+(/^\d+$/.test(n.key)?'画板 '+n.key:n.label)
   if(img&&img.naturalWidth&&img.getBoundingClientRect().width&&/^\d+$/.test(n.key))meta.textContent+=' · '+img.naturalWidth+' × '+img.naturalHeight+' px'
   detail.prepend(meta)
-  const next=f.nodes[position+1]?.label
+  const options=decisions(f).find(([i])=>i===position)?.[1]
+  const next=options?options.map(([label,to])=>label+' → '+(typeof to==='string'?to:to.flow.nodes[to.i].label)).join('；'):f.nodes[position+1]?.label
   const route=make('div','','historyRoute')
   route.append(make('b','入口　'),f.nodes[position-1]?.label||n.label,make('br'),make('b','去向　'),next||'本场景结束')
   const panel=[...root.querySelectorAll('[role=dialog],#panel,[data-login-step],.artboard')].filter(x=>x.getBoundingClientRect().width).at(-1)||root
@@ -2266,10 +2287,136 @@ const historyGuide=(()=>{
   speechSynthesis.speak(voice)
  }
  speak.title='浏览器朗读当前页说明'
+ // Decision edges come from the versioned handlers. A string target is an
+ // outcome, never a shortcut that confirms a destructive action or grants access.
+ function decisions(f){
+  const sets=[]
+  const at=(key,...paths)=>{
+   const i=f.nodes.findIndex(n=>n.key===key||n.step===key)
+   if(i>=0)sets.push([i,paths])
+  }
+  const link=(flow,i)=>({flow,i})
+  const here=i=>link(f,i)
+  const find=(name,key)=>{
+   const flow=list.find(x=>x.name===name)
+   const i=flow?.nodes.findIndex(n=>n.key===key)
+   return i>=0?link(flow,i):null
+  }
+  if(tabletFlow&&[onboarding,phoneOnly,faceLogin].includes(f)){
+   at(6,['手机号',link(onboarding,2)],['面容 ID',link(faceLogin,2)])
+   at(7,['已录入','验证通过，直接进入首页'],['未录入',link(onboarding,3)])
+   at(10,['取消','进入首页，不录入面容'],['去录入',link(onboarding,4)])
+   at(13,['修改照片',link(onboarding,5)],['确定','保存面容并进入首页'])
+   at(9,['识别成功','进入首页'],['未匹配',link(onboarding,2)],['取消识别',link(faceLogin,2)])
+  }
+  if(!tabletFlow&&f===onboarding)at(5,['录入面容','保存资料，平板可用面容登录'],['跳过录入','保存资料，平板可用手机号登录'])
+  if(tabletFlow){
+   at('139',['摔倒呼救',find('摔倒呼救示例','141')||'查看摔倒呼救'],['姿态异常',find('姿态异常示例','140')||'查看姿态异常'])
+   at('119',['生成音乐',find('生成音乐','120')||'开始生成'],['历史记录',find('音乐历史','122')||'查看音乐历史'],['更换音色','选择系统或自定义音色'])
+   at('98',['老照片合照',find('图片生成','96')||'查看合照'],['照片清晰化',find('照片优化','100')||'查看优化后的照片'])
+   at('117',['再拍一张',find('照片预览与优化','113')||'重新拍摄'],['照片优化',find('照片预览与优化','100')||'查看优化结果'],['查看原图','放大预览本次照片'])
+  }else if(!hasGuide()){
+   at('77',['系统消息',find('系统消息','79')||'查看系统消息'],['紧急消息',find('紧急消息','80')||'查看紧急消息'],['消息记录',find('消息记录','81')||'查看消息记录'])
+   at('90',['分场景开关',find('分场景开关','91')||'按场景设置'],['免打扰时段',find('免打扰时段','92')||'调整午休或夜间设置'],['关怀记录',find('关怀记录','94')||'查看记录'])
+   at('96',['隐私设置',find('隐私设置','105')||'调整隐私选项'],['消息推送','开启或关闭消息推送'],...(current.id==='1.3'?[]:[['关于我们','查看应用信息']]))
+  }
+  if(hasGuide()){
+   at('健康监测',['当日无记录','显示空状态，可切换日期'],['当日有记录','查看所选指标和测量明细'])
+   if(tabletFlow){
+    at('设备管理',['已绑定待连接','点击连接设备，确认后连接，取消返回列表'],['添加新硬件',find('添加并连接硬件','添加智能硬件')||'填写设备编号并添加连接'],['已连接','查看详情或同步数据'])
+    at('添加智能硬件',['编号有效','添加并连接，记录归当前用户'],['重复或无效','保留表单，修改编号后重试'])
+   }else{
+    at('告警记录',['有告警',find('告警记录与详情','告警详情')||'查看告警详情'],['无告警','显示暂无告警'],['呼救通话','查看呼救记录'])
+    at('告警详情',['健康监测','打开当前用户的健康数据'],['联系家人','有通话权限时打开通话聊天'])
+    at('切换用户',['选中家人','首页切换至所选家人的数据'],['管理设备',find('管理小林机器人','管理设备')||'打开设备列表'])
+    at('用户管理',['有管理权限','可设置默认用户或移除用户'],['联系人','按授权查看，不能移除用户'])
+    at('智能硬件管理',['有设备',find('智能硬件管理','设备详情')||'查看设备详情'],['添加硬件',find('添加智能硬件','添加智能硬件')||'选择硬件类型'])
+    at('设备详情',['已连接','查看指标或同步数据'],['待连接','在小林平板连接后再同步'])
+    at('确认绑定',['确定','绑定成功，等待平板连接'],['取消','返回添加智能硬件'])
+    at('管理设备',['我管理的','可编辑名称、移除设备'],['我看护的','仅查看，无法编辑或移除'])
+    at('联系人详情',['管理员','编辑权限与关联用户'],['联系人','按授权范围查看'])
+    at('自定义音色克隆',['导入音频','导入示例音频并试听'],['录制音频',find('导入或录制音频','录制音频')||'添加录制并试听'])
+   }
+   if(f.group==='硬件绑定'&&!tabletFlow&&current.id==='1.4'){
+    at(f.nodes.at(-1).key,['编号未绑定','完成绑定，等待平板连接'],['编号重复','更换设备编号后重试'])
+   }
+   for(const key of ['移除设备','移除用户','解绑设备']){
+    const result={'移除设备':'移除小林，清空设备侧名单、面容与记录','移除用户':'解除用户与小林的关联，保留历史和硬件','解绑设备':'断开设备，保留历史测量记录'}
+    at(key,['取消','返回原页面，保留关联'],['确认',result[key]])
+   }
+   const revised=current.id==='1.5'
+   const voice=find('语音通话','语音通话'),video=find('视频通话','视频通话')||find('多方通话','视频通话')
+   if(voice&&video)at(tabletFlow&&revised?'通话聊天':'选择通话方式',['语音通话',voice],['视频通话',video],
+     ...(tabletFlow&&revised?[['多人通话',find('多方通话','选择联系人')||'选择联系人']]:[]))
+   if(revised)at('选择联系人',['未选联系人','不可发起通话'],['勾选后','发起语音或视频通话'])
+   for(const key of ['语音通话','视频通话']){
+    const dest=find(key,'邀请成员')||(key==='视频通话'&&find('多方通话','邀请成员'))
+    at(key,...(revised?[['自动接通','进入通话，可切换麦克风和扬声器']]:[]),
+     [revised?'邀请成员':'有多人权限',dest||'打开邀请列表'],['挂断',tabletFlow&&revised?find('通话记录','通话记录')||'查看通话记录':'查看呼叫记录'])
+   }
+   if(revised)at('邀请成员',['未选择','发送按钮不可用'],['发送邀请','加入所选成员并返回通话'],['取消','返回原通话'])
+   else at('邀请成员',['受邀人加入','未满九方时加入当前通话'],['受邀人拒绝','保持原通话'])
+   if(revised&&tabletFlow)at('待机相框',['暂无照片','显示内置风景'],['已有分享','打开照片聊天或停在这张'],['收到分享','查看新照片，有原声时可收听'])
+  }
+  if(!tabletFlow)at('15',['摔倒监测',find('摔倒监测示例','17')||'查看摔倒告警'],['体征异常',find('体征异常示例','18')||'查看体征告警'])
+  if(tabletFlow&&['1.2','1.3','1.4','1.5'].includes(current.id)){
+   at('104',['未选择视频','人物分析按钮不可用'],['选择后分析',find('视频播放','106')||find('原视频播放','106')||'选择视频中的角色'])
+   at('107',['未添加照片','添加人脸照片后才能继续'],['已添加照片',find('视频播放','108')||'生成预览'])
+   if(f.nodes.some(n=>n.key==='107'))at('108',['原视频',find('原视频播放','109')||'播放原视频'],['角色替换后',find('视频播放','110')||'播放替换预览'])
+   at('106',['视频预览',find('原视频播放','108')||'预览原视频'],['选择角色',find('视频播放','107')||'添加面容照片'])
+  }
+  return sets
+ }
+ function drawScene(x,open){
+  const card=make('section','','mapCard')
+  const node=(flow,i)=>{
+   const n=flow.nodes[i]
+   const b=button(n.label,()=>open(flow,i),(flow===activeFlow||flow===onboarding&&activeFlow===phoneOnly)&&i===position)
+   b.className='mapPage'
+   b.dataset.client=tabletFlow?'平板':'App'
+   b.prepend(make('span',b.dataset.client+' · '+(i+1)))
+   return b
+  }
+  const chain=()=>make('div','','mapChain')
+  const paths=decisions(x)
+  card.append(make('h4',x.name))
+  // Break the preview sequence at every decision. Do not imply that optional
+  // actions (e.g. inviting a caller) must follow a successful connection.
+  let start=0
+  function segment(end){
+   if(end<start)return
+   const row=chain()
+   for(let i=start;i<=end;i++)row.append(node(x,i))
+   const wrap=make('div','','mapChart historyLine')
+   wrap.append(row)
+   card.append(wrap)
+   start=end+1
+  }
+  for(const [i,choices] of paths.sort((a,b)=>a[0]-b[0])){
+   if(i-start>2)segment(i-1)
+   const graph=make('div','','mapChart'),source=chain(),fork=make('div','','mapFork')
+   for(let j=start;j<=i;j++)source.append(node(x,j))
+   for(const [condition,target] of choices){
+    const lane=make('div','','mapBranch'),edge=make('div','','mapCondition'),end=chain()
+    edge.append(make('span',condition))
+    end.append(typeof target==='string'?make('div',target,'historyOutcome'):node(target.flow,target.i))
+    lane.append(edge,end)
+    fork.append(lane)
+   }
+   graph.append(source,fork)
+   card.append(graph)
+   start=i+1
+  }
+  const last=x.nodes.length-1
+  if(start!==last||!paths.some(([,options])=>options.some(([,t])=>t.flow===x&&t.i===last)))segment(last)
+  if(x.hint)card.append(make('p',x.hint))
+  return card
+ }
  function map(narrate=false){
   const dialog=$('#frameMap'),index=$('.mapIndex'),panel=$('.mapPanel'),select=$('#frameMap select')
   if(!doc)return
-  const items=list.includes(activeFlow)||!activeFlow?list:[activeFlow,...list]
+  const focus=activeFlow===phoneOnly?onboarding:activeFlow
+  const items=list.includes(focus)||!focus?list:[focus,...list]
   index.replaceChildren();select.replaceChildren()
   $('#frameMap header span').textContent='V'+current.id+' · '+nameOfProduct+(narrate===true?' · 选择节点朗读':'')
   function show(f){
@@ -2279,20 +2426,14 @@ const historyGuide=(()=>{
    const selected=index.querySelectorAll('button')[items.indexOf(f)]
    selected.setAttribute('aria-current','true')
    selected.scrollIntoView({block:'nearest'})
-   for(const x of [f,...items.filter(a=>a!==f&&a.group===f.group)]){
-    const card=make('section','','mapCard'),row=make('div','','historyPath')
-    x.nodes.forEach((n,i)=>{
-     if(i)row.append('→')
-     const b=button(n.label,()=>{
-      dialog.close()
-      navigateFlow(x,i)
-      if(narrate===true)requestAnimationFrame(()=>requestAnimationFrame(play))
-     },x===activeFlow&&i===position)
-     b.prepend(make('small',(tabletFlow?'平板':'App')+' · '+(i+1)))
-     row.append(b)
-    })
-    card.append(make('h4',x.name),row,make('p',x.hint||''))
-    panel.append(card)
+   const related=items.filter(a=>a!==f&&(a.group===f.group||
+    tabletFlow&&f.name==='视频代入'&&['原视频播放','视频播放'].includes(a.name)))
+   for(const x of [f,...related]){
+    panel.append(drawScene(x,(flow,i)=>{
+     dialog.close()
+     navigateFlow(flow,i)
+     if(narrate===true)requestAnimationFrame(()=>requestAnimationFrame(play))
+    }))
    }
    panel.scrollTop=0
   }
@@ -2308,7 +2449,7 @@ const historyGuide=(()=>{
   function change(e){e.stopImmediatePropagation();show(items[select.value])}
   dialog.addEventListener('close',()=>select.removeEventListener('change',change,true),{once:true})
   dialog.showModal()
-  show(activeFlow||items[0])
+  show(focus||items[0])
  }
  return {reset,start,stop,jump,menu,refresh,note,map}
 })()

@@ -372,7 +372,20 @@ function selectReleaseFlows(){
   if(tabletFlow&&current.id==='1.6'&&f.nodes.some(n=>n.key==='167')){
    f.nodes=f.nodes.map(n=>n.key==='167'?{...n,label:'我的照片',control:'我的照片'}:n)
   }
+  f.originalHint??=f.hint
+  f.hint=f.originalHint
   if(current.id!=='1.5')continue
+  if(f.group==='电子相框'){
+   if(!tabletFlow&&f.name!=='相框互动'){
+    f.nodes=f.nodes.filter(n=>!['11','基本功能第三页'].includes(n.key)).map(n=>n.key==='选择照片'?{...n,control:'选择照片'}:n)
+    f.hint='在首页打开电子相框，点击「选择照片」后可添加配文或原声。'
+   }
+   if(tabletFlow){
+    f.nodes=f.nodes.filter(n=>n.key!=='回看照片').map(n=>n.control==='frameVoice'?{...n,control:'模拟语音指令'}:n)
+    if(['待机相框','回看与新消息'].includes(f.name))f.hint='已有分享时可停在当前照片、继续轮播或查看聊天。新照片送达后可打开查看。'
+    if(f.name==='时光相册')f.hint='打开时光相册，选择想重温的故事。'
+   }
+  }
   if(!tabletFlow){
    if(f.group==='硬件绑定'){
     const radar=f.nodes.at(-1).key==='毫米波雷达'
