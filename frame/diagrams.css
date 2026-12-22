@@ -1,7 +1,8 @@
 /* Version catalogue entry and the V1.6 walkthrough map. */
-#catalog #openFrameMap{float:right;display:inline-flex;align-items:center;gap:4px;border:1px solid #b6d3fa;background:white;color:#125cc2;font-size:13px;font-weight:600;line-height:24px;padding:1px 8px;border-radius:8px}
+#catalog #openFrameMap{display:flex;align-items:center;justify-content:center;gap:7px;min-height:34px;margin-top:6px;border:1px solid #b6d3fa;background:white;color:#125cc2;font-size:13px;font-weight:600;line-height:20px;border-radius:9px}
 #catalog #openFrameMap:hover{background:#1266dd;color:white;border-color:#1266dd}
-#catalog .releaseName:has(#openFrameMap) strong{display:block;line-height:28px}
+#catalog #openFrameMap:focus-visible{outline:2px solid #1266dd;outline-offset:2px}
+@media(pointer:coarse){#catalog #openFrameMap{min-height:44px}}
 #frameMap{--edge:#92aaca;--gap:28px;width:min(1140px,95vw);height:min(860px,90dvh);max-width:none;max-height:none;padding:0;border:0;border-radius:20px;box-shadow:0 24px 90px #102c5852;color:#152e50;overflow:hidden}
 #frameMap::backdrop{background:#0e234663;backdrop-filter:blur(4px)}
 #frameMap .mapWindow{height:100%;display:grid;grid-template:68px minmax(0,1fr)/210px minmax(0,1fr)}

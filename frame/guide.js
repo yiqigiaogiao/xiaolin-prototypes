@@ -943,6 +943,7 @@ const frameGuide=(()=>{
    track.offset||lane===0&&index>=11||track===standbyTrack&&index<5?track.ids[index]:index+1
   const hash='#v1.6/'+encodeURIComponent(track.name)+'/'+anchor
   if(location.hash!==hash)history.replaceState(null,'',hash)
+  if(fullMode)fullWalk.photo(lane,index,visibleSteps().length,isFamilyChat(id)||isReviewBranch())
   presenter.sync()
  }
  function panel(title,onClose){
@@ -2227,5 +2228,5 @@ const frameGuide=(()=>{
   if(screen.querySelector('.walkShade'))return
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
  })
- return {enter,active,leave,move,fromHash,menu,attachLive,openMap}
+ return {enter,active,leave,move,fromHash,menu,attachLive,openMap,startTrack}
 })()

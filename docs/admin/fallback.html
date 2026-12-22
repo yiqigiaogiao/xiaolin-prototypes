@@ -228,6 +228,39 @@ table.el .desc{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-spac
 @media(max-width:340px){#xl-switch~#mobile{gap:0}#xl-switch~#mobile button{padding:0 3px}}
 .adminFull{display:inline-flex;align-items:center;justify-content:center;color:#1264d3;background:#edf5ff;border:1px solid #bddaff;border-radius:6px;padding:0 12px;height:32px;white-space:nowrap;font-size:14px;font-weight:600;text-decoration:none}
 .adminFull[aria-current],.adminFull:hover{color:white;background:#196ff2}
+#catalog #allOverview{display:grid;width:100%;gap:8px;padding:12px;margin:0 0 10px;text-align:left;border:1px solid #bddaff;border-radius:13px;color:#1456ad;background:#edf5ff}
+#catalog #allOverview progress{width:100%;height:6px;accent-color:#196ff2}
+#catalog #allOverview span{font-size:12px}
+#catalog #allOverview:hover{background:#dfefff}
+#allScenes,#allAdmin{box-sizing:border-box;color:#172f55;background:white;font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+#allScenes{padding:0;border:0;border-radius:22px;width:min(850px,94vw);max-height:88dvh;box-shadow:0 24px 80px #08285340}
+#allScenes[open]{display:flex;flex-direction:column}
+#allScenes::backdrop{background:#11284c66;backdrop-filter:blur(3px)}
+#allScenes :is(header,footer,.allTabs),#allAdmin{display:flex;flex:none;align-items:center;gap:12px;padding:16px 22px}
+#allScenes header{background:white;height:auto;position:static;color:inherit}
+#allScenes strong{font-size:18px;white-space:nowrap}
+#allScenes input{min-width:0;flex:1;border:1px solid #c7d9f2;border-radius:10px;padding:0 14px;height:42px;font:inherit;color:inherit}
+#allScenes button,#allAdmin button{padding:9px 13px;border-radius:10px;border:none;cursor:pointer;font:inherit;color:#224875;background:#f1f6fc;white-space:nowrap}
+#allScenes button:hover,#allAdmin button:hover{background:#deedff}
+#allScenes .allTabs{overflow:auto;gap:6px;padding-top:0;border-bottom:1px solid #e3ebf6}
+#allScenes .allList{overflow:auto;padding:0 22px 22px;overscroll-behavior:contain}
+#allScenes h3{font-size:14px;margin:18px 0 8px;color:#375b84}
+#allScenes .allList div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:7px}
+#allScenes .allList button{text-align:left;white-space:normal;min-height:42px}
+#allScenes button:is([aria-current],[aria-pressed=true]),#allAdmin button:is(:first-child,:last-child){background:#196ff2;color:#fff;font-weight:600}
+#allScenes footer{justify-content:space-between;border-top:1px solid #e3ebf6;color:#567190}
+#allScenes footer a{white-space:nowrap;color:#1264d3;text-decoration:none}
+#allAdmin{position:fixed;z-index:90;left:50%;transform:translateX(-50%);bottom:14px;max-width:96vw;border:1px solid #cdddff;border-radius:18px;box-shadow:0 6px 32px #18376529;padding:10px;white-space:nowrap}
+#allAdmin .allCaption{padding:0 10px;overflow:hidden;text-overflow:ellipsis}
+.allFocus{outline:3px solid #2877f3!important;outline-offset:3px;scroll-margin-bottom:100px}
+body:has(#allAdmin) :is(.wrap,.main,.content){padding-bottom:100px}
+@media(max-width:640px){
+ #allScenes :is(header,footer,.allTabs){padding:12px;gap:6px}
+ #allScenes .allList{padding:0 12px 12px}
+ #allAdmin{width:96vw;flex-wrap:wrap;justify-content:space-between;gap:4px}
+ #allAdmin .allCaption{width:100%;order:-1;text-align:center}
+}
+
 </style>
 <div id="xl-switch" role="navigation" aria-label="小林页面切换" data-end="admin">
 <a data-to="admin">后台</a><a data-to="tablet">平板</a><a data-to="app">安卓</a>
@@ -245,11 +278,242 @@ table.el .desc{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-spac
   if(full)url.searchParams.set('full','1')
   link.href=url.href
  }
+ if(full){
+  // Inserted inside switch.html only when ?full=1. Each product retains its own renderer.
+window.fullWalk=(()=>{
+ const scenes=[{"end":"app","route":73,"group":"页面浏览","name":"首页","keywords":""},{"end":"app","route":74,"group":"页面浏览","name":"首页服务","keywords":""},{"end":"app","route":0,"group":"安卓端首次使用","name":"安卓端首次使用与登录","keywords":"扫码下载 安装应用 管理员登录 绑定机器人 添加被监护人"},{"end":"app","route":1,"group":"首页与设备","name":"切换被看护人","keywords":"切换用户"},{"end":"app","route":2,"group":"首页与设备","name":"管理小林机器人","keywords":"切换用户 管理设备"},{"end":"app","route":3,"group":"首页与设备","name":"修改设备名称","keywords":"切换用户 管理设备 修改设备名称"},{"end":"app","route":4,"group":"首页与设备","name":"扫码添加设备","keywords":"切换用户 管理设备 扫码绑定设备"},{"end":"app","route":5,"group":"首页与设备","name":"实时监控","keywords":""},{"end":"app","route":6,"group":"首页与设备","name":"告警记录与详情","keywords":"告警记录 告警详情"},{"end":"app","route":7,"group":"首页与设备","name":"智能硬件管理","keywords":"智能硬件管理 设备详情"},{"end":"app","route":8,"group":"首页与设备","name":"添加智能硬件","keywords":"智能硬件管理 添加智能硬件"},{"end":"app","route":9,"group":"首页与设备","name":"用户管理","keywords":"用户管理"},{"end":"app","route":10,"group":"首页与设备","name":"添加被监护人","keywords":"用户管理 添加被监护人"},{"end":"app","route":11,"group":"首页与设备","name":"个人资料与体征阈值","keywords":"用户管理 用户信息 体征阈值"},{"end":"app","route":12,"group":"首页与设备","name":"互联网医院","keywords":""},{"end":"app","route":13,"group":"首页与设备","name":"智能提醒","keywords":"智能提醒 添加提醒"},{"end":"app","route":14,"group":"健康监测","name":"健康监测","keywords":"健康监测"},{"end":"app","route":15,"group":"健康监测","name":"血氧记录","keywords":"健康监测 健康监测 · 血氧 血氧记录"},{"end":"app","route":16,"group":"健康监测","name":"血压记录","keywords":"健康监测 健康监测 · 血压 血压记录"},{"end":"app","route":17,"group":"健康监测","name":"心率记录","keywords":"健康监测 健康监测 · 心率 心率记录"},{"end":"app","route":18,"group":"健康监测","name":"步数记录","keywords":"健康监测 健康监测 · 步数 步数记录"},{"end":"app","route":19,"group":"健康监测","name":"活动热量记录","keywords":"健康监测 健康监测 · 活动热量 活动热量记录"},{"end":"app","route":20,"group":"健康监测","name":"距离记录","keywords":"健康监测 健康监测 · 距离 距离记录"},{"end":"app","route":21,"group":"通话与联系人","name":"视频通话","keywords":"选择通话方式 视频通话 邀请成员"},{"end":"app","route":22,"group":"通话与联系人","name":"语音通话","keywords":"选择通话方式 语音通话 邀请成员"},{"end":"app","route":23,"group":"通话与联系人","name":"紧急联系人","keywords":"紧急联系人 紧急联系人 · 其他状态"},{"end":"app","route":24,"group":"通话与联系人","name":"添加紧急联系人","keywords":"紧急联系人 添加紧急联系人 添加紧急联系人 · 人设"},{"end":"app","route":25,"group":"通话与联系人","name":"自定义音色克隆","keywords":"紧急联系人 添加紧急联系人 添加紧急联系人 · 人设 自定义音色克隆"},{"end":"app","route":26,"group":"通话与联系人","name":"联系人权限与关联","keywords":"紧急联系人 联系人详情 编辑联系人"},{"end":"app","route":27,"group":"通话与联系人","name":"联系人视角","keywords":"紧急联系人 联系人详情 联系人预览"},{"end":"app","route":28,"group":"通话与联系人","name":"日常与呼救通话","keywords":"呼叫记录 呼救通话"},{"end":"app","route":29,"group":"通话与联系人","name":"紧急来电","keywords":"紧急呼叫"},{"end":"app","route":30,"group":"消息与我的","name":"消息中心","keywords":""},{"end":"app","route":31,"group":"消息与我的","name":"系统消息","keywords":"系统消息 智能硬件管理"},{"end":"app","route":32,"group":"消息与我的","name":"紧急消息","keywords":"告警记录"},{"end":"app","route":33,"group":"消息与我的","name":"消息记录","keywords":"呼叫记录"},{"end":"app","route":34,"group":"消息与我的","name":"我的","keywords":""},{"end":"app","route":35,"group":"消息与我的","name":"系统设置与消息推送","keywords":""},{"end":"app","route":36,"group":"消息与我的","name":"隐私设置","keywords":""},{"end":"app","route":37,"group":"消息与我的","name":"语言切换","keywords":""},{"end":"app","route":38,"group":"消息与我的","name":"意见反馈","keywords":""},{"end":"app","route":39,"group":"消息与我的","name":"关于我们","keywords":""},{"end":"app","route":40,"group":"消息与我的","name":"检查更新","keywords":"检查更新"},{"end":"app","route":41,"group":"主动关怀","name":"分场景开关","keywords":""},{"end":"app","route":42,"group":"主动关怀","name":"免打扰时段","keywords":""},{"end":"app","route":43,"group":"主动关怀","name":"关怀记录","keywords":"关怀记录"},{"end":"app","route":44,"group":"用户与设备操作","name":"移除小林","keywords":"切换用户 管理设备 移除设备"},{"end":"app","route":45,"group":"用户与设备操作","name":"移除被监护人","keywords":"用户管理 移除用户"},{"end":"app","route":46,"group":"用户与设备操作","name":"设置默认用户","keywords":"用户管理"},{"end":"app","route":47,"group":"用户与设备操作","name":"修改面容","keywords":"用户管理 用户信息 添加面容"},{"end":"app","route":48,"group":"用户与设备操作","name":"解绑智能硬件","keywords":"智能硬件管理 设备详情 解绑设备"},{"end":"app","route":49,"group":"用户与设备操作","name":"手表数据同步","keywords":"智能硬件管理 设备详情"},{"end":"app","route":50,"group":"用户与设备操作","name":"编辑与删除提醒","keywords":"智能提醒 编辑提醒"},{"end":"app","route":51,"group":"用户与设备操作","name":"联系人排序","keywords":"紧急联系人"},{"end":"app","route":52,"group":"用户与设备操作","name":"移除联系人","keywords":"紧急联系人 紧急联系人 · 其他状态"},{"end":"app","route":53,"group":"用户与设备操作","name":"血压阈值","keywords":"用户管理 用户信息 体征阈值 体征阈值 · 血压"},{"end":"app","route":54,"group":"用户与设备操作","name":"心率阈值","keywords":"用户管理 用户信息 体征阈值 体征阈值 · 心率"},{"end":"app","route":55,"group":"用户与设备操作","name":"血氧阈值","keywords":"用户管理 用户信息 体征阈值 体征阈值 · 血氧"},{"end":"app","route":56,"group":"硬件绑定","name":"添加智能手表","keywords":"智能硬件管理 添加智能硬件 添加智能手表"},{"end":"app","route":57,"group":"硬件绑定","name":"添加血压计","keywords":"智能硬件管理 添加智能硬件 添加血压计"},{"end":"app","route":58,"group":"硬件绑定","name":"添加血氧仪","keywords":"智能硬件管理 添加智能硬件 添加血氧仪"},{"end":"app","route":59,"group":"硬件绑定","name":"添加体温计","keywords":"智能硬件管理 添加智能硬件 添加体温计"},{"end":"app","route":60,"group":"硬件绑定","name":"添加血糖仪","keywords":"智能硬件管理 添加智能硬件 添加血糖仪"},{"end":"app","route":61,"group":"硬件绑定","name":"添加毫米波雷达","keywords":"智能硬件管理 添加智能硬件 添加毫米波雷达"},{"end":"app","route":62,"group":"硬件绑定","name":"添加跌倒摄像头","keywords":"智能硬件管理 添加智能硬件 添加跌倒摄像头"},{"end":"app","route":63,"group":"硬件绑定","name":"添加蓝牙耳机","keywords":"智能硬件管理 添加智能硬件 添加蓝牙耳机"},{"end":"app","route":64,"group":"监控与提醒","name":"画面移动与缩放","keywords":""},{"end":"app","route":65,"group":"监控与提醒","name":"监控截图","keywords":""},{"end":"app","route":66,"group":"监控与提醒","name":"提醒开关","keywords":"智能提醒"},{"end":"app","route":67,"group":"监控与提醒","name":"导入或录制音频","keywords":"紧急联系人 添加紧急联系人 添加紧急联系人 · 人设 自定义音色克隆 录制音频"},{"end":"app","route":68,"group":"电子相框","name":"电子相框","keywords":"基本功能第三页 电子相框"},{"end":"app","route":69,"group":"电子相框","name":"分享新鲜事","keywords":"基本功能第三页 电子相框 选择照片"},{"end":"app","route":70,"group":"电子相框","name":"相框互动","keywords":"相框互动"},{"end":"app","route":71,"group":"独立画板示例","name":"摔倒监测示例","keywords":""},{"end":"app","route":72,"group":"独立画板示例","name":"体征异常示例","keywords":""},{"end":"photo","lane":0,"size":27,"group":"照片分享与互动","name":"首次分享与回复","keywords":"A01 AB2 AB3 A02 A03 A04 A05 A06 A07 T02 T04 T05 T37 T06 T07 T08 TE AN AM A08 A09 AS TH TF T09 T10 T11"},{"end":"photo","lane":5,"size":5,"group":"照片分享与互动","name":"主动关怀","keywords":"T45 T46 T47 T48 A16"},{"end":"photo","lane":3,"size":7,"group":"照片分享与互动","name":"语音找图与回复","keywords":"T09 T25 T04 T05 T06 T07 T08"},{"end":"photo","lane":4,"size":6,"group":"照片分享与互动","name":"上传失败与撤回","keywords":"A06 A10 A07 AR A11 T01"},{"end":"photo","lane":1,"size":12,"group":"待机相框","name":"收图与轮播","keywords":"T01 T02 T20 T35 T38 TH T03 TH TF T44 T09 T12"},{"end":"photo","lane":2,"size":13,"group":"待机相框","name":"回看与新消息","keywords":"T35 T19 TR T21 T22 T23 T39 T40 T41 T42 T43 T44 T09"},{"end":"photo","lane":6,"size":11,"group":"时光相册","name":"按时间回顾","keywords":"T28 T13 T26 T27 T29 A15 T30 T31 T32 T33 T36"},{"end":"tablet","route":96,"group":"页面浏览","name":"平板首页","keywords":""},{"end":"tablet","route":97,"group":"页面浏览","name":"首页分页","keywords":""},{"end":"tablet","route":0,"group":"平板端首次使用","name":"平板端首次使用与登录","keywords":"展示双码 连接无线网络 手机号登录 录入提示 添加面容 ID 拍摄面容 确认面容信息"},{"end":"tablet","route":1,"group":"平板端首次使用","name":"面容 ID 登录","keywords":"展示双码 连接无线网络 面容 ID 登录 识别面容"},{"end":"tablet","route":2,"group":"平板首页与设置","name":"扫码绑定小林","keywords":"设备绑定码"},{"end":"tablet","route":3,"group":"平板首页与设置","name":"查看 App 下载码","keywords":"App 下载码"},{"end":"tablet","route":4,"group":"平板首页与设置","name":"切换登录用户","keywords":"手机号登录"},{"end":"tablet","route":5,"group":"平板首页与设置","name":"切换对话角色","keywords":"通话聊天 切换对话角色"},{"end":"tablet","route":6,"group":"平板首页与设置","name":"语音唤醒与指令","keywords":"语音指令"},{"end":"tablet","route":7,"group":"平板首页与设置","name":"设置","keywords":""},{"end":"tablet","route":8,"group":"平板首页与设置","name":"无线网络","keywords":""},{"end":"tablet","route":9,"group":"平板首页与设置","name":"界面语言","keywords":""},{"end":"tablet","route":10,"group":"平板首页与设置","name":"版本与更新","keywords":"版本与更新"},{"end":"tablet","route":11,"group":"平板首页与设置","name":"音量","keywords":"音量"},{"end":"tablet","route":12,"group":"平板首页与设置","name":"跌倒检测","keywords":"跌倒检测"},{"end":"tablet","route":13,"group":"平板首页与设置","name":"人脸追踪","keywords":"人脸追踪"},{"end":"tablet","route":14,"group":"平板首页与设置","name":"AI水印","keywords":"AI水印"},{"end":"tablet","route":15,"group":"平板首页与设置","name":"紧急呼叫 SOS","keywords":"通话聊天 紧急呼叫"},{"end":"tablet","route":16,"group":"智能陪护","name":"智能提醒","keywords":"添加提醒"},{"end":"tablet","route":17,"group":"智能陪护","name":"紧急联系人","keywords":"紧急联系人 联系人详情"},{"end":"tablet","route":18,"group":"智能陪护","name":"添加联系人","keywords":"紧急联系人 添加紧急联系人"},{"end":"tablet","route":19,"group":"智能陪护","name":"联系人资料库","keywords":"紧急联系人 联系人资料库 编辑联系人"},{"end":"tablet","route":20,"group":"智能陪护","name":"通话聊天","keywords":"通话聊天 选择通话方式"},{"end":"tablet","route":21,"group":"智能陪护","name":"多方通话","keywords":"通话聊天 选择通话方式 视频通话 邀请成员"},{"end":"tablet","route":22,"group":"智能陪护","name":"用户管理","keywords":"用户信息"},{"end":"tablet","route":23,"group":"智能陪护","name":"体征阈值","keywords":"用户信息"},{"end":"tablet","route":24,"group":"智能陪护","name":"图片生成","keywords":""},{"end":"tablet","route":25,"group":"智能陪护","name":"照片优化","keywords":""},{"end":"tablet","route":26,"group":"智能陪护","name":"视频代入","keywords":""},{"end":"tablet","route":27,"group":"智能陪护","name":"生成音乐","keywords":""},{"end":"tablet","route":28,"group":"智能陪护","name":"音色管理","keywords":"音色管理"},{"end":"tablet","route":29,"group":"知识与记录","name":"可信知识","keywords":""},{"end":"tablet","route":30,"group":"知识与记录","name":"记录查询","keywords":"本人记录"},{"end":"tablet","route":31,"group":"知识与记录","name":"紧急呼救记录","keywords":"本人记录 呼救通话"},{"end":"tablet","route":32,"group":"知识与记录","name":"健康监测","keywords":"本人记录 健康监测"},{"end":"tablet","route":33,"group":"知识与记录","name":"呼叫记录","keywords":"呼叫记录 呼救通话"},{"end":"tablet","route":34,"group":"生活服务","name":"阿尔法音乐","keywords":""},{"end":"tablet","route":35,"group":"生活服务","name":"戏曲","keywords":""},{"end":"tablet","route":36,"group":"生活服务","name":"新闻助手","keywords":""},{"end":"tablet","route":37,"group":"生活服务","name":"任务大厅","keywords":"体验调研"},{"end":"tablet","route":38,"group":"生活服务","name":"任务记录","keywords":""},{"end":"tablet","route":39,"group":"生活服务","name":"做饭教程","keywords":""},{"end":"tablet","route":40,"group":"生活服务","name":"老年化游戏","keywords":""},{"end":"tablet","route":41,"group":"生活服务","name":"生活小妙招","keywords":""},{"end":"tablet","route":42,"group":"生活服务","name":"拍照","keywords":"语音指令"},{"end":"tablet","route":43,"group":"生活服务","name":"照片","keywords":""},{"end":"tablet","route":44,"group":"健康服务","name":"互联网医院","keywords":"互联网医院"},{"end":"tablet","route":45,"group":"健康服务","name":"舌诊","keywords":""},{"end":"tablet","route":46,"group":"健康服务","name":"舌诊历史","keywords":"舌诊历史"},{"end":"tablet","route":47,"group":"健康服务","name":"舌形与舌质对照","keywords":""},{"end":"tablet","route":48,"group":"健康服务","name":"常见表现","keywords":""},{"end":"tablet","route":49,"group":"健康服务","name":"健康关注与调理建议","keywords":""},{"end":"tablet","route":50,"group":"主动关怀","name":"分场景开关","keywords":""},{"end":"tablet","route":51,"group":"主动关怀","name":"免打扰时段","keywords":""},{"end":"tablet","route":52,"group":"主动关怀","name":"关怀记录","keywords":""},{"end":"tablet","route":53,"group":"主动关怀","name":"午休时段设置","keywords":"午休设置"},{"end":"tablet","route":54,"group":"主动关怀","name":"夜间时段设置","keywords":"夜间设置"},{"end":"tablet","route":55,"group":"智能陪护与音色","name":"修改面容","keywords":"用户信息 添加面容"},{"end":"tablet","route":56,"group":"智能陪护与音色","name":"录制声音","keywords":"音色管理 自定义音色 录制声音"},{"end":"tablet","route":57,"group":"智能陪护与音色","name":"管理自定义音色","keywords":"音色管理 自定义音色 管理"},{"end":"tablet","route":58,"group":"智能陪护与音色","name":"上传音乐","keywords":"音色管理 自定义音色 管理 上传音乐"},{"end":"tablet","route":59,"group":"智能陪护与音色","name":"图片历史","keywords":""},{"end":"tablet","route":60,"group":"智能陪护与音色","name":"音乐历史","keywords":""},{"end":"tablet","route":61,"group":"智能陪护与音色","name":"原视频播放","keywords":""},{"end":"tablet","route":62,"group":"智能陪护与音色","name":"语音通话","keywords":"通话聊天 选择通话方式 语音通话"},{"end":"tablet","route":63,"group":"硬件与健康","name":"设备管理","keywords":"本人记录 健康监测 设备管理"},{"end":"tablet","route":64,"group":"硬件与健康","name":"添加并连接硬件","keywords":"本人记录 健康监测 设备管理 添加智能硬件"},{"end":"tablet","route":65,"group":"硬件与健康","name":"解绑设备","keywords":"本人记录 健康监测 设备管理 解绑设备"},{"end":"tablet","route":66,"group":"硬件与健康","name":"连接已绑定设备","keywords":"本人记录 健康监测 设备管理"},{"end":"tablet","route":67,"group":"硬件与健康","name":"健康数据与同步","keywords":"本人记录 健康监测"},{"end":"tablet","route":68,"group":"硬件与健康","name":"舌诊报告","keywords":""},{"end":"tablet","route":87,"group":"硬件与健康","name":"健康管理","keywords":"健康管理"},{"end":"tablet","route":88,"group":"硬件与健康","name":"蓝牙连接","keywords":"健康管理 蓝牙连接"},{"end":"tablet","route":69,"group":"硬件绑定","name":"添加智能手表","keywords":"本人记录 健康监测 设备管理 添加智能硬件 添加智能手表"},{"end":"tablet","route":70,"group":"硬件绑定","name":"添加血压计","keywords":"本人记录 健康监测 设备管理 添加智能硬件 添加血压计"},{"end":"tablet","route":71,"group":"硬件绑定","name":"添加血氧仪","keywords":"本人记录 健康监测 设备管理 添加智能硬件 添加血氧仪"},{"end":"tablet","route":72,"group":"硬件绑定","name":"添加体温计","keywords":"本人记录 健康监测 设备管理 添加智能硬件 添加体温计"},{"end":"tablet","route":73,"group":"硬件绑定","name":"添加血糖仪","keywords":"本人记录 健康监测 设备管理 添加智能硬件 添加血糖仪"},{"end":"tablet","route":74,"group":"硬件绑定","name":"添加毫米波雷达","keywords":"本人记录 健康监测 设备管理 添加智能硬件 添加毫米波雷达"},{"end":"tablet","route":75,"group":"硬件绑定","name":"添加跌倒摄像头","keywords":"本人记录 健康监测 设备管理 添加智能硬件 添加跌倒摄像头"},{"end":"tablet","route":76,"group":"硬件绑定","name":"添加蓝牙耳机","keywords":"本人记录 健康监测 设备管理 添加智能硬件 添加蓝牙耳机"},{"end":"tablet","route":77,"group":"提醒与通话","name":"编辑与删除提醒","keywords":"编辑提醒"},{"end":"tablet","route":78,"group":"提醒与通话","name":"提醒确认状态","keywords":"待确认 已确认"},{"end":"tablet","route":79,"group":"提醒与通话","name":"联系人其他状态","keywords":"紧急联系人 紧急联系人 · 其他状态"},{"end":"tablet","route":80,"group":"提醒与通话","name":"联系人关联管理","keywords":"紧急联系人 联系人资料库 编辑联系人"},{"end":"tablet","route":81,"group":"音乐与照片","name":"重命名音色","keywords":"音色管理 自定义音色 管理 重命名"},{"end":"tablet","route":82,"group":"音乐与照片","name":"删除音色","keywords":"音色管理 自定义音色 管理 删除音色"},{"end":"tablet","route":83,"group":"音乐与照片","name":"照片预览与优化","keywords":"语音指令"},{"end":"tablet","route":84,"group":"音乐与照片","name":"视频播放","keywords":""},{"end":"tablet","route":85,"group":"通话与联系人","name":"视频通话","keywords":"通话聊天 视频通话 邀请成员"},{"end":"tablet","route":86,"group":"通话与联系人","name":"通话记录","keywords":"通话聊天 通话记录"},{"end":"tablet","route":89,"group":"电子相框","name":"电子相框","keywords":"电子相框"},{"end":"tablet","route":90,"group":"电子相框","name":"待机相框","keywords":"电子相框 待机相框"},{"end":"tablet","route":91,"group":"电子相框","name":"回看与新消息","keywords":"电子相框 待机相框 回看照片"},{"end":"tablet","route":92,"group":"电子相框","name":"时光相册","keywords":"电子相框 时光相册"},{"end":"tablet","route":93,"group":"电子相框","name":"模拟语音指令","keywords":"电子相框 模拟语音指令"},{"end":"tablet","route":94,"group":"独立画板示例","name":"姿态异常示例","keywords":""},{"end":"tablet","route":95,"group":"独立画板示例","name":"摔倒呼救示例","keywords":""},{"end":"admin","group":"版本管理","href":"device-manage.html?registry=releases","keywords":"版本管理  日志管理 · 发版记录与附件","name":"版本管理"},{"end":"admin","group":"设备出厂管理","href":"device-manage.html?registry=shipments","keywords":"设备出厂管理  产品管理 · 批次与设备清单","name":"设备出厂管理"},{"end":"admin","group":"设备入库管理","href":"device-manage.html","keywords":"设备入库管理 \r\n         设备列表、机器人视角、品类字典、数据项字典、阈值配置、操作日志。 \r\n         /device-manage.html","tab":"list","name":"设备列表"},{"end":"admin","group":"设备入库管理","href":"device-manage.html","keywords":"设备入库管理 \r\n         设备列表、机器人视角、品类字典、数据项字典、阈值配置、操作日志。 \r\n         /device-manage.html","tab":"robot","name":"机器人视角"},{"end":"admin","group":"设备入库管理","href":"device-manage.html","keywords":"设备入库管理 \r\n         设备列表、机器人视角、品类字典、数据项字典、阈值配置、操作日志。 \r\n         /device-manage.html","tab":"config","name":"品类与阈值配置"},{"end":"admin","group":"设备入库管理","href":"device-manage.html","keywords":"设备入库管理 \r\n         设备列表、机器人视角、品类字典、数据项字典、阈值配置、操作日志。 \r\n         /device-manage.html","tab":"logs","name":"操作日志"},{"end":"admin","group":"个人档案","href":"device-manage.html#profile","keywords":"个人档案  查看被看护人的个人资料及体征阈值。","name":"个人档案"},{"end":"admin","group":"告警记录管理","href":"alarm-record.html","keywords":"告警记录管理 \r\n         告警分类标签、多维筛选、自定义分组、处理留痕，联动设备台账与消息中心。 \r\n         /alarm-record.html","name":"告警记录管理"},{"end":"admin","group":"兜底话术编辑","href":"fallback.html","keywords":"兜底话术编辑 \r\n         场景话术上下架、多版本话术与优先级、禁用关键词规则、命中与解析日志。 \r\n         /fallback.html","name":"兜底话术编辑"},{"end":"admin","group":"做饭教程 / 菜谱归一化","href":"recipe-norm.html#list","keywords":"做饭教程 / 菜谱归一化 \r\n         教程列表、食材别名、菜名别名、推荐规则、试算工具五段。 \r\n         /recipe-norm.html","name":"教程列表"},{"end":"admin","group":"做饭教程 / 菜谱归一化","href":"recipe-norm.html#alias","keywords":"做饭教程 / 菜谱归一化 \r\n         教程列表、食材别名、菜名别名、推荐规则、试算工具五段。 \r\n         /recipe-norm.html","name":"食材别名"},{"end":"admin","group":"做饭教程 / 菜谱归一化","href":"recipe-norm.html#mapping","keywords":"做饭教程 / 菜谱归一化 \r\n         教程列表、食材别名、菜名别名、推荐规则、试算工具五段。 \r\n         /recipe-norm.html","name":"菜名别名"},{"end":"admin","group":"做饭教程 / 菜谱归一化","href":"recipe-norm.html#rules","keywords":"做饭教程 / 菜谱归一化 \r\n         教程列表、食材别名、菜名别名、推荐规则、试算工具五段。 \r\n         /recipe-norm.html","name":"推荐规则"},{"end":"admin","group":"做饭教程 / 菜谱归一化","href":"recipe-norm.html#trial","keywords":"做饭教程 / 菜谱归一化 \r\n         教程列表、食材别名、菜名别名、推荐规则、试算工具五段。 \r\n         /recipe-norm.html","name":"试算工具"},{"end":"admin","group":"音乐审核","href":"music-review.html","keywords":"音乐审核 \r\n         歌曲列表、自动审核结论、通过驳回下架、状态回写前端。 \r\n         /music-review.html","name":"音乐审核"},{"end":"admin","group":"聊天记录","href":"chat.html","keywords":"聊天记录 \r\n         语音列播放按钮，回放老人原话与 AI 助手播报。 \r\n         /chat.html","name":"聊天记录"}]
+ const host=bar.dataset.end
+ const names={app:'App',photo:'跨端相框',tablet:'平板',admin:'后台'}
+ const find=s=>document.querySelector(s)
+ const button=(text,fn)=>{
+  const b=document.createElement('button')
+  b.type='button';b.textContent=text;b.onclick=fn
+  return b
+ }
+ let cursor=-1,ready=false,dialog,picker,prev,next,filter='',step=0,actions=[]
+ function open(){
+  if(host!=='admin')dismiss()
+  if(!dialog){
+   dialog=document.createElement('dialog')
+   dialog.id='allScenes'
+   dialog.setAttribute('aria-label','全量场景目录')
+   dialog.innerHTML='<header><strong>全量走查</strong><input type="search" aria-label="搜索全部场景" placeholder="搜索功能、场景或操作"><button aria-label="关闭">×</button></header><div class="allTabs"></div><div class="allList"></div><footer><span></span><a>退出全量</a></footer>'
+   document.body.append(dialog)
+   find('#allScenes header button').onclick=()=>dialog.close()
+   find('#allScenes input').oninput=list
+   find('#allScenes footer a').href=host==='admin'?'./':location.pathname+'#v'+latest.id
+   for(const [key,name] of Object.entries({'':'全部',...names})){
+    const b=button(name+' '+scenes.filter(s=>!key||s.end===key).length,()=>{filter=key;list()})
+    b.dataset.end=key
+    find('#allScenes .allTabs').append(b)
+   }
+   dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+  }
+  find('#allScenes input').value=''
+  filter=''
+  list()
+  dialog.showModal()
+  find('#allScenes [aria-current]')?.scrollIntoView({block:'center'})
+ }
+ function list(){
+  const query=find('#allScenes input').value.trim().toLowerCase()
+  const target=find('#allScenes .allList')
+  target.replaceChildren()
+  for(const b of find('#allScenes .allTabs').children)b.setAttribute('aria-pressed',b.dataset.end===filter)
+  let section,grid
+  scenes.forEach((s,i)=>{
+   if(filter&&s.end!==filter)return
+   const title=names[s.end]+' · '+s.group
+   if(![title,s.name,s.keywords].join(' ').toLowerCase().includes(query))return
+   if(section!==title){
+    const h=document.createElement('h3')
+    section=h.textContent=title
+    grid=document.createElement('div')
+    target.append(h,grid)
+   }
+   const b=button(s.name,()=>{dialog.close();go(i)})
+   if(cursor===i)b.setAttribute('aria-current','step')
+   grid.append(b)
+  })
+  if(!target.childElementCount)target.textContent='没有匹配的场景'
+  target.scrollTop=0
+  find('#allScenes footer span').textContent=cursor<0?'选择起始场景':'当前 '+(cursor+1)+' / '+scenes.length+' · '+scenes[cursor].name
+ }
+ function go(i,back=false,at=0){
+  const scene=scenes[i]
+  if(!scene)return
+  const end=scene.end==='photo'?'app':scene.end
+  if(end!==host||host==='admin'){
+   const root=end===host?new URL('./',location.href):new URL(bar.querySelector('[data-to="'+end+'"]').href)
+   const url=new URL(scene.href||'./',root)
+   url.searchParams.set('full','1')
+   if(scene.tab)url.searchParams.set('tab',scene.tab)
+   if(end!=='admin')url.searchParams.set('scene',scene.name)
+   if(back)url.searchParams.set('step','last')
+   location.assign(url.href)
+   return
+  }
+  cursor=i
+  if(scene.end==='photo'){
+   frameGuide.startTrack(scene.lane,back?scene.size-1:at)
+  }else{
+   const f=flows[scene.route]
+   if(activeFlow===f)activeFlow=null
+   navigateFlow(f,back?f.nodes.length-1:Math.min(at,f.nodes.length-1))
+  }
+ }
+ function progress(i,pos,size,blocked=false,detour=false){
+  if(i>=0)cursor=i
+  if(cursor<0)return
+  const s=scenes[cursor]
+  picker.textContent='全量 '+(cursor+1)+'/'+scenes.length+' ⌃'
+  const overview=find('#allOverview')
+  if(overview){
+   overview.querySelector('b').textContent=names[s.end]+' · '+s.name
+   overview.querySelector('progress').value=cursor+1
+   overview.querySelector('span').textContent='场景 '+(cursor+1)+' / '+scenes.length+'　查看全部 ›'
+  }
+  picker.title=names[s.end]+' · '+s.group+' · '+s.name+'，打开全量目录'
+  const first=pos===0&&!detour,last=pos===size-1&&!detour
+  prev.disabled=first&&cursor===0
+  next.disabled=false
+  prev.onclick=first?()=>go(cursor-1,true):()=>move(-1)
+  next.onclick=last||blocked?()=>go((cursor+1)%scenes.length):()=>move(1)
+  if(!detour)next.textContent=blocked?'跳过本场景':last&&cursor===scenes.length-1?'从头走查':'下一步'
+  prev.title=first&&cursor>0?'上一场景 · '+scenes[cursor-1].name:'上一步'
+  next.title=last||blocked?'接下来 · '+scenes[(cursor+1)%scenes.length].name:'下一步'
+  const url=new URL(location.href)
+  if(host!=='admin'){
+   if(s.end==='photo'){
+    url.searchParams.delete('scene')
+    url.searchParams.delete('step')
+   }else{
+    url.hash=''
+    url.searchParams.set('scene',s.name)
+    url.searchParams.set('step',pos+1)
+   }
+  }else url.searchParams.set('step',pos+1)
+  if(url.href!==location.href)history.replaceState(history.state,'',url)
+ }
+ function move(dir){
+  if(host==='admin')return showAction(step+dir)
+  if(frameGuide.active())return frameGuide.move(dir)
+  if(activeFlow&&!activeFlow.contextOnly)navigateFlow(activeFlow,position+dir)
+ }
+ function native(f,pos,message){
+  if(!ready||frameGuide.active())return
+  const i=scenes.findIndex(s=>s.end===host&&flows[s.route]===(f===phoneOnly?onboarding:f))
+  const blocked=!!message&&travel
+  progress(i,pos,f.nodes.length,blocked)
+ }
+ function photo(lane,pos,size,detour){
+  if(ready)progress(scenes.findIndex(s=>s.lane===lane),pos,size,false,detour)
+ }
+ function start(){
+  picker=find('#flowPick');prev=find('#flowPrev');next=find('#flowNext')
+  picker.onclick=open
+  picker.setAttribute('aria-haspopup','dialog')
+  picker.removeAttribute('aria-controls')
+  picker.removeAttribute('aria-expanded')
+  find('.allEntry').onclick=e=>{e.preventDefault();open()}
+  if(!find('#allOverview')){
+   const summary=button('',open)
+   summary.id='allOverview'
+   summary.innerHTML='<b></b><progress aria-label="三端走查进度"></progress><span></span>'
+   summary.querySelector('progress').max=scenes.length
+   find('#catalog h2').after(summary)
+  }
+  for(const scene of scenes)if(scene.end===host){
+   const f=flows[scene.route]
+   scene.key??=scene.name
+   scene.name=f.displayName||f.name
+   scene.keywords=f.nodes.map(n=>n.label).join(' ')
+  }
+  ready=true
+  const q=new URLSearchParams(location.search)
+  if(location.hash.split('/')[1])return false
+  const i=scenes.findIndex(s=>(s.end===host||host==='app'&&s.end==='photo')&&(s.name===q.get('scene')||s.key===q.get('scene')))
+  go(i<0?scenes.findIndex(s=>s.end===host):i,q.get('step')==='last',Math.max(0,parseInt(q.get('step'))-1||0))
+  return true
+ }
+ // Admin actions are real page controls. Navigation can point to a destructive action,
+ // but may never submit, approve or delete on behalf of a reviewer.
+ function showAction(pos){
+  if(!actions[pos])return
+  step=pos
+  for(const el of document.querySelectorAll('.allFocus'))el.classList.remove('allFocus')
+  const {target,label}=actions[step]
+  if(target){
+   target.classList.add('allFocus')
+   target.scrollIntoView({block:'center',inline:'nearest'})
+  }
+  find('#allAdmin .allCaption').textContent=(cursor<0?'后台':scenes[cursor].name)+' · '+label+'　'+(pos+1)+' / '+actions.length
+  if(cursor>=0)progress(cursor,pos,actions.length)
+ }
+ function adminPage(){
+  const params=new URLSearchParams(location.search)
+  const tab=params.get('tab')
+  const tabs=[...document.querySelectorAll('.tabs [data-tab]')].filter(el=>el.offsetWidth)
+  if(!location.hash&&tab)tabs.find(t=>t.dataset.tab===tab&&!t.classList.contains('active'))?.click()
+  const active=tabs.find(el=>el.classList.contains('active'))?.dataset.tab
+  const hash=location.hash||find('.tabs a.active')?.hash||''
+  cursor=scenes.findIndex(s=>{
+   if(s.end!=='admin')return false
+   const u=new URL(s.href,location.href)
+   return u.pathname===location.pathname&&u.searchParams.get('registry')===params.get('registry')&&u.hash===hash&&(!s.tab||s.tab===active)
+  })
+  if(cursor<0){
+   picker.textContent='全量目录'
+   find('#allAdmin .allCaption').textContent='后台功能'
+   prev.onclick=()=>go(scenes.findIndex(s=>s.end==='admin')-1,true)
+   next.onclick=()=>go(scenes.findIndex(s=>s.end==='admin'))
+   return
+  }
+  actions=[{label:'概览'}]
+  const seen=new Set()
+  for(const target of document.querySelectorAll('input,select,button,.btn-text,[role="button"]')){
+   if(!target.offsetWidth||target.disabled||target.closest('.sidebar,.archive-box,#allAdmin,#allScenes,.pagination,.pager'))continue
+   const label=target.matches('input,select')?'筛选与查询':target.innerText.trim().replace(/\s+/g,' ').replace(/\s*\d+$/,'')
+   if(!label||seen.has(label)||target.matches('.chip:not(:first-child)'))continue
+   seen.add(label)
+   actions.push({target,label})
+  }
+  showAction(params.get('step')==='last'?actions.length-1:Math.min(actions.length-1,Math.max(0,parseInt(params.get('step'))-1||0)))
+ }
+ if(host==='admin')addEventListener('DOMContentLoaded',()=>{
+  const dock=document.createElement('div')
+  dock.id='allAdmin'
+  picker=button('全量目录',open)
+  prev=button('上一步');next=button('下一步')
+  const caption=document.createElement('span')
+  caption.className='allCaption'
+  dock.append(picker,caption,prev,next)
+  document.body.append(dock)
+  find('.adminFull').onclick=e=>{e.preventDefault();open()}
+  const refresh=()=>{
+   const u=new URL(location.href)
+   u.searchParams.delete('step')
+   u.searchParams.delete('tab')
+   const active=find('.tabs [data-tab].active')
+   if(active&&!u.hash)u.searchParams.set('tab',active.dataset.tab)
+   history.replaceState(history.state,'',u)
+   adminPage()
+  }
+  addEventListener('hashchange',()=>requestAnimationFrame(refresh))
+  document.addEventListener('click',e=>{
+   if(e.isTrusted&&e.target.closest('.tabs [data-tab]'))requestAnimationFrame(refresh)
+  })
+  adminPage()
+ })
+ return {start,suspend(){ready=false},native,photo}
+})()
+
+ }
  if(bar.dataset.end!=='admin')return
  document.addEventListener('DOMContentLoaded',()=>{
   const entry=document.createElement('a')
   entry.href='./?full=1'
-  entry.textContent='全量体验'
+  entry.textContent='全量'
   entry.className='adminFull'
   document.querySelector('.archive-box').before(entry)
   if(!full)return
@@ -266,7 +530,7 @@ table.el .desc{max-width:300px;overflow:hidden;text-overflow:ellipsis;white-spac
   document.querySelector('.archive-item').addEventListener('click',()=>location.assign('./'))
   if(document.querySelector('.wrap .grid a.card')){
    document.querySelector('.wrap h1').textContent='后台全量体验'
-   document.querySelector('.wrap .sub').textContent='选择下方功能进入管理页面，点击顶部「全量体验」返回此目录。'
+   document.querySelector('.wrap .sub').textContent='选择下方功能进入管理页面，点击「全量」可切换三端场景。'
   }
   document.addEventListener('click',e=>{
    const a=e.target.closest('a[href]')

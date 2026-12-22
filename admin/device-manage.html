@@ -552,14 +552,15 @@ function renderRobot(){
 }
 
 let profiles,relay
+const demoPrefix=new URLSearchParams(location.search).get('full')==='1'?'full:':''
 const peer='http://'+location.hostname+':8788'
 if(location.port==='8787'){
- relay=document.createElement('iframe');relay.hidden=true;relay.src=peer+'/?careRelay=1'
+ relay=document.createElement('iframe');relay.hidden=true;relay.src=peer+'/?careRelay=1'+(demoPrefix?'&full=1':'')
  window.addEventListener('message',e=>{
   if(e.origin!==peer||e.source!==relay.contentWindow||!e.data)return
   if(!byId('defaults'))return
   profiles=e.data.people
-  if(e.data.defaults)localStorage.setItem('xl-defaults',e.data.defaults)
+  if(e.data.defaults)localStorage.setItem(demoPrefix+'xl-defaults',e.data.defaults)
   if(!byId('defaults').contains(document.activeElement))byId('ranges').innerHTML=ranges()
   profilePage()
  })
@@ -569,7 +570,7 @@ const base=['90-135','60-85','60-100','95-100','80-180','50-110','50-150','93-10
 const metrics=['收缩压 mmHg','舒张压 mmHg','心率 次/分','血氧饱和度 %']
 const byId=id=>document.getElementById(id)
 function ranges(person){
- const defaults=JSON.parse(localStorage.getItem('xl-defaults')||'null')||base
+ const defaults=JSON.parse(localStorage.getItem(demoPrefix+'xl-defaults')||'null')||base
  const editable=!person
  const row=metrics.map((label,i)=>{
   const bound=j=>String(person?.limits?.[j]||defaults[j]).split('-').map(Number)
@@ -588,7 +589,7 @@ byId('defaults').onsubmit=e=>{
   if(a<min||d>max||a>b||b>=c||c>d||(i===3&&a>=b))return toast('请核对'+metrics[i]+'的预警边界')
   next[i]=b+'-'+c;next[i+4]=a+'-'+d
  }
- localStorage.setItem('xl-defaults',JSON.stringify(next));relay?.contentWindow.postMessage(JSON.stringify(next),peer);toast('默认阈值已保存')
+ localStorage.setItem(demoPrefix+'xl-defaults',JSON.stringify(next));relay?.contentWindow.postMessage(JSON.stringify(next),peer);toast('默认阈值已保存')
 }
 function profilePage(){
  if(!byId('pane-profile'))return
@@ -604,7 +605,7 @@ function profilePage(){
  document.querySelectorAll('.pane').forEach(el=>el.classList.toggle('show',el.id==='pane-profile'))
  document.querySelectorAll('.tabs div').forEach(el=>el.classList.remove('active'))
  byId('crumb').textContent='个人档案'
- const data=JSON.parse(localStorage.getItem('xiaolin-v14-demo-2')||'null')
+ const data=JSON.parse(localStorage.getItem(demoPrefix+'xiaolin-v14-demo-2')||'null')
  const people=profiles||data?.people||[{name:'刘美华',phone:'13800000001'},{name:'吴大勇',phone:'13800000002'},{name:'赵春梅',phone:'13800000003'},{name:'陈建国',phone:'13800000004'},{name:'孙秀兰',phone:'13800000005'}]
  const select=byId('person'),last=select.value
  select.replaceChildren(...people.map(p=>new Option(p.name,p.phone)))

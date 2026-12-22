@@ -1,208 +1,12 @@
-// A step is an existing artboard number or a live page title with its entry control.
 const tabletFlow=data.product==='tablet',pages=tabletFlow?tabletPages:appPages
-const flows=[]
-let group=data.loginName+'端首次使用',activeFlow,position=0,travel=false
-function flow(name,path,hint=''){
- const nodes=path.split('>').map(part=>{
-  const [key,control]=part.split('=')
-  return {key,label:control==='pickHardware'?'添加'+key:pages[key]||key,control}
- })
- flows.push({group,name,nodes,hint:group==='独立画板示例'?'仅供查看设计示例，实际记录以当前用户的数据为准。':hint})
-}
-const onboarding={group,name:data.loginName+'端首次使用与登录',nodes:data.loginSteps}
-flows.push(onboarding)
-const faceLogin={group,name:'面容 ID 登录',nodes:[...data.loginSteps.slice(0,2),
- {step:8,label:'面容 ID 登录',tip:'无需手机验证码，点击面容 ID 登录。'},
- {step:9,label:'识别面容',tip:'识别成功进入首页，未匹配时可使用手机号。'}]}
-const phoneOnly={...onboarding,nodes:onboarding.nodes.slice(0,3)}
+const {flows,homeKey,homeFlow,onboarding,faceLogin,phoneOnly}=makeFlows(data,pages)
+let activeFlow,position=0,travel=false
 function phoneBranch(known){
  if(travel||!tabletFlow)return
  activeFlow=known?phoneOnly:onboarding
  position=2
  drawFlow(known?'验证码登录后直接进入首页，无需刷脸。':'登录后可跳过面容录入，直接进入首页。')
 }
-if(tabletFlow)flows.push(faceLogin)
-const hardwarePath='138>本人记录=更多记录>健康监测>设备管理'
-const homeKey=tabletFlow?'73':'10'
-function branch(prefix,items){
- for(const [name,path,hint] of items)flow(name,prefix+'>'+path,hint)
-}
-if(!tabletFlow){
- group='首页与设备'
- branch('10',[
- ['切换被看护人','切换用户=.wardPicker','按设备分组，点选姓名后首页数据随之切换。'],
- ['管理小林机器人','切换用户=.wardPicker>管理设备','可编辑名称、移除设备或添加小林。'],
- ['修改设备名称','切换用户=.wardPicker>管理设备>修改设备名称=编辑名称'],
- ['扫码添加设备','切换用户=.wardPicker>管理设备>扫码绑定设备=＋ 添加设备'],
- ['实时监控','12','查看实时画面，使用画面内的监控控件。'],
- ['告警记录与详情','告警记录>告警详情=查看详情','打开一条告警后可查看健康数据或联系家人。'],
-
- ['智能硬件管理','智能硬件管理>设备详情=.hwName','查看连接状态、同步数据或解绑设备。'],
- ['添加智能硬件','智能硬件管理>添加智能硬件','App 完成绑定后，前往平板设备管理连接。'],
- ['用户管理','11>用户管理','编辑资料、设为默认用户或移除用户。'],
- ['添加被监护人','11>用户管理>添加被监护人','填写资料，可选录入面容，保存并绑定。'],
- ['个人资料与体征阈值','11>用户管理>用户信息=编辑资料>体征阈值'],
- ['互联网医院','11>60'],['智能提醒','11>智能提醒>添加提醒','可设置提醒内容与时间，也可编辑或删除已有提醒。']
- ])
- group='健康监测'
- flow('健康监测','10>健康监测','选择设备和指标，按日期查看测量记录。')
- for(const m of ['血氧','血压','心率','步数','活动热量','距离'])
- flow(m+'记录','10>健康监测>健康监测 · '+m+'='+m+'>'+m+'记录=查看测量记录','切换日期，点击测量记录查看明细。')
- group='通话与联系人'
- for(const t of ['视频','语音'])flow(t+'通话','10>选择通话方式=通话聊天>'+t+'通话>邀请成员','可邀请成员加入通话，挂断后查看呼叫记录。')
- branch('10',[
- ['紧急联系人','紧急联系人>紧急联系人 · 其他状态=其他状态','搜索联系人，拖动已通过的联系人调整呼叫顺序。'],
- ['添加紧急联系人','紧急联系人>添加紧急联系人=＋ 添加>添加紧急联系人 · 人设=下一步','选择音色和风格，提交后在其他状态查看。'],
- ['自定义音色克隆','紧急联系人>添加紧急联系人=＋ 添加>添加紧急联系人 · 人设=下一步>自定义音色克隆=前往创建','选择自定义音色，导入或录制音频后保存。'],
- ['联系人权限与关联','紧急联系人>联系人详情=.contactInfo>编辑联系人=编辑与关联','勾选关联用户与可见内容后保存。'],
- ['联系人视角','紧急联系人>联系人详情=.contactInfo>联系人预览=预览联系人视角'],
- ['日常与呼救通话','11>呼叫记录>呼救通话'],
- ['紧急来电','紧急呼叫=触发紧急来电','选择触发设备和方式，发起模拟呼救后接听或拒绝。']
- ])
- group='消息与我的'
- branch('10',[
- ['消息中心','77'],['系统消息','77>系统消息>智能硬件管理'],['紧急消息','77>告警记录=紧急消息'],['消息记录','77>呼叫记录=消息记录'],
- ['我的','83'],['系统设置与消息推送','83>96'],['隐私设置','83>96>105'],['语言切换','83>84'],['意见反馈','83>110'],['关于我们','83>102'],['检查更新','83>检查更新']
- ])
-}else{
- group='平板首页与设置'
- branch('73',[
- ['扫码绑定小林','52>设备绑定码','使用手机 App 扫描当前小林的设备绑定码。'],
- ['查看 App 下载码','52>App 下载码','使用手机相机扫码下载小林智伴 App。'],
- ['切换登录用户','52>手机号登录=切换被看护人登录','可使用手机号和验证码，或直接使用面容 ID 登录。'],
- ['切换对话角色','63>通话聊天>切换对话角色','选择联系人音色或恢复小林原声。'],
- ['语音唤醒与指令','61>语音指令=语音唤醒'],['设置','52'],['无线网络','52>29'],['界面语言','52>49'],['版本与更新','52>版本与更新'],
- ...['音量','跌倒检测','人脸追踪','AI水印'].map(x=>[x,'52>'+x,'在平板设置内调整'+x+'。']),
- ['紧急呼叫 SOS','63>通话聊天>紧急呼叫','确认后按顺序模拟呼叫紧急联系人。'],
- ])
- group='智能陪护'
- branch('73>63',[
- ['智能提醒','65>添加提醒','查看今日、已确认和待确认事项，添加或编辑提醒。'],
- ['紧急联系人','紧急联系人>联系人详情=详情'],['添加联系人','紧急联系人>添加紧急联系人=＋ 添加'],['联系人资料库','紧急联系人>联系人资料库>编辑联系人=关联管理'],
- ['通话聊天','通话聊天>选择通话方式=呼叫'],['多方通话','通话聊天>选择通话方式=呼叫>视频通话>邀请成员'],
- ['用户管理','用户信息=用户管理','编辑本人资料、面容或体征阈值。'],
- ['体征阈值','用户信息=用户管理>86>87>88>89'],
- ['图片生成','95>96>98'],['照片优化','95>96>98>100'],
- ['视频代入','104>106>107>108>110','选择影片与角色，添加面容照片后预览替换效果。'],
- ['生成音乐','119>120>121>122','选择风格与音色，生成后试听或重新生成。'],
- ['音色管理','119>音色管理=更换音色','切换系统或自定义音色，可录制、试听、重命名和删除。']
- ])
- group='知识与记录'
- branch('73',[
- ['可信知识','136>137'],['记录查询','138>本人记录=更多记录'],['紧急呼救记录','138>本人记录=更多记录>呼救通话=紧急呼救记录'],
- ['健康监测','138>本人记录=更多记录>健康监测'],
- ['呼叫记录','74>呼叫记录>呼救通话']
- ])
- group='生活服务'
- branch('73',[
- ['阿尔法音乐','142'],['戏曲','144'],['新闻助手','145'],['任务大厅','74>152>153>体验调研=填写问卷'],['任务记录','74>152>155'],
- ['做饭教程','74>161>163'],['老年化游戏','74>164'],['生活小妙招','74>112>166'],['拍照','61>语音指令=语音唤醒>113>117'],['照片','74>167']
- ])
- group='健康服务'
- branch('73>74>273',[
- ['互联网医院','互联网医院>208'],['舌诊','208>209>210>214','按提示完成三次采集，查看报告。'],
- ['舌诊历史','208>舌诊历史=查看历史'],['舌形与舌质对照','208>209>210>214>215>216'],['常见表现','208>209>210>214>217>218>219>220>221'],['健康关注与调理建议','208>209>210>214>223>226']
- ])
-}
-group='主动关怀'
-branch(tabletFlow?'73>52':'10>83',tabletFlow?
- [['分场景开关','41>42'],['免打扰时段','41>43'],['关怀记录','41>47']]:
- [['分场景开关','90>91'],['免打扰时段','90>92'],['关怀记录','90>关怀记录']])
-if(tabletFlow)for(const time of ['午休','夜间'])flow(time+'时段设置','73>52>41>43'+'>'+time+'设置='+time+'时段设置')
-if(tabletFlow){
- group='智能陪护与音色'
- branch('73>63',[
- ['修改面容','用户信息=用户管理>添加面容=修改照片'],
- ['录制声音','119>音色管理=更换音色>自定义音色>录制声音','阅读并同意协议后开始录音，试听后保存。'],
- ['管理自定义音色','119>音色管理=更换音色>自定义音色>管理','选择重命名、删除或上传音乐。'],
- ['上传音乐','119>音色管理=更换音色>自定义音色>管理>上传音乐=上传音乐　›'],
- ['图片历史','95>96>98'],['音乐历史','119>122'],['原视频播放','104>106>108>109'],
- ['语音通话','通话聊天>选择通话方式=呼叫>语音通话']
- ])
- group='硬件与健康'
- branch('73',[
- ['设备管理',hardwarePath,'查看已绑定硬件，连接、同步或解绑设备。'],
- ['添加并连接硬件',hardwarePath+'>添加智能硬件=＋ 添加智能硬件'],
- ['解绑设备',hardwarePath+'>解绑设备=解绑'],['连接已绑定设备',hardwarePath,'在待连接的硬件卡片中点击连接设备。'],
- ['健康数据与同步','138>本人记录=更多记录>健康监测'],['舌诊报告','74>273>208>209>210>214']
- ])
-}else{
- group='用户与设备操作'
- branch('10',[
- ['移除小林','切换用户=.wardPicker>管理设备>移除设备'],
- ['移除被监护人','11>用户管理>移除用户=移除'],
- ['设置默认用户','11>用户管理','在对应用户下点设为默认。'],
- ['修改面容','11>用户管理>用户信息=编辑资料>添加面容=修改照片'],
- ['解绑智能硬件','智能硬件管理>设备详情=.hwName>解绑设备'],
- ['手表数据同步','智能硬件管理>设备详情=.hwName','在手表详情页点数据同步。'],
- ['编辑与删除提醒','11>智能提醒>编辑提醒=编辑','调整内容或时间后保存，也可删除。'],
- ['联系人排序','紧急联系人','拖动联系人右侧的排序图标调整顺序。'],
- ['移除联系人','紧急联系人>紧急联系人 · 其他状态=其他状态','向左滑动联系人，点击删除并确认。']
- ])
- for(const metric of ['血压','心率','血氧'])flow(metric+'阈值','10>11>用户管理>用户信息=编辑资料>体征阈值>体征阈值 · '+metric+'='+metric)
-}
-group='硬件绑定'
-for(const type of ['智能手表','血压计','血氧仪','体温计','血糖仪','毫米波雷达','跌倒摄像头','蓝牙耳机']){
- flow('添加'+type,(tabletFlow?'73>'+hardwarePath+'>添加智能硬件=＋ 添加智能硬件':'10>智能硬件管理>添加智能硬件')+'>'+type+'=pickHardware',tabletFlow?'核对编号，点击添加并连接。':'核对编号，完成绑定后在平板上连接。')
-}
-if(tabletFlow){
- group='提醒与通话'
- branch('73>63',[
- ['编辑与删除提醒','65>编辑提醒=编辑','选择已有提醒，可修改时间或删除。'],
- ['提醒确认状态','65>待确认=.rtabs button:nth-child(3)>已确认=.rtabs button:nth-child(2)','在待确认事项中点击确认收到。'],
- ['联系人其他状态','紧急联系人>紧急联系人 · 其他状态=其他状态'],
- ['联系人关联管理','紧急联系人>联系人资料库>编辑联系人=关联管理']
- ])
- group='音乐与照片'
- branch('73>63>119',[
- ['重命名音色','音色管理=更换音色>自定义音色>管理>重命名'],
- ['删除音色','音色管理=更换音色>自定义音色>管理>删除音色=删除','确认删除前可以取消。']
- ])
- flow('照片预览与优化','73>61>语音指令=语音唤醒>113>117>100')
- flow('视频播放','73>63>104>106>107>108>110')
-}else{
- group='监控与提醒'
- flow('画面移动与缩放','10>12','使用方向键移动画面，点放大、缩小或复位。')
- flow('监控截图','10>12','调整画面后点击截图。')
- flow('提醒开关','10>11>智能提醒','点击已有提醒右侧的开关启用或停用。')
- flow('导入或录制音频','10>紧急联系人>添加紧急联系人=＋ 添加>添加紧急联系人 · 人设=下一步>自定义音色克隆=前往创建>录制音频')
-}
-if(tabletFlow){
- group='通话与联系人'
- flow('视频通话','73>63>通话聊天>视频通话>邀请成员')
- flow('通话记录','73>63>通话聊天>通话记录')
-}
-if(tabletFlow){
- group='硬件与健康'
- flow('健康管理','73>健康管理','选择已绑定的健康设备后查看数据，手表使用蓝牙连接。')
- flow('蓝牙连接','73>健康管理>蓝牙连接','确认手表后连接或断开，取消则保持原状态。')
-}
-group='电子相框'
-if(tabletFlow){
- flow('电子相框','74>273>电子相框','从首页第三屏打开，默认查看分享记录。')
- flow('待机相框','74>273>电子相框>待机相框','点「停在这张」暂停轮播，点「换个主题」按日期或喜欢筛选。点「回看照片」按日期选图，点「回到主页」退出待机。')
- flow('回看与新消息','74>273>电子相框>待机相框>回看照片','已有分享时，按日期选照片。留在旧图听新语音，或打开新照片后返回。')
- flow('时光相册','74>273>电子相框>时光相册','在顶部打开「时光相册」。本周的照片随时可看，月度、季度和年度记忆在相应周期结束后自动生成。')
- flow('模拟语音指令','74>273>电子相框>模拟语音指令=frameVoice','直接点选要说的话，不采集麦克风。')
-}else{
- flow('电子相框','10>11>基本功能第三页=基本功能第3页>电子相框','首页确认收件人，向左滑动「基本功能」两次，点第三页的电子相框。')
- flow('分享新鲜事','10>11>基本功能第三页=基本功能第3页>电子相框>选择照片=分享新鲜事','点「分享新鲜事」，选好照片后可以直接发，也可以配一句话或一段语音。')
- flow('相框互动','77>相框互动','打开家人的回复，听语音或看笑脸，想回话时再发文字或语音。')
-}
-// Standalone reference boards have no live entry on the current dashboard.
-group='独立画板示例'
-if(tabletFlow){
- flow('姿态异常示例','139>140')
- flow('摔倒呼救示例','139>141')
-}else{
- flow('摔倒监测示例','15>17>12')
- flow('体征异常示例','15>18>42')
-}
-group='页面浏览'
-flow(tabletFlow?'平板首页':'首页',homeKey)
-if(tabletFlow)flow('首页分页','73>74>273')
-else flow('首页服务','10>11')
-const homeFlow=flows.find(f=>f.name===pages[homeKey])
 function drawFlow(message){
  historyGuide.refresh()
  if(!activeFlow)return
@@ -230,6 +34,7 @@ function drawFlow(message){
  const focus=row.children[position]
  row.scrollLeft=focus.offsetLeft-row.offsetLeft-(row.clientWidth-focus.clientWidth)/2
  $('#flowHint').textContent=message||hint||(nodes[position].tip?nodes[position].tip:'点击步骤可预览页面，具体操作在设备内完成。')
+ if(fullMode)fullWalk.native(activeFlow,position,message)
 }
 function followFlow(step,title){
  if(travel||!hasGuide()||(current.id==='1.5'&&activeFlow?.walk))return
@@ -278,14 +83,17 @@ function navigateFlow(flow,index){
  if(typeof win.visitStep!=='function')return
  if(flow===onboarding||flow===faceLogin||flow===phoneOnly){
   activeFlow=flow;position=index;drawFlow()
-  win.visitStep(flow.nodes[index].step);return
+  if(fullMode)travel=true
+  try{win.visitStep(flow.nodes[index].step)}finally{travel=false}
+  return
  }
  const prior=activeFlow
  const start=prior===flow&&index===position+1?index:0
  travel=true
  try{
+  if(fullMode&&!start&&prior?.name==='联系人视角'&&prior!==flow)win.document.querySelector('.previewExit')?.click()
   activeFlow=flow
-  if(current.id!=='1.6'&&!start)position=0
+  if((fullMode||current.id!=='1.6')&&!start)position=0
   for(let i=start;i<=index;i++){
    const from=flow.nodes[i-1]?.key
    const {key,label,control=key==='100'&&from==='117'?'照片优化':key==='12'&&from==='17'?'查看监控':entries[key]||label}=flow.nodes[i]
@@ -336,6 +144,14 @@ function navigateFlow(flow,index){
     if(['版本与更新','检查更新','音量','人脸追踪','AI水印','跌倒检测'].includes(key))describe(0,label,flow.hint||'检查当前版本，查看是否有可用更新。')
    }
    position=i
+   if(fullMode&&tabletFlow&&key==='待机相框'&&flow.name==='回看与新消息'){
+    // The live standby screen offers review only after a real delivery.
+    const original=flow.originalNodes
+    const available=doc.querySelector('button[aria-label="回看照片"]')||[...doc.querySelectorAll('main button')].some(b=>b.textContent.trim()==='回看照片')
+    flow.nodes=available?original:original.slice(0,-1)
+    flow.hint=available?flow.originalHint:'当前没有可回看的照片。可在「全量 → 跨端相框 → 回看与新消息」体验已有照片的操作。'
+    if(!available)break
+   }
   }
   drawFlow()
  }finally{travel=false}
@@ -396,6 +212,9 @@ function selectReleaseFlows(){
    f.nodes=flows.find(item=>item.name==='健康管理').nodes.slice()
    if(f.name!=='设备管理')f.nodes.push({key:'健康监测',label:'健康监测',control:'查看数据'})
    if(f.name==='设备管理')f.nodes.push({key:'设备管理',label:'设备管理'})
+  }
+  if(fullMode&&tabletFlow&&f.name==='可信知识'){
+   f.nodes=[f.nodes[0],{key:'74',label:pages[74]},{key:'273',label:pages[273]},...f.nodes.slice(1)]
   }
   if(current.id!=='1.5'&&(!fullMode||f.group==='电子相框'))continue
   if(f.group==='电子相框'){

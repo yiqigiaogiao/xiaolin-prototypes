@@ -7,8 +7,12 @@ const presenterLines=read('frame/presenter.json').trim()
 const voiceKeys=require('./frame/voice-check.cjs')(tour,JSON.parse(presenterLines))
 const photoStyle=read('frame/photo-tabs.css')+'\n'+read('frame/standby.css')
 const photoViews=read('frame/photo-talk.js')+'\n'+read('frame/photo-tabs.js')+'\n'+read('frame/album.js')+'\n'+read('frame/standby.js')
-const switchBar=product=>read('switch.html').replace('ENDPOINT',product)
+
 const versions=JSON.parse(read('versions.json'))
+const fullIndex=require('./full-index.cjs')(read,versions,tour)
+const fullWalk=read('full-walk.js').replace('FULL_INDEX',()=>JSON.stringify(fullIndex).replaceAll('<','\\u003c'))
+const switchBar=product=>read('switch.html').replace('ENDPOINT',product)
+ .replace('// FULL_WALK',()=>fullWalk).replace('/* FULL_STYLE */',()=>read('full-walk.css'))
 if(new Set(versions.map(v=>v.id)).size!==versions.length) throw Error('重复版本号')
 for(const product of ['app','tablet']){
  const {nodes,name,svg}=require("./login-paths.cjs")(product)
@@ -85,7 +89,7 @@ for(const product of ['app','tablet']){
   .replace('// FRAME_GUIDE',()=>read('walk15.js')+'\n'+read('history.js').replace('// WALK_CONTROLS',()=>read('walk-controls15.js'))+'\n'+basicPages+'\n'+photoViews+'\n'+read('frame/markers.js')+'\n'+read('frame/guide.js').replace('TOUR_DATA',()=>serialize(tour)).replace('// SCENES',()=>read('frame/scenes.js')+'\n'+read('frame/paths.js')+'\n'+read('frame/care.js')).replace('NARRATION_DATA',()=>read('frame/stories.json')))
   .replace('// PRESENTER',()=>read('frame/presenter.js').replace('PRESENTER_LINES',()=>presenterLines))
   .replace('// FLOW_DIAGRAMS',()=>read('frame/diagrams.js'))
-  .replace('<!--DOCK-->',()=>read('flow-dock.html').replaceAll('.walking',':is(.walking,.archive)')).replace('// FLOW_JS',()=>read('flow.js')).replace('<!--SCAN_GUIDE-->',()=>read('scan-guide.html')).replace('// PAGE_GUIDE',()=>read('page-guide.js')).replace('<div id="mobile">',()=>switchBar(product)+'<div id="mobile">')
+  .replace('<!--DOCK-->',()=>read('flow-dock.html').replaceAll('.walking',':is(.walking,.archive)')).replace('// FLOW_JS',()=>require('./flow-model.cjs').toString()+'\n'+read('flow.js')).replace('<!--SCAN_GUIDE-->',()=>read('scan-guide.html')).replace('// PAGE_GUIDE',()=>read('page-guide.js')).replace('<div id="mobile">',()=>switchBar(product)+'<div id="mobile">')
  fs.writeFileSync(path.join(out,'index.html'),shell.replace('DATA_HERE',()=>serialize(data)))
  if(process.argv.includes('--pages')){
   const folder=path.join('docs',product,'assets')

@@ -35,9 +35,8 @@ iframe{height:calc(100% - 46px)}#mobile{display:flex;height:46px;justify-content
 #catalog .changes a::after{content:' ›'}
 /* GUIDE_STYLE */
 
-#catalog .allEntry{display:flex;align-items:center;justify-content:space-between;background:#eaf3ff;color:#125bc8;border:1px solid #c6dfff;border-radius:12px;font-weight:700;padding:11px 14px;margin:0 0 12px;flex:none}
-#catalog .allEntry[aria-current]{background:#196ff2;color:white}
-#catalog .allEntry span{font-size:13px;font-weight:500}
+#catalog .allEntry{display:inline-flex;align-items:center;justify-content:center;background:#edf5ff;color:#125bc8;border:1px solid #bddaff;border-radius:9px;font-size:14px;font-weight:700;line-height:1;padding:0 15px;height:34px;margin:0 0 0 auto;flex:none}
+#catalog .allEntry[aria-current],#catalog .allEntry:hover{background:#196ff2;color:white}
 </style>
 <div id="mobile"><button onclick="showSide('catalog')">版本目录</button><b id="badge"></b><button onclick="openReleaseNotes()">页面说明</button></div>
 <iframe title="交互模拟器"></iframe>
@@ -46,7 +45,7 @@ iframe{height:calc(100% - 46px)}#mobile{display:flex;height:46px;justify-content
  <div id="walkScreen"></div>
  <div id="walkTools"></div>
 </section><div id="veil" onclick="dismiss()"></div>
-<aside id="catalog"><h2>版本目录<button class="close" aria-label="关闭目录" onclick="dismiss()">×</button></h2><a class="allEntry" href="?full=1">全量体验<span>进入首页 ›</span></a><nav></nav><small id="product"></small><button id="share">复制版本链接</button></aside>
+<aside id="catalog"><h2>版本目录<a class="allEntry" href="?full=1" title="连续走查 App、平板和后台">全量</a><button class="close" aria-label="关闭目录" onclick="dismiss()">×</button></h2><nav></nav><small id="product"></small><button id="share">复制版本链接</button></aside>
 <aside id="notes"><h2>页面说明<button id="noteToggle" type="button" role="switch" aria-label="显示编号" aria-checked="false" hidden>显示编号<span></span></button><button class="close" aria-label="关闭说明" onclick="dismiss()">×</button></h2><div id="details" aria-live="polite"></div></aside>
 <dialog id="frameMap" aria-labelledby="mapTitle">
  <div class="mapWindow">
@@ -132,32 +131,38 @@ function frameRehearsal(commands,receive,expand=false){
 }
 let generation=0
 const fullMode=new URLSearchParams(location.search).get('full')==='1'
+const demoPrefix=fullMode?'full:':''
 function hasGuide(){return Array.isArray(current.entries[data.product])}
 function catalogItem(v){
  const entries=v.entries[data.product]
  const names=v===current&&v.id==='1.5'?(data.product==='tablet'?['音视频通话']:['音视频通话','健康监测','添加设备','设备管理']):Array.isArray(entries)?entries:Object.keys(entries)
  const href=name=>(fullMode?location.pathname:'')+'#v'+v.id+'/'+encodeURIComponent(name)
  const date=v.updated?'更新于 '+v.updated:v.date
- const heading=(v===latest?'<em>最新</em>':'')+'<strong>V'+v.id+'</strong>'+v.title+'<br><time>'+date+'</time>'
- if(fullMode||current!==v)return '<a href="'+href(names[0])+'">'+heading+'</a>'
+ const badge=v===latest?'<em>最新</em>':''
+ const version='<strong>V'+v.id+'</strong>'
+ const updated='<time>'+date+'</time>'
+ if(fullMode||current!==v)return '<a href="'+href(names[0])+'">'+badge+version+v.title+'<br>'+updated+'</a>'
+ const diagram='<button type="button" id="openFrameMap" aria-haspopup="dialog" aria-controls="frameMap">'+
+   '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="2" width="6" height="5" rx="1"/><path d="M10 7v3M4 13v-3h12v3"/><rect x="1" y="13" width="6" height="5" rx="1"/><rect x="13" y="13" width="6" height="5" rx="1"/></svg>流程图</button>'
+ const card='<div class="releaseName" aria-current="true">'+
+  '<div class="releaseHeading">'+version+badge+'</div><span>'+v.title+'</span>'+updated+diagram+'</div>'
  const shortcuts='<div class="changes">'+names.map(t=>'<a href="'+href(t)+'">'+t+'</a>').join('')+'</div>'
  if(!v.overview){
   const changes=(k,label)=>'<details '+(data.product===k?'open':'')+'><summary>'+label+'</summary><ul>'+v[k].map(t=>'<li>'+t+'</li>').join('')+'</ul></details>'
-  return '<section class="currentRelease"><div class="releaseName"><button id="openFrameMap">流程图</button>'+heading+'</div><section><h3>本次更新</h3><p>'+v[data.product][0]+'</p></section><section><h3>各端变化</h3>'+changes('app','家人 App')+changes('tablet','小林平板')+'</section><section><h3>特色功能</h3>'+shortcuts+'</section></section>'
+  return '<section class="currentRelease">'+card+'<section><h3>本次更新</h3><p>'+v[data.product][0]+'</p></section><section><h3>各端变化</h3>'+changes('app','家人 App')+changes('tablet','小林平板')+'</section><section><h3>特色功能</h3>'+shortcuts+'</section></section>'
  }
  {
   const changes=(key,label)=>'<details><summary><b>'+label+'</b>'+v.scope[key]+'</summary><ul>'+
    v[key].map(text=>'<li>'+text+'</li>').join('')+'</ul></details>'
   const highlights=v.highlights.map(({title,text})=>'<p><b>'+title+'</b>'+text+'</p>').join('')
-  const diagram=v.id==='1.6'?'<button type="button" id="openFrameMap" aria-haspopup="dialog" aria-controls="frameMap">'+
-   '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="2" width="6" height="5" rx="1"/><path d="M10 7v3M4 13v-3h12v3"/><rect x="1" y="13" width="6" height="5" rx="1"/><rect x="13" y="13" width="6" height="5" rx="1"/></svg>流程图</button>':''
-  return '<section class="currentRelease"><div class="releaseName" aria-current="true">'+diagram+heading+'</div>'+
+  return '<section class="currentRelease">'+card+
    '<section><h3>本次更新</h3><p>'+v.overview+'</p></section>'+
    '<section><h3>各端变化</h3>'+changes('app','家人 App')+changes('tablet','小林平板')+'</section>'+
    '<section><h3>特色功能</h3>'+highlights+'</section></section>'
  }
 }
 function showEntry(win){
+ if(fullMode&&fullWalk.start())return
  if(fullMode&&!location.hash.split('/')[1]){
   navigateFlow(homeFlow,0)
   return
@@ -177,6 +182,7 @@ function showEntry(win){
  }
 }
 async function render(){
+ if(fullMode)fullWalk.suspend()
  $('#frameMap').close()
  historyGuide.stop()
  frameGuide.leave()
@@ -224,6 +230,11 @@ async function render(){
   if(token!==generation||frame.contentDocument.querySelector('main')?.dataset.render!==String(token))return
   frame.onload=null
   if(!historyGuide.start(frame.contentWindow))showEntry(frame.contentWindow)
+ }
+ // Scope only the rendered copy. Cached release screens and their storage keys stay intact.
+ if(fullMode){
+  screen=screen.replace(/'(xiaolin-v14-demo-2|xl-defaults|xl-frame(?:16|-read|-standby|-likes):)'/g,"'"+demoPrefix+"$1'")
+   .replace('/?careRelay=1','/?careRelay=1&full=1')
  }
  if(!hasGuide())screen=screen.replace('page=n;', 'page=n;document.querySelector("main").dataset.board=n;')
  screen=screen.replace('<main','<main data-render="'+token+'"')
@@ -275,12 +286,12 @@ $('#share').onclick=async function(){
 }
 window.onhashchange=render
 window.onkeydown=e=>{if(e.key==='Escape')dismiss()}
-if(location.port==='8788'&&location.search==='?careRelay=1'&&parent!==window){
+if(location.port==='8788'&&new URLSearchParams(location.search).get('careRelay')==='1'&&parent!==window){
  const admin=new URL(document.referrer||location.href).port==='8787'
- const origin='http://'+location.hostname+(admin?':8787':':8789'),key='xiaolin-v14-demo-2'
+ const origin='http://'+location.hostname+(admin?':8787':':8789'),key=demoPrefix+'xiaolin-v14-demo-2'
  // The local tablet and App run on separate ports. Relay only frame events.
  if(!admin){
-  const frameKey=k=>typeof k==='string'&&k.startsWith('xl-frame16:')
+  const frameKey=k=>typeof k==='string'&&k.startsWith(demoPrefix+'xl-frame16:')
   const forward=k=>parent.postMessage({frameKey:k,value:localStorage.getItem(k)},origin)
   addEventListener('storage',e=>{if(frameKey(e.key))forward(e.key)})
   addEventListener('message',e=>{
@@ -294,11 +305,11 @@ if(location.port==='8788'&&location.search==='?careRelay=1'&&parent!==window){
   const data=localStorage.getItem(key)
   if(!admin)return parent.postMessage(data,origin)
   const people=JSON.parse(data||'null')?.people.map(({name,phone,limits})=>({name,phone,limits}))
-  parent.postMessage({people,defaults:localStorage.getItem('xl-defaults')},origin)
+  parent.postMessage({people,defaults:localStorage.getItem(demoPrefix+'xl-defaults')},origin)
  }
  window.addEventListener('storage',e=>{if(e.key===key)send()})
  window.addEventListener('message',e=>{
- if(e.origin===origin&&e.source===parent&&typeof e.data==='string')localStorage.setItem(admin?'xl-defaults':key,e.data)
+ if(e.origin===origin&&e.source===parent&&typeof e.data==='string')localStorage.setItem(admin?demoPrefix+'xl-defaults':key,e.data)
  })
  send()
 }else render()

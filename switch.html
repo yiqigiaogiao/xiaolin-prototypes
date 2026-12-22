@@ -21,6 +21,7 @@
 @media(max-width:340px){#xl-switch~#mobile{gap:0}#xl-switch~#mobile button{padding:0 3px}}
 .adminFull{display:inline-flex;align-items:center;justify-content:center;color:#1264d3;background:#edf5ff;border:1px solid #bddaff;border-radius:6px;padding:0 12px;height:32px;white-space:nowrap;font-size:14px;font-weight:600;text-decoration:none}
 .adminFull[aria-current],.adminFull:hover{color:white;background:#196ff2}
+/* FULL_STYLE */
 </style>
 <div id="xl-switch" role="navigation" aria-label="小林页面切换" data-end="ENDPOINT">
 <a data-to="admin">后台</a><a data-to="tablet">平板</a><a data-to="app">安卓</a>
@@ -38,11 +39,14 @@
   if(full)url.searchParams.set('full','1')
   link.href=url.href
  }
+ if(full){
+  // FULL_WALK
+ }
  if(bar.dataset.end!=='admin')return
  document.addEventListener('DOMContentLoaded',()=>{
   const entry=document.createElement('a')
   entry.href='./?full=1'
-  entry.textContent='全量体验'
+  entry.textContent='全量'
   entry.className='adminFull'
   document.querySelector('.archive-box').before(entry)
   if(!full)return
@@ -59,7 +63,7 @@
   document.querySelector('.archive-item').addEventListener('click',()=>location.assign('./'))
   if(document.querySelector('.wrap .grid a.card')){
    document.querySelector('.wrap h1').textContent='后台全量体验'
-   document.querySelector('.wrap .sub').textContent='选择下方功能进入管理页面，点击顶部「全量体验」返回此目录。'
+   document.querySelector('.wrap .sub').textContent='选择下方功能进入管理页面，点击「全量」可切换三端场景。'
   }
   document.addEventListener('click',e=>{
    const a=e.target.closest('a[href]')
