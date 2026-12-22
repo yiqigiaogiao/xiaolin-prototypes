@@ -16,6 +16,7 @@ const historyGuide=(()=>{
  $('#notes').prepend(pm)
  // WALK_CONTROLS
  function stop(){
+  if(activeFlow?.walk){activeFlow=null;position=0;$('.flowHead input').value=''}
   scope15.selectedIndex=0
   scope15.remove()
   admin15.remove()
@@ -31,6 +32,7 @@ const historyGuide=(()=>{
   speak.textContent='开始讲解'
  }
  function reset(){
+  document.body.classList.toggle('walk15',current.id==='1.5')
   const old=current.id!=='1.6'
   document.body.classList.toggle('archive',old)
   $('#chapters').replaceChildren()

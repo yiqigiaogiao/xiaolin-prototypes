@@ -232,7 +232,7 @@ function drawFlow(message){
  $('#flowHint').textContent=message||hint||(nodes[position].tip?nodes[position].tip:'点击步骤可预览页面，具体操作在设备内完成。')
 }
 function followFlow(step,title){
- if(travel||!hasGuide()||activeFlow?.walk)return
+ if(travel||!hasGuide()||(current.id==='1.5'&&activeFlow?.walk))return
  if(step||title==='扫码绑定小林'){
   activeFlow=step===8||step===9?faceLogin:onboarding;position=Math.max(0,activeFlow.nodes.findIndex(n=>n.step===step))
   drawFlow()
@@ -268,7 +268,7 @@ function parentHardwareNote(type){
  describe(0,'添加'+type,tabletFlow?'核对设备类型和编号，点击添加并连接。':'核对设备编号完成绑定，再到平板连接硬件。')
 }
 function navigateFlow(flow,index){
- if(flow?.walk)return historyGuide.walk(flow,index)
+ if(current.id==='1.5'&&flow?.walk)return historyGuide.walk(flow,index)
  if(frameGuide.active())frameGuide.leave()
  if(!flow?.nodes[index]||flow.contextOnly)return
  const win=$('iframe').contentWindow
@@ -380,7 +380,7 @@ function selectReleaseFlows(){
   }
   f.originalHint??=f.hint
   f.hint=f.originalHint
-  if(current.id==='1.6'&&tabletFlow&&['健康监测','健康数据与同步','设备管理'].includes(f.name)){
+  if(['1.4','1.6'].includes(current.id)&&tabletFlow&&['健康监测','健康数据与同步','设备管理'].includes(f.name)){
    f.nodes=flows.find(item=>item.name==='健康管理').nodes.slice()
    if(f.name!=='设备管理')f.nodes.push({key:'健康监测',label:'健康监测',control:'查看数据'})
    if(f.name==='设备管理')f.nodes.push({key:'设备管理',label:'设备管理'})
@@ -411,7 +411,7 @@ function selectReleaseFlows(){
 }
 function tagVersion(el,f){
  delete el.dataset.version
- if(f.walk||current.features[data.product].includes(f.name)){
+ if((current.id==='1.5'&&f.walk)||current.features[data.product].includes(f.name)){
   el.dataset.version='V'+current.id
   if(el.tagName==='BUTTON')el.setAttribute('aria-label',el.textContent)
  }
@@ -428,7 +428,7 @@ function watchWalkthrough(){
   box.append(row)
  }
  const link=document.createElement('a')
- link.href='../'+peer+'/#v1.6/'+encodeURIComponent(target)
+ link.href='../'+peer+'/#v1.4/'+encodeURIComponent(target)
  link.target='_blank';link.rel='noopener'
  link.textContent='打开'+(tabletFlow?' App ':'平板')+target+' ↗'
  box.append(link)

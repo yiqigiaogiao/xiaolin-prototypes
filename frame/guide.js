@@ -892,11 +892,6 @@ const frameGuide=(()=>{
   tools.replaceChildren()
   tool('重置本场景',()=>startTrack(lane))
   tool('双端联动',live)
-  const healthEntry=tabletFlow?'健康管理':'健康监测'
-  tool(healthEntry,()=>{
-   history.replaceState(null,'','#v1.6/'+encodeURIComponent(healthEntry))
-   enterFeature(flows.find(f=>f.name===healthEntry))
-  })
   drawBottom()
   if(id==='T09'&&state.empty)scenario('收到新照片',()=>jump('T03'))
   if(isPhotoDetail()||id==='T42'||id==='T02')scenario(standbyTalk.label,requestTalk)

@@ -135,7 +135,7 @@ const fullMode=new URLSearchParams(location.search).get('full')==='1'
 function hasGuide(){return Array.isArray(current.entries[data.product])}
 function catalogItem(v){
  const entries=v.entries[data.product]
- const names=v.id==='1.5'?(data.product==='tablet'?['音视频通话']:['音视频通话','健康监测','添加设备','设备管理']):Array.isArray(entries)?entries:Object.keys(entries)
+ const names=v===current&&v.id==='1.5'?(data.product==='tablet'?['音视频通话']:['音视频通话','健康监测','添加设备','设备管理']):Array.isArray(entries)?entries:Object.keys(entries)
  const href=name=>(fullMode?location.pathname:'')+'#v'+v.id+'/'+encodeURIComponent(name)
  const date=v.updated?'更新于 '+v.updated:v.date
  const heading=(v===latest?'<em>最新</em>':'')+'<strong>V'+v.id+'</strong>'+v.title+'<br><time>'+date+'</time>'
@@ -154,7 +154,7 @@ function catalogItem(v){
   return '<section class="currentRelease"><div class="releaseName" aria-current="true">'+diagram+heading+'</div>'+
    '<section><h3>本次更新</h3><p>'+v.overview+'</p></section>'+
    '<section><h3>各端变化</h3>'+changes('app','家人 App')+changes('tablet','小林平板')+'</section>'+
-   '<section><h3>特色功能</h3>'+shortcuts+highlights+'</section></section>'
+   '<section><h3>特色功能</h3>'+highlights+'</section></section>'
  }
 }
 function showEntry(win){
