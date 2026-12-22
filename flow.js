@@ -267,6 +267,7 @@ const timedBoards=new Set(['96','117','121','209','210','214'])
 function parentHardwareNote(type){
  describe(0,'添加'+type,tabletFlow?'核对设备类型和编号，点击添加并连接。':'核对设备编号完成绑定，再到平板连接硬件。')
 }
+function previewBluetooth(){return travel}
 function navigateFlow(flow,index){
  if(current.id==='1.5'&&flow?.walk)return historyGuide.walk(flow,index)
  if(frameGuide.active())frameGuide.leave()
@@ -293,7 +294,7 @@ function navigateFlow(flow,index){
     const options=[...doc.querySelectorAll('.pick17[aria-pressed=false]')]
     if(!doc.querySelector('.pick17[aria-pressed=true]'))options.slice(0,2).forEach(b=>b.click())
    }
-   if(pages[key]&&(!i||tabletFlow&&(timedBoards.has(key)||['106','107','108'].includes(key)))){
+   if(control==='btResult'){doc.querySelector('#care')?.onfound?.()}else if(pages[key]&&(!i||tabletFlow&&(timedBoards.has(key)||['106','107','108'].includes(key)))){
     win.previewBoard(Number(key),i===0)
    }else if(control==='pickHardware'&&(fullMode||current.id==='1.5')&&!tabletFlow){
     const item=doc.querySelector('button[aria-label="'+key+'"]')
@@ -347,6 +348,7 @@ function enterFeature(f){
    const entry={'舌诊':'208','舌形与舌质对照':'215','健康关注与调理建议':'223','照片预览与优化':'117','个人资料与体征阈值':'用户信息','体征阈值':'86','用户管理':'用户信息','音色管理':'音色管理','设置默认用户':'用户管理','添加联系人':'添加紧急联系人','切换登录用户':'手机号登录','编辑与删除提醒':'编辑提醒','提醒确认状态':'待确认','录制声音':'录制声音','管理自定义音色':'管理','导入或录制音频':'自定义音色克隆','日常与呼救通话':'呼叫记录','联系人权限与关联':'编辑联系人','联系人关联管理':'编辑联系人','原视频播放':'109'}
    const key=entry[f.name]
    if(key&&f.nodes.some(n=>n.key===key))at=f.nodes.findIndex(n=>n.key===key)
+   if(f.name==='添加并连接硬件'&&f.nodes[2]?.key==='蓝牙添加')at=2
    if(at<0)at=f.nodes.length-1
    if(['联系人视角','多方通话','语音通话','视频通话'].includes(f.name))at=Math.max(0,f.nodes.findIndex(n=>['联系人详情','选择通话方式','选择联系人',f.name].includes(n.label)))
    if((fullMode||current.id==='1.5')&&['视频通话','语音通话'].includes(f.name))at=f.nodes.findIndex(n=>n.label===f.name)
@@ -380,6 +382,16 @@ function selectReleaseFlows(){
   }
   f.originalHint??=f.hint
   f.hint=f.originalHint
+  if(['1.4','1.6'].includes(current.id)&&tabletFlow&&f.name==='添加并连接硬件'){
+   f.nodes=[...flows.find(x=>x.name==='健康管理').nodes,
+    {key:'蓝牙添加',label:'蓝牙添加',control:'＋ 添加设备'},
+    {key:'正在搜索',label:'正在搜索',control:'搜索附近设备'},
+    {key:'附近的设备',label:'附近的设备',control:'btResult'},
+    {key:'确认配对',label:'确认配对',control:'选择设备'},
+    {key:'正在配对',label:'正在配对',control:'确认配对'},
+    {key:'连接成功',label:'连接成功',control:'btResult'}]
+   f.hint='平板搜索附近设备，核对编号后确认蓝牙配对。底部步骤仅预览，实际添加请在设备内操作。'
+  }
   if(['1.4','1.6'].includes(current.id)&&tabletFlow&&['健康监测','健康数据与同步','设备管理'].includes(f.name)){
    f.nodes=flows.find(item=>item.name==='健康管理').nodes.slice()
    if(f.name!=='设备管理')f.nodes.push({key:'健康监测',label:'健康监测',control:'查看数据'})
@@ -421,7 +433,7 @@ function watchWalkthrough(){
  box.className='watchGuide'
  const peer=tabletFlow?'app':'tablet'
  const target=tabletFlow?'健康监测':'健康管理'
- const steps=['App · 智能硬件管理绑定手表','平板 · 健康管理选择同一被看护人的手表','待连接 → 蓝牙连接 → 连接手表','已连接 → 同步数据','App · 健康监测查看相同指标和日期']
+ const steps=['平板 · 健康管理 → 添加设备 → 搜索附近设备','选择手表 → 核对编号和被看护人 → 确认配对','若 App 已绑定，直接在健康管理选择该手表 → 蓝牙连接','连接成功 → 查看数据 → 同步数据','App · 健康监测查看相同指标和日期']
  for(const [i,text] of steps.entries()){
   const row=document.createElement('p')
   row.textContent=(i+1)+'　'+text

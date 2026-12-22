@@ -30,7 +30,7 @@ for(const product of ['app','tablet']){
    .replace('// TABLET_LOGIN',()=>product==='tablet'?read('tablet/login.js'):'').replace('FLOW_SVG',()=>svg)
   const code=['/*'+read('vendor/qrcode.LICENSE.txt')+'*/',read('vendor/qrcode.js'),
    read('access-v1.4.js'),read('reference-v1.4.js'),read('health-monitor.js'),
-   product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'',['1.4','1.6'].includes(v.id)?read('watch.js'):'',setup,...(revised?[read('walk-device15.js'),read('calls17.js')
+   product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'',['1.4','1.6'].includes(v.id)?read('watch.js')+(product==='tablet'?'\n'+read('bluetooth.js'):''):'',setup,...(revised?[read('walk-device15.js'),read('calls17.js')
     .replace('function renderCall17(x){','function renderCall17(x){if(window.walk15.active)call15=x;')
     .replace('}else callTimer=setTimeout','}else if(!window.walk15.active||window.walk15.free)callTimer=setTimeout'),product==='app'?read('devices17.js'):'']:[])].join('\n')
   // Combine the latest interactive modules without changing archived release behavior.
