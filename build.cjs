@@ -124,7 +124,38 @@ for(const product of ['app','tablet']){
    fs.writeFileSync(path.join(folder,name),template)
    online.screens[v.id]='./assets/'+name
   }
-  fs.writeFileSync(path.join('docs',product,'index.html'),shell.replace('DATA_HERE',()=>serialize(online)))
+  // Start the selected release while the browser is still streaming the shell.
+  // Use one URL for art shared between the device and the guided preview.
+  if(product==='app'){
+   online.guide.home1=online.pics[10]
+   online.guide.home2=online.pics[11]
+  }
+  const home=product==='app'?online.pics[10]:online.pics.family67[1]
+  const early=`<script>
+  (()=>{
+   const q=new URLSearchParams(location.search)
+   if(q.has('careRelay'))return
+   const screens=${serialize(online.screens)},latest=${serialize(versions[0].id)}
+   const full=q.get('full')==='1',id=full?latest:location.hash.split('/')[0].slice(2)
+   const preload=(href,as,priority)=>{
+    const link=document.createElement('link')
+    link.rel='preload';link.as=as;link.href=href;link.fetchPriority=priority
+    if(as==='fetch')link.crossOrigin='anonymous'
+    document.head.append(link)
+   }
+   const version=Object.hasOwn(screens,id)?id:latest
+   preload(screens[version],'fetch','high')
+   const images=new Set([${serialize(home)}])
+   if(!full&&version==='1.6'&&!location.hash.includes('/')){
+    images.add(${serialize(online.guide.home1)})
+    images.add(${serialize(online.guide.home2)})
+    images.add(${serialize(online.guide.A02)})
+   }
+   for(const img of images)preload(img,'image',img===${serialize(online.guide.home1)}||full?'high':'auto')
+   preload(${serialize(online.guide.presenter)},'image','low')
+  })()
+  </script>`
+  fs.writeFileSync(path.join('docs',product,'index.html'),shell.replace('<title>',()=>early+'<title>').replace('DATA_HERE',()=>serialize(online)))
  }
 }
 fs.cpSync('admin','dist/admin',{recursive:true})

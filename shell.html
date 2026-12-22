@@ -130,6 +130,18 @@ function frameRehearsal(commands,receive,expand=false){
  return section
 }
 let generation=0
+// Share in-flight requests when several deep links select the same release.
+const loadingScreens=new Map()
+function loadScreen(id,url){
+ if(!loadingScreens.has(id)){
+  const request=fetch(url,{priority:'high'}).then(response=>{
+   if(!response.ok)throw Error(response.status)
+   return response.text()
+  }).then(html=>data.screens[id]=html).finally(()=>loadingScreens.delete(id))
+  loadingScreens.set(id,request)
+ }
+ return loadingScreens.get(id)
+}
 const fullMode=new URLSearchParams(location.search).get('full')==='1'
 const demoPrefix=fullMode?'full:':''
 function hasGuide(){return Array.isArray(current.entries[data.product])}
@@ -215,20 +227,19 @@ async function render(){
  let screen=data.screens[id]
  if(screen.startsWith('./assets/')){
   try{
-   const response=await fetch(screen)
-   if(!response.ok)throw Error(response.status)
-   screen=await response.text()
-   data.screens[id]=screen
+   screen=await loadScreen(id,screen)
   }catch{
-   if(current.id===id)$('iframe').srcdoc='<p>版本加载失败，请刷新后重试。</p>'
+   if(token===generation)$('iframe').srcdoc='<p>版本加载失败，请刷新后重试。</p>'
    return
   }
  }
  if(token!==generation)return
  const frame=$('iframe')
+ // The product scripts are synchronous. Open the requested route before home artwork finishes.
  frame.onload=()=>{
   if(token!==generation||frame.contentDocument.querySelector('main')?.dataset.render!==String(token))return
   frame.onload=null
+  frame.contentDocument.addEventListener('pointerdown',hideMenu,true)
   if(!historyGuide.start(frame.contentWindow))showEntry(frame.contentWindow)
  }
  // Scope only the rendered copy. Cached release screens and their storage keys stay intact.
@@ -237,8 +248,8 @@ async function render(){
    .replace('/?careRelay=1','/?careRelay=1&full=1')
  }
  if(!hasGuide())screen=screen.replace('page=n;', 'page=n;document.querySelector("main").dataset.board=n;')
- screen=screen.replace('<main','<main data-render="'+token+'"')
- $('iframe').srcdoc=screen.replace('ASSETS',()=>JSON.stringify(data.pics)).replace('<main','<style>body{background:transparent}</style><main')
+ const start='<script>document.addEventListener("DOMContentLoaded",()=>frameElement.onload?.(),{once:true})<\/script>'
+ frame.srcdoc=screen.replace('<main','<style>body{background:transparent}</style><main data-render="'+token+'"').replace('</html>',start+'</html>').replace('ASSETS',()=>JSON.stringify(data.pics))
 }
 $('nav').onclick=e=>{const link=e.target.closest('a');if(link){dismiss();if(link.search===location.search&&link.hash===location.hash){e.preventDefault();render()}}}
 

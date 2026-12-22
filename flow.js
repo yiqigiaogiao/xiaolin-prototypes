@@ -351,4 +351,3 @@ $('#flowNext').onclick=()=>{
 }
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#dock'))hideMenu()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideMenu()})
-$('iframe').addEventListener('load',()=>{$('iframe').contentDocument?.addEventListener('pointerdown',hideMenu,true)})
