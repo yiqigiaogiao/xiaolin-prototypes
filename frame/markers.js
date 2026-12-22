@@ -155,6 +155,8 @@ const pageMarkers=(()=>{
    if(el){
     liveRules(title,add,el)
    }else if(root.querySelector('.watchView')){
+    add('.healthDevice','健康设备','选择手表、血压计等设备，查看该设备的测量数据。')
+    add('.healthDevices article button[title]','蓝牙连接','核对手表后连接或断开，历史数据保留。')
     add('.watchSource,.paperPicker','数据来源','切换手表只查看当前被看护人的记录。已解绑的设备仍可查询历史。')
     add('.watchActions button','蓝牙连接','核对手表和被看护人，再连接或断开。')
     add('.syncNow','同步数据','从已连接的手表同步数据，两端显示同一批记录。')
@@ -162,7 +164,7 @@ const pageMarkers=(()=>{
     add('.watchTabs','切换指标','血氧、血压、心率、步数、热量和距离共用当前日期。')
     add('.moreWatch','测量记录','查看当前设备、指标和日期下的测量值。')
    }else if(!root.querySelector('#care')){
-    add('.watchEntry','健康管理','在首页第一排中间打开，查看登录人的手表数据并管理蓝牙连接。')
+    add('.watchEntry','健康管理','在首页第一排中间打开，先选择健康设备，再查看数据或管理手表蓝牙连接。')
     add('.knowledgeTile','可信知识','在第三屏选择主题并查看解答。')
     add('.wardPicker','当前家人','在首页选择接收人，翻页保留选择。分享页面只显示这位家人。')
     if(!el&&root.querySelector('.basicPager'))add('button[aria-label="消息"]','消息提醒','家人有新回复时显示红点。点「消息 → 相框互动」查看，仅打开对应组后清除该组提醒。')

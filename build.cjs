@@ -15,6 +15,7 @@ for(const product of ['app','tablet']){
  const data={product,loginSteps:nodes,loginName:name,flow:svg,versions,pics:JSON.parse(read(product+'/pictures.json')),screens:{}}
  if(product==='tablet'){
   const boards=JSON.parse(read('app/pictures.json'))
+  data.pics.healthDevices=boards[55]
   for(const id of [41,44,45,50,53,54])data.pics['monitor'+id]=boards[id]
  }
  Object.assign(data.pics,JSON.parse(read(product+'/boards17.json')))

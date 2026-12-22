@@ -174,7 +174,7 @@ if(tabletFlow){
 }
 if(tabletFlow){
  group='硬件与健康'
- flow('健康管理','73>健康管理','查看当前登录用户的手表数据，点击同步数据刷新。')
+ flow('健康管理','73>健康管理','选择已绑定的健康设备后查看数据，手表使用蓝牙连接。')
  flow('蓝牙连接','73>健康管理>蓝牙连接','确认手表后连接或断开，取消则保持原状态。')
 }
 group='电子相框'
@@ -381,6 +381,7 @@ function selectReleaseFlows(){
   f.hint=f.originalHint
   if(current.id==='1.6'&&tabletFlow&&['健康监测','健康数据与同步','设备管理'].includes(f.name)){
    f.nodes=flows.find(item=>item.name==='健康管理').nodes.slice()
+   if(f.name!=='设备管理')f.nodes.push({key:'健康监测',label:'健康监测',control:'查看数据'})
    if(f.name==='设备管理')f.nodes.push({key:'设备管理',label:'设备管理'})
   }
   if(current.id!=='1.5'&&(!fullMode||f.group==='电子相框'))continue

@@ -40,9 +40,76 @@ function watchHome(b,n){
  if(!entry)return
  entry.title='健康管理'
  entry.setAttribute('aria-label',entry.title)
- entry.onclick=()=>health()
+ entry.onclick=healthDevices
  entry.className='watchEntry'
  entry.innerHTML='<svg viewBox="0 0 80 70" aria-hidden="true"><defs><linearGradient id="pulseColor" x2="0" y2="1"><stop stop-color="#44dcb4"/><stop offset="1" stop-color="#009c80"/></linearGradient></defs><path fill="url(#pulseColor)" d="M40 65C31 58 6 41 6 23a18 18 0 0 1 34-8 18 18 0 0 1 34 8c0 18-25 35-34 42"/><path d="M14 32h14l6-13 10 27 6-14h16" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>健康管理</span>'
+}
+function healthDevices(){
+ const p=person()
+ if(!pad||!p)return users()
+ close()
+ route=repaint
+ const list=document.createElement('section')
+ list.className='artboard watchView healthDevices'
+ list.onrefresh=healthDevices
+ list.onpointerdown=list.onpointerup=e=>e.stopPropagation()
+ root.append(list)
+ const devices=p.hw.filter(s=>measures(s).length)
+ const manage=()=>hardware(healthDevices)
+ const add=()=>hardwareForm('智能手表',p,healthDevices,healthDevices)
+ function button(label,run,cls=''){
+  const b=document.createElement('button')
+  b.textContent=label;b.className=cls;b.onclick=run
+  return b
+ }
+ const header=document.createElement('header')
+ const arrow=button('‹',repaint)
+ arrow.setAttribute('aria-label','返回上级')
+ header.append(arrow,'健康管理',button('设备管理',manage))
+ const row=document.createElement('div')
+ row.className='healthOwner'
+ row.append(p.name+'的健康设备',button('＋ 添加设备',add))
+ list.append(header,row)
+ for(const s of devices){
+  const kind=s.split(' ')[0],h=instrument(p,s),connected=online(p,s)
+  const card=document.createElement('article')
+  const open=()=>monitor(p,s,healthDevices,measures(s)[0])
+  const main=button('',open,'healthDevice')
+  main.setAttribute('aria-label',s)
+  const photo=document.createElement('span')
+  photo.className='devicePhoto'
+  const y={'智能手表':243,'血氧仪':372,'血压计':503}[kind]
+  if(y){
+   photo.style.backgroundImage='url("'+pics.healthDevices+'")'
+   photo.style.backgroundPosition='-'+(29/3.75)+'cqw -'+y/3.75+'cqw'
+  }else photo.textContent=kind==='体温计'?'°C':'血糖'
+  const text=document.createElement('span')
+  const label=document.createElement('strong')
+  label.textContent=h.alias||s
+  const status=document.createElement('small')
+  status.textContent=(isWatch(s)?'蓝牙':'')+(connected?'已连接':'待连接')
+  status.className=connected?'connected':''
+  const hint=document.createElement('small')
+  hint.textContent=measures(s).map(i=>metrics[i][0]).slice(0,3).join('、')+(isWatch(s)?'等 6 项':'')
+  text.append(label,status,hint)
+  main.append(photo,text,'›')
+  const actions=document.createElement('div')
+  if(isWatch(s)){
+   const bt=button('蓝牙连接',()=>watchBluetooth(p,s,healthDevices))
+   bt.title=connected?'管理蓝牙连接':'连接手表'
+   actions.append(bt)
+  }else if(!connected)actions.append(button('连接设备',()=>connect(s,healthDevices)))
+  actions.append(button('查看数据',open))
+  card.append(main,actions)
+  list.append(card)
+ }
+ if(!devices.length){
+  const empty=document.createElement('p')
+  empty.textContent='暂无健康设备，请先添加设备。'
+  list.append(empty)
+ }
+ parent.describe(0,'健康管理','选择当前登录人的手表、血压计等设备，查看各自的测量记录。|手表连接|点击「蓝牙连接」核对手表，连接后进入「查看数据」同步。断开蓝牙仍可查看历史。|数据说明|没有测量记录的日期使用示例数据。网页演示连接流程，不访问真实蓝牙。')
+ parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
 }
 function watchBluetooth(p,s,back){
  if(!pad||p!==person()||!p.hw.includes(s))return back()
@@ -54,8 +121,7 @@ function watchBluetooth(p,s,back){
    if(person()!==p||!p.hw.includes(s))return repaint()
    const h=instrument(p,s)
    h.robot=connected?null:p.dev
-   if(!connected&&!h.rows.length)syncMeasurement(p,s)
-   else save()
+   save()
    back()
    say(connected?'已断开连接':'手表已连接')
   })+btn('取消',back,'wide'),back)
@@ -65,19 +131,29 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  if(!p||p.dev!==current()?.id||!allowed('health',p))return originalMonitor(p,selected,prev,k,day,expanded)
  const devices=[...new Set([...p.hw,...Object.keys(p.instruments||{}).filter(s=>instrument(p,s).rows.length)])].filter(s=>measures(s).length)
  const s=devices.includes(selected)?selected:p.hw.find(isWatch)||devices[0]
- if(s&&!isWatch(s))return originalMonitor(p,s,prev,k,day,expanded)
- if(k>5)k=0
+ const keys=s?measures(s):[0,1,2,3,4,5]
+ if(!keys.includes(k))k=keys[0]
  selectedDevice=s
  const refresh=(metric=k,offset=day,open=false)=>monitor(p,s,prev,metric,offset,open)
  const bound=s&&p.hw.includes(s),connected=bound&&online(p,s)
  const [name,unit]=metrics[k]
- const title=pad?'健康管理':'健康监测'
+ const title='健康监测'
  const now=new Date()
  const dateAt=i=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+i)
  const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
  const date=iso(dateAt(day))
  const rows=s?watchRows(p,s).filter(r=>r.values[k]!=null&&(r.time.startsWith('今天')?day===0:iso(new Date(r.time))===date)):[]
- const sample=rows[0]?.example
+ if(bound&&!rows.length){
+  for(const [time,values] of watchExample){
+   rows.push({time:date+' '+time,values:[...values,'36.5','5.2'],example:true})
+  }
+ }
+ // Vary the latest example by calendar day, consistently on both clients.
+ if(day&&rows[0]?.example){
+  const i=Math.abs(Math.round(Date.parse(date)/86400000))%7
+  const steps=4630+178*i
+  rows[0].values=[96+i%4,(118+i)+'/'+(74+i),71+i,steps,154+7*i,(steps*.0007).toFixed(2),(36.3+i*.1).toFixed(1),(5.1+i*.1).toFixed(1)]
+ }
  const back=expanded?()=>refresh():prev
  close()
  route=back
@@ -114,7 +190,8 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  if(pad){
   const bar=block('div','watchActions')
   if(bound){
-   bar.append(button('蓝牙连接',()=>watchBluetooth(p,s,()=>refresh())))
+   if(isWatch(s))bar.append(button('蓝牙连接',()=>watchBluetooth(p,s,()=>refresh())))
+   else if(!connected)bar.append(button('连接设备',()=>connect(s,()=>refresh())))
    if(connected)bar.append(button('同步数据',()=>{
     syncMeasurement(p,s);refresh(k,0);say('已同步手表数据')
    },'syncNow'))
@@ -135,23 +212,24 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  const label=document.createElement('label')
  label.textContent=date.slice(5);label.append(picker);dates.append(label)
  const tabs=block('nav','watchTabs')
- metrics.slice(0,6).forEach(([text],i)=>{
+ keys.forEach(i=>{
+  const text=metrics[i][0]
   const tab=button(i===4?'热量':text,()=>refresh(i))
   tab.setAttribute('aria-label',text);tab.setAttribute('aria-pressed',i===k);tabs.append(tab)
  })
  const time=r=>r.time.split(' ').pop()
  const latest=rows[0]?.values[k]
- parent.describe(0,expanded?name+'记录':pad?title:'健康监测 · '+name,
+ parent.describe(0,expanded?name+'记录':'健康监测 · '+name,
   '按被看护人、手表和日期查看六项数据。'+(pad?'在「蓝牙连接」确认手表，连接后点「同步数据」。':'手表通过小林平板同步。')+
   '|当前数据|'+(rows.length?name+' · 最近测量 '+time(rows[0])+' · '+latest+' '+unit:'该日期暂无记录。')+
-  '|数据来源|当前为'+p.name+' · '+s+'。已绑定的手表当天没有测量时展示设计稿示例。新增同步后按本地记录绘制，双端请使用同一浏览器。')
+  '|数据来源|当前为'+p.name+' · '+s+'。已绑定设备在所选日期没有记录时展示示例数据。新增同步后按本地记录绘制，双端请使用同一浏览器。')
  parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
  if(!rows.length){
   block('section','watchCard emptyWatch','<b>'+name+'</b><p>'+(s?'当日暂无测量记录':'暂无健康设备')+'</p>')
   return
  }
  // Position controls in the original 375-point PDF coordinate system.
- if(sample&&!expanded){
+ if(isWatch(s)&&!expanded){
   el.classList.add('watchPaper')
   const paper=block('div','paperBoard')
   const img=document.createElement('img')
@@ -190,6 +268,40 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
    place(stamp,102,recordY-5,97,32)
    hit('查看测量记录',()=>refresh(k,day,true),240,recordY-17,120,54)
   }else hit('查看测量记录',()=>refresh(k,day,true),16,510,343,70)
+  // Keep the PDF header, chart and card geometry for every day, including sync days.
+  function valueBox(text,cls,x,y,w,h){
+   const field=document.createElement('span')
+   field.className='paperField '+cls
+   field.textContent=text
+   place(field,x,y,w,h)
+   return field
+  }
+  if(day)valueBox('当日','periodLabel',33,219,33,29)
+  if(day||!rows[0].example){
+   if(k<3){
+    const dy=k===1?89:0
+    valueBox(time(rows[0]),'readingTime',133,541+dy,67,28)
+    valueBox(latest+' '+unit,'readingValue',200,538+dy,128,33)
+    const table=valueBox('','readingTable',32,685+dy,311,k===2?156:131)
+    for(const r of rows.slice(0,3)){
+     const line=document.createElement('div')
+     const stamp=document.createElement('span')
+     const result=document.createElement('strong')
+     const status=document.createElement('small')
+     stamp.textContent=time(r)
+     result.textContent=r.values[k]+(k===0?'%':'')
+     status.textContent=r.example?['未触发',['血氧偏低','收缩压偏低','心率偏低'][k],k===2?'脉搏偏低':'未触发'][rows.indexOf(r)]||'—':'—'
+     if(status.textContent.includes('偏低'))status.className='low'
+     line.append(stamp,result,status)
+     table.append(line)
+    }
+   }else{
+    const total=valueBox(k===3?Number(latest).toLocaleString('en-US'):latest,'activityTotal',32,249,300,44)
+    const suffix=document.createElement('small')
+    suffix.textContent=unit
+    total.append(suffix)
+   }
+  }
   header.remove()
   source.remove()
   return
