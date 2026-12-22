@@ -4,19 +4,20 @@
 
 [开发规范与 Agent 指引](AGENTS.md) · [成员协作流程](CONTRIBUTING.md) · [PR 模板](.github/pull_request_template.md)
 
-## ZHL原型模板_V1.0
+## ZHL 原型模板
 
 **新增原型输出规则**
 
-所有新增的产品原型都必须按 ZHL 原型模板的形式输出。当前使用《ZHL原型模板_V1.0》。模板发布新版本后，新增原型默认使用最新发布的模板版本，无需另行指定。
+所有新增的产品原型都必须按 ZHL 原型模板的形式输出。模板发布新版本后，新增原型默认使用最新发布的模板版本，无需另行指定。同步主分支后，统一入口从[正式发布清单](templates/releases.json)中按版本号选择最新版。模板与业务版本独立，已交付原型保留原有界面和流程。
 
 [在线体验](https://yiqigiaogiao.github.io/xiaolin-prototypes/zhl-v1/) · [下载可运行模板](https://yiqigiaogiao.github.io/xiaolin-prototypes/zhl-v1/ZHL原型模板_V1.0.zip) · [调用方法和改造清单](templates/ZHL原型模板_V1.0/README.md)
 
-以 V1.6 为范例，复用版本目录、设备画面、说明编号、三级导航、流程图与阿程讲解。可直接对 Codex 说「调用最新版 ZHL 原型模板，根据需求新建原型」或「用《ZHL原型模板_V1.0》改造现有原型，保留原入口和业务逻辑」。
+以 V1.6 为范例，复用版本目录、设备画面、说明编号、三级导航、流程图与阿程讲解。可直接对 Codex 说「调用最新版 ZHL 原型模板，根据需求新建原型」或「用最新版 ZHL 原型模板改造现有原型，保留原入口和业务逻辑」。
 
 ```sh
-node templates/ZHL原型模板_V1.0/build.cjs init ../我的原型 "智能提醒"
-node templates/ZHL原型模板_V1.0/build.cjs adapt ../旧项目/index.html ../新版走查 "设备管理" tablet
+node templates/zhl.cjs --version
+node templates/zhl.cjs init ../我的原型 "智能提醒"
+node templates/zhl.cjs adapt ../旧项目/index.html ../新版走查 "设备管理" tablet
 ```
 
 ## 本地运行
@@ -162,4 +163,3 @@ python -m http.server 8789 --bind 127.0.0.1 --directory dist/tablet
 ## 协作
 
 仓库公开可读。负责人及[直接发布名单](CONTRIBUTING.md)中的成员可直接推送 main 并触发线上部署，无需 PR。其他贡献者通过分支或个人 Fork 提交 PR，由负责人审核合并。请勿提交访问密钥、客户数据、服务日志、原始设计文档和个人环境配置。
-

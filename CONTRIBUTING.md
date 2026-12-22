@@ -32,7 +32,11 @@ git pull --ff-only origin main
 
 **提交 PR** 时，运行 `git fetch origin`，再用 `git switch -c fix/tablet-binding-return origin/main` 创建独立任务分支。按实际任务替换分支名，建议使用 feat、fix、docs 或 refactor 前缀。
 
-## 调用 ZHL原型模板_V1.0
+## 调用 ZHL 原型模板
+
+新增原型默认运行 `node templates/zhl.cjs init 新目录 "产品名"`，用 `node templates/zhl.cjs --version` 查看当前模板。
+
+发布新版时，在 `templates/ZHL原型模板_V主版本.次版本` 下保留独立的 `build.cjs` 和使用说明，可追加修订号。验证新建和改造流程，更新示例链接、测试及下载包后，把版本号（如 `1.1`）加入 `templates/releases.json`，随新版一起提交。草稿不入清单，旧版目录保留。
 
 [使用手册与调用语句](templates/ZHL原型模板_V1.0/README.md) · [在线示例](https://yiqigiaogiao.github.io/xiaolin-prototypes/zhl-v1/) · [下载独立包](https://yiqigiaogiao.github.io/xiaolin-prototypes/zhl-v1/ZHL原型模板_V1.0.zip)
 
