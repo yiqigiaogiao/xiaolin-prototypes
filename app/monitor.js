@@ -86,7 +86,7 @@ function hardwareDetail(p,s,list=hardwareList){
  const a=art(56,list)
  a.arrow()
  const fixture=isDesignSample(p,s,h.rows)
- const values=fixture&&typeof watchRows==='function'?watchRows(p,s)[0].values:fixture?[98,'126/86',76,5280,186,1.29]:h.rows[0]?.values||[]
+ const values=typeof watchRows==='function'?(watchRows(p,s)[0]?.values||[]):fixture?[98,'126/86',76,5280,186,1.29]:h.rows[0]?.values||[]
  a.text(s,28,13,43,4,'watchName')
  a.text(online(p,s)?'已连接':'未连接',72,13,23,4,'watchName')
  a.text('',28,17,66,9,'watchName')

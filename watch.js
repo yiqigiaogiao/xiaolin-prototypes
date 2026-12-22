@@ -22,15 +22,27 @@ const watchExample=[
 const isWatch=s=>s?.startsWith('智能手表 ')
 function watchRows(p,s){
  const rows=instrument(p,s).rows
- const today=new Date()
- const synced=rows.some(r=>new Date(r.time).toDateString()===today.toDateString())
- // The legacy seed is a placeholder, never replace user measurements.
- return rows.flatMap(r=>p.id===1&&s==='智能手表 S1'&&r.time==='今天 09:30'
-  ?watchExample.filter(([time])=>!synced||time<=today.toTimeString().slice(0,5)).map(([time,values])=>({time:'今天 '+time,values,example:true})):r)
+ if(!isWatch(s)||!p.hw.includes(s))return rows
+ // Show the design example only for a bound watch without today's measurements.
+ const today=new Date().toDateString()
+ const saved=rows.filter(r=>!(s==='智能手表 S'+p.id&&p.stats&&r.time==='今天 09:30'))
+ if(saved.some(r=>r.time.startsWith('今天')||new Date(r.time).toDateString()===today))return saved
+ return [...watchExample.map(([time,values])=>({time:'今天 '+time,values,example:true})),...saved]
 }
-function watchHome(b){
- const entry=chip(b,103,17,60,22,'健康管理',()=>health())
- entry.classList.add('watchEntry')
+function watchHome(b,n){
+ if(n===273){
+  const tile=b(6,235,59,57,'可信知识',136)
+  tile.className='knowledgeTile'
+  tile.style.backgroundImage='url("'+pics.family67[1]+'")'
+  return
+ }
+ const entry=sheet.querySelector('[title="可信知识"]')
+ if(!entry)return
+ entry.title='健康管理'
+ entry.setAttribute('aria-label',entry.title)
+ entry.onclick=()=>health()
+ entry.className='watchEntry'
+ entry.innerHTML='<svg viewBox="0 0 80 70" aria-hidden="true"><defs><linearGradient id="pulseColor" x2="0" y2="1"><stop stop-color="#44dcb4"/><stop offset="1" stop-color="#009c80"/></linearGradient></defs><path fill="url(#pulseColor)" d="M40 65C31 58 6 41 6 23a18 18 0 0 1 34-8 18 18 0 0 1 34 8c0 18-25 35-34 42"/><path d="M14 32h14l6-13 10 27 6-14h16" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>健康管理</span>'
 }
 function watchBluetooth(p,s,back){
  if(!pad||p!==person()||!p.hw.includes(s))return back()
@@ -132,21 +144,57 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  parent.describe(0,expanded?name+'记录':pad?title:'健康监测 · '+name,
   '按被看护人、手表和日期查看六项数据。'+(pad?'在「蓝牙连接」确认手表，连接后点「同步数据」。':'手表通过小林平板同步。')+
   '|当前数据|'+(rows.length?name+' · 最近测量 '+time(rows[0])+' · '+latest+' '+unit:'该日期暂无记录。')+
-  '|数据来源|默认手表展示设计稿中的示例图表和部分测量记录。新增同步后按本地记录绘制，双端请使用同一浏览器。')
+  '|数据来源|当前为'+p.name+' · '+s+'。已绑定的手表当天没有测量时展示设计稿示例。新增同步后按本地记录绘制，双端请使用同一浏览器。')
  parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
  if(!rows.length){
   block('section','watchCard emptyWatch','<b>'+name+'</b><p>'+(s?'当日暂无测量记录':'暂无健康设备')+'</p>')
   return
  }
- function artwork(id,alt){
-  const img=block('img','watchChart')
-  img.src=pics['watch'+id];img.alt=alt
+ // Position controls in the original 375-point PDF coordinate system.
+ if(sample&&!expanded){
+  el.classList.add('watchPaper')
+  const paper=block('div','paperBoard')
+  const img=document.createElement('img')
+  img.src=pics['watch'+k]
+  img.alt=name+' · 最近测量 '+latest+' '+unit
+  paper.append(img)
+  function place(node,x,y,w,h){
+   node.style.cssText='position:absolute;left:'+x/3.75+'%;top:'+y/3.75+'cqw;width:'+w/3.75+'%;height:'+h/3.75+'cqw'
+   paper.append(node)
+  }
+  function hit(text,run,x,y,w,h){
+   const b=button('',run,'paperHit')
+   b.setAttribute('aria-label',text)
+   place(b,x,y,w,h)
+  }
+  place(arrow,0,38,44,62)
+  arrow.textContent='';arrow.className='paperHit'
+  if(pad){
+   place(header.lastElementChild,296,48,76,38)
+   const actions=el.querySelector('.watchActions')
+   place(actions,44,48,85,38)
+   const syncButton=actions.querySelector('.syncNow')
+   if(syncButton)place(syncButton,236,48,65,38)
+  }
+  place(dates,16,107,343,44)
+  place(tabs,9,152,256,48)
+  for(const b of tabs.children){b.textContent='';b.className='paperHit'}
+  const select=source.querySelector('select')
+  select.className='paperPicker'
+  place(select,268,152,105,48)
+  if(k<3){
+   const recordY=[622,711,622][k]
+   const stamp=document.createElement('span')
+   stamp.className='paperDate'
+   stamp.textContent=dateAt(day).getMonth()+1+'月'+dateAt(day).getDate()+'日'
+   place(stamp,102,recordY-5,97,32)
+   hit('查看测量记录',()=>refresh(k,day,true),240,recordY-17,120,54)
+  }else hit('查看测量记录',()=>refresh(k,day,true),16,510,343,70)
+  header.remove()
+  source.remove()
+  return
  }
  if(!expanded){
-  if(sample){
-   artwork(k,['血氧 92–100%，最近 99%','血压 88–132 / 64–87 mmHg，最近 124/78','心率 51–108 次/分，最近 76','5,280 步','186 千卡','3.70 公里'][k])
-   if(k>=3)artwork('compare'+k,name+'与本周同期平均值对比')
-  }else{
    const card=block('section','watchCard','<b>'+name+' · 最近测量</b><h2>'+esc(latest)+' '+unit+'</h2>'+esc(time(rows[0])))
    if(rows.length>1){
     const values=rows.slice(0,12).reverse().map(r=>String(r.values[k]).split('/').map(Number))
@@ -162,7 +210,6 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
     }
     card.append(bars,k===1?'收缩压（蓝） / 舒张压（橙） · 按同步顺序':'最近记录 · 按同步顺序')
    }
-  }
  }
  const records=block('section','watchCard','<b>最近记录　'+date+'</b>')
  if(!expanded)records.append(button('查看测量记录',()=>refresh(k,day,true),'moreWatch'))
