@@ -17,30 +17,24 @@ function hardwareForm(type='智能手表',p=person(),prev=hardware,done=hardware
   el.onfound=results
   if(!parent.previewBluetooth())setTimeout(()=>{if(el.isConnected)results()},1500)
  }
- const eligibleDevice=s=>valid()&&!online(p,s)&&
-  (!used(s.split(' ')[1])||ownsDevice(p,s))
  function results(){
-  const nearby=D.people.flatMap(x=>x.hw).filter(s=>s.startsWith(type+' '))
-  const free=[]
-  for(let i=5;free.length<2;i++)if(!used('S'+i))free.push(type+' S'+i)
-  const found=[...new Set([...free,...nearby])]
-  const available=eligibleDevice
-  found.sort((a,b)=>Number(available(b))-Number(available(a)))
+  // Discover new peripherals and this person's disconnected devices only.
+  const found=[]
+  for(let i=5;found.length<2;i++)if(!used('S'+i))found.push(type+' S'+i)
+  found.push(...p.hw.filter(s=>s.startsWith(type+' ')&&!online(p,s)))
   function row(s){
-   const text=available(s)?(p.hw.includes(s)?'可重新连接':'可配对'):online(p,s)?'已连接':'其他被看护人正在使用'
-   return line(flex(info(s,text)+btn(available(s)?'选择':'不可配对',available(s)?()=>confirmPair(s):null)))
+   return line(flex(info(s)+btn('选择',()=>confirmPair(s))))
   }
-  page('附近的设备',()=>box(title('发现 '+found.length+' 台设备')+found.map(row).join(''))+btn('重新搜索',scan,'wide')+cancel(),start,'选择附近可用设备，配对后归入当前被看护人名下。其他人正在使用的设备不可重复添加。')
+  page('附近的设备',()=>box(title('发现 '+found.length+' 台设备')+found.map(row).join(''))+btn('重新搜索',scan,'wide')+cancel(),start,'选择要连接的蓝牙设备，核对编号后确认配对。未找到设备时可重新搜索。')
   root.querySelector('#care .box button:not(:disabled)')?.setAttribute('aria-label','选择设备')
  }
  function confirmPair(s){
-  if(!eligibleDevice(s))return results()
+  if(!valid())return repaint()
   page('确认配对',()=>box(info(s,'蓝牙设备')+line('连接到 · '+short(current()))+line('被看护人 · '+short(p))+hint('配对成功后，设备记录将保存到当前被看护人名下。'))+wide('确认配对',()=>{
    page('正在配对',()=>box(info(s,'正在建立蓝牙连接，请保持设备靠近小林。')+'<progress aria-label="蓝牙配对" style="width:100%;margin-top:1em"></progress>')+btn('取消配对',results,'wide'),results,'配对完成前可以取消，取消不会添加设备。')
    const el=root.querySelector('#care')
    const finish=preview=>{
     if(!el.isConnected||!valid())return
-    if(!eligibleDevice(s))return page('配对失败',()=>box(info(s,'设备已被占用，请重新搜索。'))+wide('重新搜索',scan)+cancel(),results,'设备不可用，请重新搜索。')
     if(!preview){
      if(!p.hw.includes(s))p.hw.push(s)
      instrument(p,s).robot=p.dev
