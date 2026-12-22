@@ -113,11 +113,11 @@ function scan17(type,p,back,done){
  function bind(alias){
   if(!allowed('hardware',p)||p!==person()||used(sn))return back()
   const s=type+' '+sn
-  p.hw.push(s)
+  if(!bindInApp(p,s))return denied()
   const h=instrument(p,s)
   h.robot=null;h.rows=[];h.alias=alias.trim()||s;h.boundAt=new Date().toLocaleString('zh-CN')
   save();done()
-  parent.describe(0,'智能硬件管理','已绑定 '+s+'，请在小林的设备管理中连接。')
+  parent.describe(0,'智能硬件管理','已绑定 '+s+'，请在小林平板搜索同一编号并完成蓝牙配对。')
  }
  function confirm(){
   const a=view17(radar?75:69,'确认绑定','可填写设备名称，确定后查看待连接的设备。',back)

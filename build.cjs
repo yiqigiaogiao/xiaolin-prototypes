@@ -30,7 +30,7 @@ for(const product of ['app','tablet']){
    .replace('// TABLET_LOGIN',()=>product==='tablet'?read('tablet/login.js'):'').replace('FLOW_SVG',()=>svg)
   const code=['/*'+read('vendor/qrcode.LICENSE.txt')+'*/',read('vendor/qrcode.js'),
    read('access-v1.4.js'),read('reference-v1.4.js'),read('health-monitor.js'),
-   product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'',['1.4','1.6'].includes(v.id)?read('watch.js')+(product==='tablet'?'\n'+read('bluetooth.js'):''):'',setup,...(revised?[read('walk-device15.js'),read('calls17.js')
+   product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'',['1.4','1.6'].includes(v.id)?read('watch.js'):'',product==='tablet'?read('bluetooth.js'):'',setup,...(revised?[read('walk-device15.js'),read('calls17.js')
     .replace('function renderCall17(x){','function renderCall17(x){if(window.walk15.active)call15=x;')
     .replace('}else callTimer=setTimeout','}else if(!window.walk15.active||window.walk15.free)callTimer=setTimeout'),product==='app'?read('devices17.js'):'']:[])].join('\n')
   // Combine the latest interactive modules without changing archived release behavior.
@@ -40,8 +40,7 @@ for(const product of ['app','tablet']){
    read('calls17.js'),product==='app'?read('devices17.js')+'\nmonitor=liveMonitor17':'','}'
   ].join('\n'):''
   const care=read('care-v1.4.html').replace('</style>',()=>css+'</style>')
-   .replace('const pad=!!',revised?'let pad=!!':'const pad=!!')
-   .replace('function save(){',revised?'function save(){if(window.walk15?.active)return;':'function save(){')
+   .replace('function save(){',revised?'function save(){if(window.walk15?.active&&!window.walk15.bindingClick)return;':'function save(){')
    .replace('// SETUP_CODE',()=>frame?code+'\n'+combined+'\n'+(photoTabs?photoViews+'\n':'')+read(frameRoot+'frame.js').replace(' // LIVE_ALBUM',()=>photoTabs?read('frame/live-album.js'):'').replace('STORY_DATA',()=>read(frameRoot+'stories.json').trim()):code)
   const html=read(product+'/v'+v.id+'.html').replace('<!--CARE14-->',()=>care)
   if(!html.includes('ASSETS')||!v[product]?.length)throw Error('检查模板和版本说明')

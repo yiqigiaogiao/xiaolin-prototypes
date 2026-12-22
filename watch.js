@@ -105,20 +105,20 @@ function healthDevices(){
  }
  if(!devices.length){
   const empty=document.createElement('p')
-  empty.textContent='暂无健康设备，请先添加设备。'
+  empty.textContent='暂无健康设备，请先在家人 App 绑定设备。'
   list.append(empty)
  }
- parent.describe(0,'健康管理','选择当前登录人的手表、血压计等设备，查看各自的测量记录。|手表连接|点击「蓝牙连接」核对手表，连接后进入「查看数据」同步。断开蓝牙仍可查看历史。|数据说明|没有测量记录的日期使用示例数据。网页演示连接流程，不访问真实蓝牙。')
+ parent.describe(0,'健康管理','先在家人 App 绑定，再由平板核对编号并配对。选择当前登录人的手表、血压计等设备，查看各自的测量记录。|手表连接|点击「蓝牙连接」核对手表，连接后进入「查看数据」同步。断开蓝牙仍可查看历史。|数据说明|没有测量记录的日期使用示例数据。网页演示连接流程，不访问真实蓝牙。')
  parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
 }
 function watchBluetooth(p,s,back){
- if(!pad||p!==person()||!p.hw.includes(s))return back()
+ if(!pad||p!==person()||!appBound(p,s))return say('请先在家人 App 为当前被看护人绑定设备')
  const connected=online(p,s)
  const action=connected?'断开连接':'连接手表'
  show('蓝牙连接',()=>box(info(s,connected?'已连接 · '+current().name:'已绑定 · 待连接')+
   line('被看护人 · '+short(p))+line(connected?'断开后停止同步，历史数据保留。':'请开启手表蓝牙并将手表靠近小林。确认后，测量数据将同步到当前被看护人的健康档案。'))+
   wide(action,()=>{
-   if(person()!==p||!p.hw.includes(s))return repaint()
+   if(person()!==p||p.dev!==current()?.id||!appBound(p,s))return repaint()
    const h=instrument(p,s)
    h.robot=connected?null:p.dev
    save()

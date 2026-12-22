@@ -411,7 +411,22 @@ function instrument(p,s){
  }
  return p.instruments[s]
 }
-const online=(p,s)=>instrument(p,s).robot===p.dev&&!!p.dev
+function appBound(p,s){
+ if(!p?.dev||!p.hw.includes(s))return false
+ const h=instrument(p,s)
+ // Pre-existing seeded watches and earlier App scans predate explicit binding metadata.
+ return h.appBinding?h.appBinding.owner===p.id&&h.appBinding.robot===p.dev:
+  !!h.boundAt||s==='智能手表 S'+p.id
+}
+function bindInApp(p,s){
+ if(pad||!p?.dev||p!==person()||p.dev!==current()?.id||!allowed('hardware',p))return false
+ const h=instrument(p,s)
+ p.hw.push(s)
+ h.appBinding={owner:p.id,robot:p.dev}
+ h.robot=null
+ return true
+}
+const online=(p,s)=>appBound(p,s)&&instrument(p,s).robot===p.dev
 const measures=s=>kinds[s.split(' ')[0]]||[]
 function hardware(prev=caller('设备管理')){
  if(!pad)return hardwareList(caller())
@@ -436,19 +451,20 @@ function addHardware(target=person(),prev=hardware){
 function hardwareForm(type,p=person(),prev=hardware,done=hardware){
  const used=sn=>D.people.some(x=>x.hw.some(s=>s.endsWith(' '+sn)))
  let i=5;while(used('S'+i))i++
- show('添加智能硬件',()=>box((pad?info(p.name,current().name):'')+line('<label>设备类型<select id="kind">'+Object.keys(kinds).map(k=>'<option '+(k===type?'selected':'')+'>'+k+'</option>').join('')+'</select></label>')+input('sn','设备编号','S'+i,20)+hint(pad?'请将设备放在小林附近，添加时会同时连接。':'绑定后，请在小林的设备管理中连接。'))+
+ show('添加智能硬件',()=>box((pad?info(p.name,current().name):'')+line('<label>设备类型<select id="kind">'+Object.keys(kinds).map(k=>'<option '+(k===type?'selected':'')+'>'+k+'</option>').join('')+'</select></label>')+input('sn','设备编号','S'+i,20)+hint(pad?'请将设备放在小林附近，请先在家人 App 绑定。':'仅绑定设备。请在小林平板搜索该设备并完成蓝牙配对。'))+
  wide(pad?'添加并连接':'绑定设备',()=>{
  let sn=value('sn').toUpperCase()
  if(!pad&&!/^[A-Z0-9-]{1,20}$/.test(sn))sn='XL-'+Date.now()
  if(!/^[A-Z0-9-]{1,20}$/.test(sn)||used(sn))return err('请填写未绑定的设备编号，可用字母、数字和短横线')
  const s=value('kind')+' '+sn
- p.hw.push(s);instrument(p,s).robot=pad?p.dev:null;save();done()
+ if(!bindInApp(p,s))return denied()
+ save();done()
  }),prev)
 }
 function connect(s,done=hardware){
  const p=person()
- if(!pad||!p?.hw.includes(s))return
- confirmIt('连接设备',esc(s)+' 将通过蓝牙连接到 '+short(current())+'，数据记在 '+short(p)+' 名下。',()=>{instrument(p,s).robot=p.dev;save();done()},done)
+ if(!pad||!appBound(p,s))return err('请先在家人 App 为当前被看护人绑定该设备')
+ confirmIt('连接设备',esc(s)+' 将通过蓝牙连接到 '+short(current())+'，数据记在 '+short(p)+' 名下。',()=>{if(p!==person()||!appBound(p,s)||p.dev!==current()?.id)return repaint();instrument(p,s).robot=p.dev;save();done()},done)
 }
 let selectedDevice
 function health(p=person(),selected,prev=caller('健康监测')){

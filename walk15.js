@@ -4,7 +4,7 @@ function scenarios15(){
  function add(group,name,path,hint){
   const nodes=[home+'=首页',...path].map(item=>{
    const [control,label=control,tip]=item.split('=')
-   return {key:control,control,label,tip,client:control.startsWith('@admin')?'后台':control.startsWith('@pad')||tabletFlow?'平板':'App'}
+   return {key:control,control,label,tip,client:control.startsWith('@admin')?'后台':tabletFlow?'平板':'App'}
   })
   out.push({group,name,nodes,hint,walk:true,version:'1.5'})
  }
@@ -31,7 +31,7 @@ function scenarios15(){
  }
  for(const type of ['智能手表','血压计','血氧仪','毫米波雷达','跌倒摄像头','蓝牙耳机','体温计','血糖仪']){
   const radar=type==='毫米波雷达'
-  add('添加设备','添加'+type,[hw,pick,type+'='+(radar?'雷达配网':'扫描'+type),(radar?'确定':'识别设备码')+'=确认绑定','确定=已绑定待连接','@padList=小林设备列表','@padConnect=确认连接','@padDone=连接成功','@detail=已连接设备详情'],'家人绑定'+type+'后，由被看护人在小林上连接同一编号的设备，再回到 App 核对。')
+  add('添加设备','添加'+type,[hw,pick,type+'='+(radar?'雷达配网':'扫描'+type),(radar?'确定':'识别设备码')+'=确认绑定','确定=已绑定待连接'],'App 仅绑定'+type+'。绑定后为待连接，请在小林平板核对设备编号并完成蓝牙配对。')
  }
  add('添加设备','取消绑定',[hw,pick,'智能手表=扫描手表','识别设备码=确认绑定','取消=返回设备选择'],'取消后不新增绑定。')
  add('设备管理',hw,[hw,'.hwName=设备详情','返回上级=返回列表'],'查看设备编号、状态和已同步的数据。')

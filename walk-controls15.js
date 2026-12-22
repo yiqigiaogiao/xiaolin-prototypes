@@ -23,9 +23,8 @@
  }
  function target15(c){
   if(!c)return
-  const sel={'@member':'.family17 button[aria-pressed=false]:not(:disabled)','@pair':'.pick17[aria-pressed=false]','@redial':'.family17 article button, .family17 div div button','@padDone':'#care .wide','@search':'.ui17 input','11':'[aria-label="切换功能"]'}
+  const sel={'@member':'.family17 button[aria-pressed=false]:not(:disabled)','@pair':'.pick17[aria-pressed=false]','@redial':'.family17 article button, .family17 div div button','@search':'.ui17 input','11':'[aria-label="切换功能"]'}
   if(sel[c]||c.startsWith('.'))return doc.querySelector(sel[c]||c)
-  if(c==='@padConnect')c='连接设备'
   if(c==='63')c='智能陪护'
   return [...doc.querySelectorAll('main button')].reverse().find(b=>!b.disabled&&b.getClientRects().length&&[b.title,b.getAttribute('aria-label'),b.textContent.trim()].includes(c))
  }
@@ -64,7 +63,9 @@
      }
     }
    }
-   e.preventDefault();e.stopImmediatePropagation();walk(dest,at)
+   e.preventDefault();e.stopImmediatePropagation()
+   win.walk15.bindingClick=dest.group==='添加设备'&&dest.nodes[at]?.label==='已绑定待连接'
+   try{walk(dest,at)}finally{win.walk15.bindingClick=false}
    if(dest.nodes[at+1]?.control==='@answer'){
     const layer=doc.querySelector('.ui17')
     win.setTimeout(()=>{
@@ -96,7 +97,7 @@
    api.active=true
    api.free=false
    if(!forward){
-    api.reset()
+    api.reset(f.group==='添加设备')
     w.previewBoard(Number(f.nodes[0].key),true)
    }
    for(let j=forward?i:1;j<=i;j++){
@@ -109,7 +110,7 @@
      if(j===i)showAdmin15(c)
      continue
     }
-    if(['@answer','@padList','@detail','@top','@search'].includes(c))api.run(c)
+    if(['@answer','@top','@search'].includes(c))api.run(c)
     else if(c==='@pair')[...doc.querySelectorAll('.pick17[aria-pressed=false]')].slice(0,2).forEach((_,k)=>target15(c).click())
     else{
      const b=target15(c)
@@ -123,7 +124,7 @@
    }
    position=i
    const n=f.nodes[i],next=f.nodes[i+1]
-   const tip=next?({'@answer':'等待对方接听。','@padList':'请在小林平板查看刚绑定的设备。','@detail':'连接成功，回到家人 App 核对设备详情。','@top':'向上滚动回到趋势图。','@member':'选择一位尚未加入的成员。','@pair':'勾选两位家人。','@search':'输入家人姓名进行搜索。'}[next.control]||'下一步，'+next.label+'。'):'已完成'+f.name+'。'
+   const tip=next?({'@answer':'等待对方接听。','@top':'向上滚动回到趋势图。','@member':'选择一位尚未加入的成员。','@pair':'勾选两位家人。','@search':'输入家人姓名进行搜索。'}[next.control]||'下一步，'+next.label+'。'):'已完成'+f.name+'。'
    describe(0,n.client+' · '+n.label,f.hint+tip)
    drawFlow(tip)
    const b=target15(next?.control)

@@ -390,7 +390,7 @@ function selectReleaseFlows(){
     {key:'确认配对',label:'确认配对',control:'选择设备'},
     {key:'正在配对',label:'正在配对',control:'确认配对'},
     {key:'连接成功',label:'连接成功',control:'btResult'}]
-   f.hint='平板搜索附近设备，核对编号后确认蓝牙配对。底部步骤仅预览，实际添加请在设备内操作。'
+   f.hint='平板只允许配对 App 已为当前小林和被看护人绑定的设备。底部步骤仅预览，实际添加请在设备内操作。'
   }
   if(['1.4','1.6'].includes(current.id)&&tabletFlow&&['健康监测','健康数据与同步','设备管理'].includes(f.name)){
    f.nodes=flows.find(item=>item.name==='健康管理').nodes.slice()
@@ -433,7 +433,7 @@ function watchWalkthrough(){
  box.className='watchGuide'
  const peer=tabletFlow?'app':'tablet'
  const target=tabletFlow?'健康监测':'健康管理'
- const steps=['平板 · 健康管理 → 添加设备 → 搜索附近设备','选择手表 → 核对编号和被看护人 → 确认配对','若 App 已绑定，直接在健康管理选择该手表 → 蓝牙连接','连接成功 → 查看数据 → 同步数据','App · 健康监测查看相同指标和日期']
+ const steps=['家人 App · 选择小林和被看护人，绑定手表','平板 · 健康管理 → 添加设备 → 搜索附近设备','核对 App 绑定的编号和被看护人 → 确认配对','连接成功 → 查看数据 → 同步数据','App · 健康监测查看相同指标和日期']
  for(const [i,text] of steps.entries()){
   const row=document.createElement('p')
   row.textContent=(i+1)+'　'+text
