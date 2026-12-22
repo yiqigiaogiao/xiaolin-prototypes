@@ -34,6 +34,10 @@ iframe{height:calc(100% - 46px)}#mobile{display:flex;height:46px;justify-content
 #catalog .changes a:hover,#catalog .changes a[aria-current=true]{background:#226fe9;color:white}
 #catalog .changes a::after{content:' ›'}
 /* GUIDE_STYLE */
+
+#catalog .allEntry{display:flex;align-items:center;justify-content:space-between;background:#eaf3ff;color:#125bc8;border:1px solid #c6dfff;border-radius:12px;font-weight:700;padding:11px 14px;margin:0 0 12px;flex:none}
+#catalog .allEntry[aria-current]{background:#196ff2;color:white}
+#catalog .allEntry span{font-size:13px;font-weight:500}
 </style>
 <div id="mobile"><button onclick="showSide('catalog')">版本目录</button><b id="badge"></b><button onclick="openReleaseNotes()">页面说明</button></div>
 <iframe title="交互模拟器"></iframe>
@@ -42,7 +46,7 @@ iframe{height:calc(100% - 46px)}#mobile{display:flex;height:46px;justify-content
  <div id="walkScreen"></div>
  <div id="walkTools"></div>
 </section><div id="veil" onclick="dismiss()"></div>
-<aside id="catalog"><h2>版本目录<button class="close" aria-label="关闭目录" onclick="dismiss()">×</button></h2><nav></nav><small id="product"></small><button id="share">复制版本链接</button></aside>
+<aside id="catalog"><h2>版本目录<button class="close" aria-label="关闭目录" onclick="dismiss()">×</button></h2><a class="allEntry" href="?full=1">全量体验<span>进入首页 ›</span></a><nav></nav><small id="product"></small><button id="share">复制版本链接</button></aside>
 <aside id="notes"><h2>页面说明<button id="noteToggle" type="button" role="switch" aria-label="显示编号" aria-checked="false" hidden>显示编号<span></span></button><button class="close" aria-label="关闭说明" onclick="dismiss()">×</button></h2><div id="details" aria-live="polite"></div></aside>
 <dialog id="frameMap" aria-labelledby="mapTitle">
  <div class="mapWindow">
@@ -127,18 +131,21 @@ function frameRehearsal(commands,receive,expand=false){
  return section
 }
 let generation=0
+const fullMode=new URLSearchParams(location.search).get('full')==='1'
 function hasGuide(){return Array.isArray(current.entries[data.product])}
 function catalogItem(v){
  const entries=v.entries[data.product]
  const names=Array.isArray(entries)?entries:Object.keys(entries)
- const href=name=>'#v'+v.id+'/'+encodeURIComponent(name)
+ const href=name=>(fullMode?location.pathname:'')+'#v'+v.id+'/'+encodeURIComponent(name)
  const date=v.updated?'更新于 '+v.updated:v.date
  const heading=(v===latest?'<em>最新</em>':'')+'<strong>V'+v.id+'</strong>'+v.title+'<br><time>'+date+'</time>'
- if(current===v&&!v.overview){
+ if(fullMode||current!==v)return '<a href="'+href(names[0])+'">'+heading+'</a>'
+ const shortcuts='<div class="changes">'+names.map(t=>'<a href="'+href(t)+'">'+t+'</a>').join('')+'</div>'
+ if(!v.overview){
   const changes=(k,label)=>'<details '+(data.product===k?'open':'')+'><summary>'+label+'</summary><ul>'+v[k].map(t=>'<li>'+t+'</li>').join('')+'</ul></details>'
-  return '<section class="currentRelease"><div class="releaseName"><button id="openFrameMap">流程图</button>'+heading+'</div><section><h3>本次更新</h3><p>'+v[data.product][0]+'</p></section><section><h3>各端变化</h3>'+changes('app','家人 App')+changes('tablet','小林平板')+'</section><section><h3>特色功能</h3><div class="changes">'+names.map(t=>'<a href="'+href(t)+'">'+t+'</a>').join('')+'</div></section></section>'
+  return '<section class="currentRelease"><div class="releaseName"><button id="openFrameMap">流程图</button>'+heading+'</div><section><h3>本次更新</h3><p>'+v[data.product][0]+'</p></section><section><h3>各端变化</h3>'+changes('app','家人 App')+changes('tablet','小林平板')+'</section><section><h3>特色功能</h3>'+shortcuts+'</section></section>'
  }
- if(current===v&&v.overview){
+ {
   const changes=(key,label)=>'<details><summary><b>'+label+'</b>'+v.scope[key]+'</summary><ul>'+
    v[key].map(text=>'<li>'+text+'</li>').join('')+'</ul></details>'
   const highlights=v.highlights.map(({title,text})=>'<p><b>'+title+'</b>'+text+'</p>').join('')
@@ -147,15 +154,14 @@ function catalogItem(v){
   return '<section class="currentRelease"><div class="releaseName" aria-current="true">'+diagram+heading+'</div>'+
    '<section><h3>本次更新</h3><p>'+v.overview+'</p></section>'+
    '<section><h3>各端变化</h3>'+changes('app','家人 App')+changes('tablet','小林平板')+'</section>'+
-   '<section><h3>特色功能</h3>'+highlights+'</section></section>'
+   '<section><h3>特色功能</h3>'+shortcuts+highlights+'</section></section>'
  }
- if(current.id==='1.6'||v.id==='1.6')return '<a href="'+href(names[0])+'">'+heading+'</a>'
- const links=names.map(name=>'<a href="'+href(name)+'" aria-current="'+(location.hash===href(name))+'">'+name+'</a>').join('')
- return '<a aria-current="'+(current===v)+'" href="'+href(names[0])+'">'+heading+'</a>'+
- '<div class="changes">'+links+'</div><details '+(current===v?'open':'')+'><summary>更新说明</summary><ul>'+
- v[data.product].map(t=>'<li>'+t+'</li>').join('')+'</ul></details>'
 }
 function showEntry(win){
+ if(fullMode&&!location.hash.split('/')[1]){
+  navigateFlow(homeFlow,0)
+  return
+ }
  if(current.id==='1.6'&&frameGuide.fromHash())return
  const entries=current.entries[data.product]
  const names=hasGuide()?entries:Object.keys(entries)
@@ -180,15 +186,19 @@ async function render(){
  if(/^#v1[.]7(?:\/|$)/.test(location.hash)&&!data.versions.some(v=>v.id==='1.7')){
   history.replaceState(null,'',location.hash.replace('#v1.7','#v1.5'))
  }
- current=data.versions.find(v=>location.hash.split('/')[0]==='#v'+v.id)||latest
+ current=fullMode?latest:data.versions.find(v=>location.hash.split('/')[0]==='#v'+v.id)||latest
  historyGuide.reset()
  pageMarkers.reset('1.6')
  selectReleaseFlows()
  $('#flowPick').textContent='选择功能 ⌃'
  $('.flowHead strong').textContent='功能目录'
  $('#dock').classList.add('frameRelease')
- document.title=nameOfProduct+' · V'+current.id
- for(const link of document.querySelectorAll('#xl-switch a[href]:not([data-to="admin"])'))link.hash='v'+current.id
+ document.title=nameOfProduct+(fullMode?' · 全量体验':' · V'+current.id)
+ if(fullMode){
+  $('.allEntry').setAttribute('aria-current','page')
+  $('#share').textContent='复制全量体验链接'
+ }
+ for(const link of document.querySelectorAll('#xl-switch a[href]:not([data-to="admin"])'))link.hash=fullMode?'':'v'+current.id
  $('#badge').textContent=document.title
  hideMenu();$('#dock').hidden=false;document.body.classList.add('guided')
  $('#product').textContent=nameOfProduct+' · 共 '+data.versions.length+' 个版本'
@@ -219,7 +229,7 @@ async function render(){
  screen=screen.replace('<main','<main data-render="'+token+'"')
  $('iframe').srcdoc=screen.replace('ASSETS',()=>JSON.stringify(data.pics)).replace('<main','<style>body{background:transparent}</style><main')
 }
-$('nav').onclick=e=>{const link=e.target.closest('a');if(link){dismiss();if(link.hash===location.hash){e.preventDefault();render()}}}
+$('nav').onclick=e=>{const link=e.target.closest('a');if(link){dismiss();if(link.search===location.search&&link.hash===location.hash){e.preventDefault();render()}}}
 
 
 // PAGE_GUIDE
@@ -261,7 +271,7 @@ $('#share').onclick=async function(){
  const url=location.href.split('#')[0]+(location.hash.startsWith('#v')?location.hash:'#v'+current.id)
  try{await navigator.clipboard.writeText(url)}catch{
  let t=document.createElement('textarea');t.value=url;document.body.append(t);t.select();let ok=document.execCommand('copy');t.remove();if(!ok)return prompt('复制版本链接',url)}
- this.textContent='已复制 V'+current.id+' 链接';setTimeout(()=>this.textContent='复制版本链接',1800)
+ this.textContent='链接已复制';setTimeout(()=>this.textContent=fullMode?'复制全量体验链接':'复制版本链接',1800)
 }
 window.onhashchange=render
 window.onkeydown=e=>{if(e.key==='Escape')dismiss()}

@@ -294,7 +294,7 @@ function navigateFlow(flow,index){
    }
    if(pages[key]&&(!i||tabletFlow&&(timedBoards.has(key)||['106','107','108'].includes(key)))){
     win.previewBoard(Number(key),i===0)
-   }else if(control==='pickHardware'&&current.id==='1.5'&&!tabletFlow){
+   }else if(control==='pickHardware'&&(fullMode||current.id==='1.5')&&!tabletFlow){
     const item=doc.querySelector('button[aria-label="'+key+'"]')
     if(!item){drawFlow('请选择支持的设备。');return}
     item.click()
@@ -348,7 +348,7 @@ function enterFeature(f){
    if(key&&f.nodes.some(n=>n.key===key))at=f.nodes.findIndex(n=>n.key===key)
    if(at<0)at=f.nodes.length-1
    if(['联系人视角','多方通话','语音通话','视频通话'].includes(f.name))at=Math.max(0,f.nodes.findIndex(n=>['联系人详情','选择通话方式','选择联系人',f.name].includes(n.label)))
-   if(current.id==='1.5'&&['视频通话','语音通话'].includes(f.name))at=f.nodes.findIndex(n=>n.label===f.name)
+   if((fullMode||current.id==='1.5')&&['视频通话','语音通话'].includes(f.name))at=f.nodes.findIndex(n=>n.label===f.name)
    navigateFlow(f,f===onboarding?0:at)
 }
 
@@ -383,7 +383,7 @@ function selectReleaseFlows(){
    f.nodes=flows.find(item=>item.name==='健康管理').nodes.slice()
    if(f.name==='设备管理')f.nodes.push({key:'设备管理',label:'设备管理'})
   }
-  if(current.id!=='1.5')continue
+  if(current.id!=='1.5'&&(!fullMode||f.group==='电子相框'))continue
   if(f.group==='电子相框'){
    if(!tabletFlow&&f.name!=='相框互动'){
     f.nodes=f.nodes.filter(n=>!['11','基本功能第三页'].includes(n.key)).map(n=>n.key==='选择照片'?{...n,control:'选择照片'}:n)
@@ -453,8 +453,8 @@ function menuItems(){
  }
  for(const f of flows){
   if(current.id==='1.6'&&f.group==='电子相框')continue
-  const includedFrame=current.id==='1.5'&&f.group==='电子相框'
-  if(!includedFrame&&releaseOrder.indexOf(f.version)<releaseOrder.indexOf(current.id))continue
+  if(!fullMode&&!features.includes(f.name))continue
+
   if(![features.includes(f.name)?'V'+current.id:'',f.name,f.group,f.hint,...f.nodes.map(n=>n.label)].join(' ').toLowerCase().includes(query))continue
   const b=document.createElement('button')
   b.textContent=f.name;tagVersion(b,f)
@@ -465,7 +465,7 @@ function menuItems(){
   }
   if(features.includes(f.name))featured.set(f.name,b)
   else appendToGroup(f.group,b)
-  if(current.id!=='1.6'&&(f===onboarding||f===faceLogin))f.nodes.forEach(({label},i)=>{
+  if((fullMode||current.id!=='1.6')&&(f===onboarding||f===faceLogin))f.nodes.forEach(({label},i)=>{
    if(f===faceLogin&&i<2)return
    if(query&&!('v'+f.version).includes(query)&&!f.name.includes(query)&&!label.includes(query))return
    const jump=document.createElement('button')
@@ -476,7 +476,7 @@ function menuItems(){
  }
  if(featured.size){
   const title=document.createElement('h3'),grid=document.createElement('div')
-  title.textContent='V'+current.id+' 本次更新 · '+featured.size+(current.id==='1.6'?' 个功能':' 项')
+  title.textContent=(fullMode?'最新功能 · ':'V'+current.id+' 本次更新 · ')+featured.size+(current.id==='1.6'?' 个功能':' 项')
   grid.className='releaseFeatures'
   for(const name of features)if(featured.has(name))grid.append(featured.get(name))
   list.prepend(title,grid)

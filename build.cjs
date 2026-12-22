@@ -30,8 +30,14 @@ for(const product of ['app','tablet']){
   const code=['/*'+read('vendor/qrcode.LICENSE.txt')+'*/',read('vendor/qrcode.js'),
    read('access-v1.4.js'),read('reference-v1.4.js'),read('health-monitor.js'),
    product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'',v.id==='1.6'?read('watch.js'):'',setup,...(revised?[read('calls17.js'),product==='app'?read('devices17.js'):'']:[])].join('\n')
+  // Combine the latest interactive modules without changing archived release behavior.
+  const combined=v.id==='1.6'?[
+   'if(new URLSearchParams(parent.location.search).get("full")==="1"){',
+   'const skin=document.createElement("style");skin.textContent='+JSON.stringify(read('ui17.css'))+';document.head.append(skin)',
+   read('calls17.js'),product==='app'?read('devices17.js')+'\nmonitor=liveMonitor17':'','}'
+  ].join('\n'):''
   const care=read('care-v1.4.html').replace('</style>',()=>css+'</style>')
-   .replace('// SETUP_CODE',()=>frame?code+'\n'+(photoTabs?photoViews+'\n':'')+read(frameRoot+'frame.js').replace(' // LIVE_ALBUM',()=>photoTabs?read('frame/live-album.js'):'').replace('STORY_DATA',()=>read(frameRoot+'stories.json').trim()):code)
+   .replace('// SETUP_CODE',()=>frame?code+'\n'+combined+'\n'+(photoTabs?photoViews+'\n':'')+read(frameRoot+'frame.js').replace(' // LIVE_ALBUM',()=>photoTabs?read('frame/live-album.js'):'').replace('STORY_DATA',()=>read(frameRoot+'stories.json').trim()):code)
   const html=read(product+'/v'+v.id+'.html').replace('<!--CARE14-->',()=>care)
   if(!html.includes('ASSETS')||!v[product]?.length)throw Error('检查模板和版本说明')
   data.screens[v.id]=frame?html.replace(/\r\n/g,'\n'):html

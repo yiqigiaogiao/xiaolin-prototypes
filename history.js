@@ -122,12 +122,16 @@ const historyGuide=(()=>{
   describe(0,name,position===activeFlow.nodes.length-1&&f?.hint||(!['首页','平板首页','我的','健康监测','设置'].includes(name)&&descriptions[name])||'查看'+name+'，可打开编号了解操作位置。')
   drawFlow()
  }
+ function releaseItems(){
+  const names=Object.keys(current.entries[data.product])
+  return list.filter(f=>current.features[data.product].includes(f.name)||names.includes(f.name))
+ }
  function menu(){
   const q=$('.flowHead input').value.trim().toLowerCase(),box=$('#flowList')
   box.replaceChildren()
-  for(const g of new Set(list.map(f=>f.group))){
+  for(const g of new Set(releaseItems().map(f=>f.group))){
    const row=make('div')
-   for(const f of list.filter(f=>f.group===g)){
+   for(const f of releaseItems().filter(f=>f.group===g)){
     if(![g,f.name,'v'+current.id,...f.nodes.map(n=>n.label)].join(' ').toLowerCase().includes(q))continue
     const b=button(f.name,()=>navigateFlow(f,f.nodes.length-1),f===activeFlow)
     tagVersion(b,f)
@@ -148,7 +152,7 @@ const historyGuide=(()=>{
   silence()
   const scenes=$('#chapters')
   scenes.hidden=false
-  const siblings=list.filter(x=>x.group===f.group)
+  const siblings=releaseItems().filter(x=>x.group===f.group)
   if(!siblings.includes(f))siblings.unshift(f)
   scenes.replaceChildren(...siblings.map(x=>button(x.name,()=>navigateFlow(x,0),x===f)))
   scenes.scrollLeft=Math.max(0,scenes.querySelector('[aria-current]').offsetLeft-80)
@@ -326,7 +330,7 @@ const historyGuide=(()=>{
   const dialog=$('#frameMap'),index=$('.mapIndex'),panel=$('.mapPanel'),select=$('#frameMap select')
   if(!doc)return
   const focus=activeFlow===phoneOnly?onboarding:activeFlow
-  const items=list.includes(focus)||!focus?list:[focus,...list]
+  const items=releaseItems()
   index.replaceChildren();select.replaceChildren()
   $('#frameMap header span').textContent='V'+current.id+' · '+nameOfProduct+(narrate===true?' · 选择节点朗读':'')
   function show(f){
@@ -359,7 +363,7 @@ const historyGuide=(()=>{
   function change(e){e.stopImmediatePropagation();show(items[select.value])}
   dialog.addEventListener('close',()=>select.removeEventListener('change',change,true),{once:true})
   dialog.showModal()
-  show(focus||items[0])
+  if(items.length)show(items.includes(focus)?focus:items[0])
  }
  return {reset,start,stop,jump,menu,refresh,note,map}
 })()

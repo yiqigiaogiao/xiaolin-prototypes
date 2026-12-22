@@ -713,7 +713,7 @@ document.getElementById('f-to').onchange=renderList;
 
 document.querySelectorAll('.tabs div').forEach(tab=>{
   tab.onclick=()=>{
-    if(location.hash==='#profile')history.replaceState(null,'',location.pathname)
+    if(location.hash==='#profile')history.replaceState(null,'',location.pathname+location.search)
     document.querySelectorAll('.tabs div').forEach(t=>t.classList.remove('active'));
     tab.classList.add('active');
     document.querySelectorAll('.pane').forEach(p=>p.classList.remove('show'));
