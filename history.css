@@ -19,10 +19,13 @@
 .archive #frameMap .mapCard .mapPage{white-space:normal;overflow-wrap:anywhere}
 .archive #frameMap .mapCard .mapPage span{font-size:12px}
 .archive #frameMap .mapCard .mapChart+.mapChart{border-top:1px dashed #dbe6f4;padding-top:12px}
-.archive #frameMap .mapTip:after{content:'灰底为操作结果，不执行实际操作'}
 @media(max-width:760px){.archive #frameMap .mapTip{flex-wrap:wrap;gap:4px 12px}}
 
 .walk15 .historyPM:has(select){flex-wrap:wrap}
 .walk15 .historyPM select{width:100%;background:#eff6ff;border:0;color:#135cc5;padding:7px;border-radius:8px}
 .walk15 iframe.admin15{position:fixed;inset:66px max(310px,24vw) calc(var(--dock) + 12px);width:calc(100% - max(620px,48vw));height:calc(100dvh - var(--dock) - 78px);background:white;border-radius:12px;box-shadow:0 6px 30px #19356724}
 @media(max-width:1100px){.walk15 iframe.admin15{left:0;width:100%}}
+.archive #frameMap .historyOutcome{display:grid;place-content:center;box-sizing:border-box;padding:8px;cursor:default;border-color:#dce3ed}
+.archive #frameMap .historyChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:16px 0}
+.archive #frameMap .historyChoices .mapPage::before,.archive #frameMap .historyChoices .mapPage::after,.archive #frameMap.historyPick .mapTip{display:none}
+@media(max-width:760px){.archive #frameMap .historyChoices .mapPage{display:grid;gap:0}}

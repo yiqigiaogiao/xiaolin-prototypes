@@ -44,7 +44,10 @@
 #frameMap .mapPage[data-client=App]{background:#edfaf8;border-color:#b8e3db}
 #frameMap .mapPage[data-client=App] span{color:#087569}
 #frameMap .mapPage[aria-current]{box-shadow:0 0 0 2px #2878f0;border-color:white}
-#frameMap .mapPage:hover{border-color:#2878f0;background:#e4efff}
+#frameMap .mapTip::after{content:"灰色为操作、条件或结果"}
+#frameMap .mapPage.mapResult{background:#f4f6fa;border-color:#dce3ed;color:#3b526e;text-align:center}
+#frameMap .mapResult span{color:#506988}
+#frameMap button.mapPage:hover{border-color:#2878f0;background:#e4efff}
 #frameMap .mapPage+.mapPage::before,#frameMap .mapFork::before{content:"";position:absolute;right:100%;top:50%;width:var(--gap);border-top:1.5px solid var(--edge)}
 #frameMap .mapPage+.mapPage::after,#frameMap .mapBranch::after{content:"";position:absolute;top:calc(50% - 4px);right:calc(100% + 3px);border:4px solid transparent;border-left:6px solid var(--edge);border-right:0}
 #frameMap .mapFork{position:relative;flex:1 0 112px;margin-left:18px}

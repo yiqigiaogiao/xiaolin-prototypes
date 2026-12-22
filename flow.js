@@ -70,7 +70,7 @@ const entries=tabletFlow?{
 }:{11:'切换功能',77:'消息',84:'语言切换',42:'血氧记录'}
 const timedBoards=new Set(['96','117','121','209','210','214'])
 function parentHardwareNote(type){
- describe(0,'添加'+type,tabletFlow?'核对设备类型和编号，点击添加并连接。':'核对设备编号完成绑定，再到平板连接硬件。')
+ describe(0,'添加'+type,tabletFlow?'选择设备类型，搜索附近设备。核对 App 绑定的编号、小林和被看护人后才能确认配对。':'核对设备编号完成绑定，再到平板连接硬件。')
 }
 function previewBluetooth(){return travel}
 function navigateFlow(flow,index){
@@ -83,7 +83,8 @@ function navigateFlow(flow,index){
  if(typeof win.visitStep!=='function')return
  if(flow===onboarding||flow===faceLogin||flow===phoneOnly){
   activeFlow=flow;position=index;drawFlow()
-  if(fullMode)travel=true
+  // The first screens are shared by phone and face login. Keep the selected route.
+  travel=true
   try{win.visitStep(flow.nodes[index].step)}finally{travel=false}
   return
  }
@@ -91,7 +92,8 @@ function navigateFlow(flow,index){
  const start=prior===flow&&index===position+1?index:0
  travel=true
  try{
-  if(fullMode&&!start&&prior?.name==='联系人视角'&&prior!==flow)win.document.querySelector('.previewExit')?.click()
+  // Leave the simulated contact preview when switching tasks. Real permissions still apply.
+  if(!start&&prior!==flow&&!tabletFlow)win.document.querySelector('.previewExit')?.click()
   activeFlow=flow
   if((fullMode||current.id!=='1.6')&&!start)position=0
   for(let i=start;i<=index;i++){
@@ -198,6 +200,7 @@ function selectReleaseFlows(){
   }
   f.originalHint??=f.hint
   f.hint=f.originalHint
+  if(tabletFlow&&f.group==='硬件绑定')f.hint='先在家人 App 绑定，再在平板选择设备类型并搜索。编号、小林和被看护人匹配后才能确认配对。'
   if(['1.4','1.6'].includes(current.id)&&tabletFlow&&f.name==='添加并连接硬件'){
    f.nodes=[...flows.find(x=>x.name==='健康管理').nodes,
     {key:'蓝牙添加',label:'蓝牙添加',control:'＋ 添加设备'},

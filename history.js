@@ -232,20 +232,11 @@ const historyGuide=(()=>{
  // outcome, never a shortcut that confirms a destructive action or grants access.
  function decisions(f){
   const sets=[]
-  if(f.walk){
-   const fork={'多人视频通话':'视频通话','多人语音通话':'语音通话','取消呼叫':'语音通话','呼叫中邀请':'视频通话','取消绑定':'添加智能手表','取消解绑':'解绑智能硬件'}
-   for(const x of list.filter(x=>fork[x.name]===f.name)){
-    const i=x.nodes.findIndex((n,j)=>n.control!==f.nodes[j]?.control)
-    if(i>0)sets.push([i-1,[[f.nodes[i].label,{flow:f,i}],[x.name,{flow:x,i}]]])
-   }
-   return sets
-  }
   const at=(key,...paths)=>{
    const i=f.nodes.findIndex(n=>n.key===key||n.step===key)
    if(i>=0)sets.push([i,paths])
   }
   const link=(flow,i)=>({flow,i})
-  const here=i=>link(f,i)
   const find=(name,key)=>{
    const flow=list.find(x=>x.name===name)
    const i=flow?.nodes.findIndex(n=>n.key===key)
@@ -260,11 +251,6 @@ const historyGuide=(()=>{
   }
   if(!tabletFlow&&f===onboarding)at(5,['录入面容','保存资料，平板可用面容登录'],['跳过录入','保存资料，平板可用手机号登录'])
   if(tabletFlow){
-   if(f.name==='添加并连接硬件'&&f.nodes[2]?.key==='蓝牙添加'){
-    at('附近的设备',['App 绑定匹配',here(5)],['未绑定或归属不符','不可配对，请在家人 App 核对绑定'],['重新搜索',here(3)])
-    at('确认配对',['确认配对',here(6)],['取消',here(4)])
-    at('正在配对',['连接成功',here(7)],['取消配对',here(4)],['绑定已失效','配对失败，可重新搜索'])
-   }
    at('139',['摔倒呼救',find('摔倒呼救示例','141')||'查看摔倒呼救'],['姿态异常',find('姿态异常示例','140')||'查看姿态异常'])
    at('119',['生成音乐',find('生成音乐','120')||'开始生成'],['历史记录',find('音乐历史','122')||'查看音乐历史'],['更换音色','选择系统或自定义音色'])
    at('98',['老照片合照',find('图片生成','96')||'查看合照'],['照片清晰化',find('照片优化','100')||'查看优化后的照片'])
@@ -275,10 +261,10 @@ const historyGuide=(()=>{
    at('96',['隐私设置',find('隐私设置','105')||'调整隐私选项'],['消息推送','开启或关闭消息推送'],...(current.id==='1.3'?[]:[['关于我们','查看应用信息']]))
   }
   if(hasGuide()){
-   at('健康监测',['当日无记录','显示空状态，可切换日期'],['当日有记录','查看所选指标和测量明细'])
+   if(f.nodes.at(-1).key==='健康监测')at('健康监测',['当日无记录','显示空状态，可切换日期'],['当日有记录','查看所选指标和测量明细'])
    if(tabletFlow){
-    at('设备管理',['已绑定待连接','点击连接设备，确认后连接，取消返回列表'],['添加新硬件',find('添加并连接硬件','添加智能硬件')||'填写设备编号并添加连接'],['已连接','查看详情或同步数据'])
-    at('添加智能硬件',['编号有效','添加并连接，记录归当前用户'],['重复或无效','保留表单，修改编号后重试'])
+    if(f.nodes.at(-1).key==='设备管理')at('设备管理',['已绑定待连接','点击连接设备，确认后连接，取消返回列表'],['添加新硬件',find('添加并连接硬件','蓝牙添加')||'核对 App 绑定后搜索和配对'],['已连接','查看详情或同步数据'])
+    at('添加智能硬件',['绑定匹配','选择设备并确认配对'],['归属不符','返回家人 App 核对绑定'])
    }else{
     at('告警记录',['有告警',find('告警记录与详情','告警详情')||'查看告警详情'],['无告警','显示暂无告警'],['呼救通话','查看呼救记录'])
     at('告警详情',['健康监测','打开当前用户的健康数据'],['联系家人','有通话权限时打开通话聊天'])
@@ -290,9 +276,6 @@ const historyGuide=(()=>{
     at('管理设备',['我管理的','可编辑名称、移除设备'],['我看护的','仅查看，无法编辑或移除'])
     at('联系人详情',['管理员','编辑权限与关联用户'],['联系人','按授权范围查看'])
     at('自定义音色克隆',['导入音频','导入示例音频并试听'],['录制音频',find('导入或录制音频','录制音频')||'添加录制并试听'])
-   }
-   if(f.group==='硬件绑定'&&!tabletFlow&&current.id==='1.4'){
-    at(f.nodes.at(-1).key,['编号未绑定','完成绑定，等待平板连接'],['编号重复','更换设备编号后重试'])
    }
    for(const key of ['移除设备','移除用户','解绑设备']){
     const result={'移除设备':'移除小林，清空设备侧名单、面容与记录','移除用户':'解除用户与小林的关联，保留历史和硬件','解绑设备':'断开设备，保留历史测量记录'}
@@ -308,7 +291,7 @@ const historyGuide=(()=>{
     at(key,...(revised?[['自动接通','进入通话，可切换麦克风和扬声器']]:[]),
      [revised?'邀请成员':'有多人权限',dest||'打开邀请列表'],['挂断',tabletFlow&&revised?find('通话记录','通话记录')||'查看通话记录':'查看呼叫记录'])
    }
-   if(revised)at('邀请成员',['未选择','发送按钮不可用'],['发送邀请','加入所选成员并返回通话'],['取消','返回原通话'])
+   if(revised)at('邀请成员',['未选择','发送按钮不可用'],['发送邀请','等待对方接受邀请'],['取消','返回原通话'])
    else at('邀请成员',['受邀人加入','未满九方时加入当前通话'],['受邀人拒绝','保持原通话'])
    if(revised&&tabletFlow)at('待机相框',['暂无照片','显示内置风景'],['已有分享','打开照片聊天或停在这张'],['收到分享','查看新照片，有原声时可收听'])
   }
@@ -321,48 +304,169 @@ const historyGuide=(()=>{
   }
   return sets
  }
- function drawScene(x,open){
+ // The guided demo can visit mutually exclusive states. Select the corresponding
+ // controls by name, keeping their original indices for previews and narration.
+ function businessRows(f){
+  const {name,nodes}=f
+  const at=(control,label)=>{
+   const i=nodes.findIndex(n=>n.control===control||n.key===control)
+   if(i<0)throw Error(name+' 缺少流程节点 '+control)
+   return {flow:f,i,label}
+  }
+  const first={flow:f,i:0}
+  if(!f.walk){
+   if(!hasGuide()&&!tabletFlow&&nodes[1]?.key==='41'&&nodes.length>2)
+    return [[[first,{flow:f,i:nodes.length-1}],['有记录','查看所选指标的测量记录'],['无记录','保留日期，可查看其他日期']]]
+   if(!hasGuide()&&tabletFlow&&name==='生成音乐'&&nodes.some(n=>n.key==='121'))
+    return [[[at('119')],['生成新作品',at('121')],['查看历史',at('122')],['更换音色','选择可用音色']]]
+   if(!hasGuide()&&tabletFlow&&nodes.some(n=>n.key==='98')&&nodes.some(n=>n.key==='95')){
+    const history=at('98')
+    if(name==='图片生成')return [[[at('95'),at('96')],['保存作品','保留生成图片'],['查看历史',history]]]
+    const restored=at('96','查看合照')
+    const other=nodes.some(n=>n.key==='100')?at('100'):'查看优化后的照片'
+    return [[[history],['老照片合照',restored],['照片清晰化',other]]]
+   }
+   if(name==='首页分页'&&tabletFlow)return [[[first],['生活服务',at('74')],['健康服务',at('273')]]]
+   if(name==='日常与呼救通话'||name==='呼叫记录'&&nodes.some(n=>n.key==='呼救通话'))
+    return [[[first],['日常通话',at('呼叫记录')],['呼救通话',at('呼救通话')]]]
+   if(name==='提醒确认状态')return [[[at('65')],['待处理',at('待确认')],['已处理',at('已确认')]]]
+   if(name==='体征阈值'&&tabletFlow&&nodes.some(n=>n.key==='89'))return [
+    [[at('用户信息')],['血压',at('86')],['心率',at('87')],['血氧',at('88')]],
+    [[at('89')],['保存','更新本人设置'],['放弃修改','保留原设置']]
+   ]
+   if(name==='蓝牙连接'&&tabletFlow)return [[[at('健康管理'),at('蓝牙连接')],['待连接','核对手表后确认连接'],['已连接','可断开当前连接'],['取消','状态不变']]]
+   if(name==='添加并连接硬件'&&nodes.some(n=>n.key==='蓝牙添加'))return [
+    [[at('健康管理'),at('蓝牙添加','选设备类型'),at('附近的设备','搜索附近设备')],['绑定匹配',at('确认配对')],['不符或未绑定','不可配对，回家人 App 核对编号、小林和被看护人'],['没找到','检查蓝牙后重新搜索']],
+    [[at('确认配对')],['取消',at('附近的设备')],['确认并成功',at('连接成功')],['配对中取消','返回列表，保留原绑定'],['绑定失效','配对失败，核对绑定后重试']]
+   ]
+   if(f.group==='硬件绑定'){
+    const device={flow:f,i:nodes.length-1,label:'选择'+nodes.at(-1).key}
+    if(tabletFlow)return [[[at('设备管理'),device],['已绑定且匹配','搜索附近设备，核对后确认配对'],['未绑定或不符','先在家人 App 核对绑定'],['取消','保留原状态']]]
+    return [[[at('智能硬件管理'),at('添加智能硬件'),device],['核对并确认','绑定成功，等待平板配对'],['编号异常','修改编号后重试'],['取消','不添加设备']]]
+   }
+   if(name==='连接已绑定设备')return [[[at('设备管理')],['归属匹配','在平板确认连接本人已绑定的设备'],['取消','仍为待连接']]]
+   if(name==='紧急呼叫 SOS')return [[[at('通话聊天'),at('紧急呼叫')],['确认呼叫','依次呼叫紧急联系人'],['取消','不拨出，返回通话聊天']]]
+   if(name==='紧急来电')return [[[at('紧急呼叫')],['接听','进入通话'],['拒绝','结束本次来电']]]
+   if(name==='移除联系人')return [[[at('紧急联系人'),'左滑目标联系人，点删除'],['确认删除','移除所选联系人'],['取消','保留联系人']]]
+   if(name==='编辑与删除提醒')return [[[at('编辑提醒')],['保存修改','按新设置提醒'],['确认删除','移除这条提醒'],['取消','保留原提醒']]]
+   if(name==='手表数据同步')return [[[at('智能硬件管理'),at('设备详情')],['已连接','同步本人的手表记录'],['待连接','先在平板连接手表']]]
+   return
+  }
+  if(f.group==='健康监测'){
+   const overview=name==='健康概览'
+   const metric=name.replace(/记录$/,'')
+   const entry=[at('健康监测',overview?'查看设备近七天记录':'选择健康设备')]
+   if(!overview&&metric!=='血氧')entry.push(at(metric))
+   if(metric==='血氧')entry[0].label='查看血氧趋势'
+   const result=[at('周日','查看当日趋势')]
+   if(!overview)result.push(at('查看测量记录'))
+   return [[entry,['有记录',...result],['未上报',at('周二','暂无当日数据'),'可改选日期']]]
+  }
+  if(f.group==='添加设备'){
+   const radar=nodes.some(n=>n.control==='毫米波雷达')
+   const device=nodes.find(n=>n.label.startsWith('扫描')||n.label==='雷达配网')
+   const confirm=at(radar?'确定':'识别设备码','核对要绑定的设备')
+   const cancel=name==='取消绑定'
+   const verify=[[at('添加智能硬件'),at(device.control)],['识别成功',confirm],['识别失败',radar?'检查网络后重试':'检查设备码后重试']]
+   const bind=[[confirm],['确认绑定',cancel?'绑定成功，等待连接':{flow:f,i:nodes.findLastIndex(n=>n.control==='确定')}],['取消',cancel?at('取消'):'返回设备选择，不新增绑定']]
+   return [verify,bind]
+  }
+  if(name==='后台核查')return [[['管理员按核查目的选择视图'],['查设备',at('@admin-list')],['按机器人查',at('@admin-robot')],['查看配置',at('@admin-config')],['追溯操作',at('@admin-logs')]]]
+  if(name==='日常与呼救通话')return [[[first],['日常通话',at('呼叫记录')],['呼救通话',at('呼救通话')]]]
+  if(name==='智能硬件管理')return [[[at(name)],['已有硬件',at('.hwName')],['尚未绑定','选择添加智能硬件']]]
+  if(name==='手表数据同步')return [[[at('.hwName')],['已连接',at('数据同步')],['待连接','先在平板连接手表']]]
+  if(name==='解绑智能硬件'||name==='取消解绑')return [[[at('.hwName'),at('解绑设备')],
+   ['确认解绑','断开设备，保留历史记录'],['取消',name==='取消解绑'?at('取消'):'保留现有连接']]]
+  if(f.group==='音视频通话'){
+   const call=at('通话聊天')
+   const dial=at(name==='通话记录'?'@redial':nodes.some(n=>n.control==='语音通话')?'语音通话':'视频通话')
+   const start=[call]
+   if(name==='通话记录')start.push(at('通话记录'))
+   if(name==='通话聊天')start.push(at('@search'))
+   if(name==='多方通话')start.push(at('@pair','选择多位联系人'))
+   start.push(dial)
+   const canceled=name==='取消呼叫',before=name==='呼叫中邀请'
+   const accepted=canceled?'进入通话':at('@answer')
+   const hang=at('挂断',canceled?'记录为已取消':'挂断后查看记录')
+   const invite=nodes.some(n=>n.control==='邀请成员')
+   const rows=[[start,[before?'先接通':'对方接听',accepted],['接通前挂断',canceled?hang:'记录为已取消']]]
+   if(canceled)return rows
+   if(invite){
+    const options=[[before?'接通前邀请':'邀请成员',at('邀请成员','选择要邀请的成员'),at('发送邀请','发出邀请')]]
+    if(before)rows[0].push(...options)
+    else rows.push([[accepted],...options,['直接挂断',hang]])
+    rows.push([[at('发送邀请','发出邀请')],['同意加入',before?accepted:'成员加入当前通话',hang],['无人加入',before?'仍在呼叫，可挂断':'保持原通话']])
+   }else rows.push([[accepted],['继续通话','按需切换麦克风或扬声器'],['结束通话',hang]])
+   return rows
+  }
+ }
+ function drawScene(x,open,narrate){
   const card=make('section','','mapCard')
-  const node=(flow,i)=>{
+  card.append(make('h4',x.name))
+  const visible=(f,i)=>narrate||f.name==='首页分页'||i===f.nodes.length-1||!['11','74','基本功能第三页'].includes(f.nodes[i].key)
+  function node({flow,i,label}){
    const n=flow.nodes[i]
-   const b=button(n.label,()=>open(flow,i),(flow===activeFlow||flow===onboarding&&activeFlow===phoneOnly)&&i===position)
+   const here=(flow===activeFlow||flow===onboarding&&activeFlow===phoneOnly)&&
+    (i===position||i<position&&flow.nodes.slice(i+1,position+1).every((_,j)=>!visible(flow,i+1+j)))
+   const b=button(label||n.label,()=>open(flow,i),here)
    b.className='mapPage'
+   b.dataset.scene=flow.name
+   b.dataset.step=i
+   b.title='打开演示 · '+flow.name+' · '+n.label
    b.dataset.client=n.client||(tabletFlow?'平板':'App')
-   b.prepend(make('span',b.dataset.client+' · '+(i+1)))
+   b.prepend(make('span',b.dataset.client+(narrate?' · '+(i+1):'')))
    return b
   }
-  const chain=()=>make('div','','mapChain')
-  const paths=decisions(x)
-  card.append(make('h4',x.name))
-  // Break the preview sequence at every decision. Do not imply that optional
-  // actions (e.g. inviting a caller) must follow a successful connection.
-  let start=0
-  function segment(end){
-   if(end<start)return
-   const row=chain()
-   for(let i=start;i<=end;i++)row.append(node(x,i))
-   const wrap=make('div','','mapChart historyLine')
-   wrap.append(row)
-   card.append(wrap)
-   start=end+1
-  }
-  for(const [i,choices] of paths.sort((a,b)=>a[0]-b[0])){
-   if(i-start>2)segment(i-1)
-   const graph=make('div','','mapChart'),source=chain(),fork=make('div','','mapFork')
-   for(let j=start;j<=i;j++)source.append(node(x,j))
-   for(const [condition,target] of choices){
-    const lane=make('div','','mapBranch'),edge=make('div','','mapCondition'),end=chain()
-    edge.append(make('span',condition))
-    end.append(typeof target==='string'?make('div',target,'historyOutcome'):node(target.flow,target.i))
-    lane.append(edge,end)
-    fork.append(lane)
+  function chain(steps){
+   const el=make('div','','mapChain')
+   for(const step of steps){
+    if(typeof step==='string')el.append(make('div',step,'mapPage historyOutcome'))
+    else el.append(node(step))
    }
-   graph.append(source,fork)
-   card.append(graph)
-   start=i+1
+   return el
   }
-  const last=x.nodes.length-1
-  if(start!==last||!paths.some(([,options])=>options.some(([,t])=>t.flow===x&&t.i===last)))segment(last)
+  function row([steps,...choices]){
+   const graph=make('div','','mapChart')
+   const source=chain(steps)
+   if(!source.childElementCount)return
+   graph.append(source)
+   if(choices.length){
+    const fork=make('div','','mapFork')
+    source.style.flexGrow=source.childElementCount
+    fork.style.flexGrow=Math.max(...choices.map(c=>c.length-1))
+    for(const [condition,...targets] of choices){
+     const branch=make('div','','mapBranch'),edge=make('div','','mapCondition')
+     edge.append(make('span',condition))
+     branch.append(edge,chain(targets))
+     fork.append(branch)
+    }
+    graph.append(fork)
+   }
+   card.append(graph)
+  }
+  const steps=x.nodes.map((_,i)=>({flow:x,i}))
+  if(narrate){
+   // All operations stay selectable, without implying an order between alternatives.
+   const options=make('div','','historyChoices')
+   options.append(...steps.map(node))
+   card.append(options)
+  }else{
+   const rows=businessRows(x)
+   if(rows)rows.forEach(row)
+   else{
+    const paths=decisions(x).sort((a,b)=>a[0]-b[0])
+    let start=0
+    for(const [i,choices] of paths){
+     const source=steps.slice(start,i+1).filter(t=>visible(x,t.i))
+     if(source.length>3){row([source.slice()]);source.splice(0,source.length-1)}
+     row([source,...choices])
+     start=i+1
+    }
+    const tail=steps.slice(start).filter(t=>visible(x,t.i))
+    const linked=paths.at(-1)?.[1].some(([,t])=>t.flow?.nodes[t.i].key===x.nodes[tail[0]?.i]?.key)
+    if(tail.length&&(!linked||tail.length>1))row([tail])
+   }
+  }
   if(x.hint)card.append(make('p',x.hint))
   return card
  }
@@ -372,6 +476,8 @@ const historyGuide=(()=>{
   const focus=activeFlow===phoneOnly?onboarding:activeFlow
   const items=releaseItems()
   index.replaceChildren();select.replaceChildren()
+  dialog.classList.toggle('historyPick',narrate===true)
+  dialog.addEventListener('close',()=>dialog.classList.remove('historyPick'),{once:true})
   $('#frameMap header span').textContent='V'+current.id+' · '+nameOfProduct+(narrate===true?' · 选择节点朗读':'')
   function show(f){
    panel.replaceChildren()
@@ -387,7 +493,7 @@ const historyGuide=(()=>{
      dialog.close()
      navigateFlow(flow,i)
      if(narrate===true)requestAnimationFrame(()=>requestAnimationFrame(play))
-    }))
+    },narrate===true))
    }
    panel.scrollTop=0
   }
@@ -395,7 +501,7 @@ const historyGuide=(()=>{
   items.forEach((x,i)=>{
    if(group!==x.group)index.append(make('h3',group=x.group||'当前页'))
    const b=button(x.name,()=>show(x))
-   b.append(make('span',x.nodes.length))
+   if(narrate===true)b.append(make('span',x.nodes.length))
    index.append(b)
    select.append(new Option(x.name,i))
   })

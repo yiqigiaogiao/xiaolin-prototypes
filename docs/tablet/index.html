@@ -701,7 +701,10 @@ body.guided.walking{--top:0px;background:radial-gradient(ellipse at 50% 15%,#dbe
 #frameMap .mapPage[data-client=App]{background:#edfaf8;border-color:#b8e3db}
 #frameMap .mapPage[data-client=App] span{color:#087569}
 #frameMap .mapPage[aria-current]{box-shadow:0 0 0 2px #2878f0;border-color:white}
-#frameMap .mapPage:hover{border-color:#2878f0;background:#e4efff}
+#frameMap .mapTip::after{content:"灰色为操作、条件或结果"}
+#frameMap .mapPage.mapResult{background:#f4f6fa;border-color:#dce3ed;color:#3b526e;text-align:center}
+#frameMap .mapResult span{color:#506988}
+#frameMap button.mapPage:hover{border-color:#2878f0;background:#e4efff}
 #frameMap .mapPage+.mapPage::before,#frameMap .mapFork::before{content:"";position:absolute;right:100%;top:50%;width:var(--gap);border-top:1.5px solid var(--edge)}
 #frameMap .mapPage+.mapPage::after,#frameMap .mapBranch::after{content:"";position:absolute;top:calc(50% - 4px);right:calc(100% + 3px);border:4px solid transparent;border-left:6px solid var(--edge);border-right:0}
 #frameMap .mapFork{position:relative;flex:1 0 112px;margin-left:18px}
@@ -1045,13 +1048,16 @@ body.guided.walking{--top:0px;background:radial-gradient(ellipse at 50% 15%,#dbe
 .archive #frameMap .mapCard .mapPage{white-space:normal;overflow-wrap:anywhere}
 .archive #frameMap .mapCard .mapPage span{font-size:12px}
 .archive #frameMap .mapCard .mapChart+.mapChart{border-top:1px dashed #dbe6f4;padding-top:12px}
-.archive #frameMap .mapTip:after{content:'灰底为操作结果，不执行实际操作'}
 @media(max-width:760px){.archive #frameMap .mapTip{flex-wrap:wrap;gap:4px 12px}}
 
 .walk15 .historyPM:has(select){flex-wrap:wrap}
 .walk15 .historyPM select{width:100%;background:#eff6ff;border:0;color:#135cc5;padding:7px;border-radius:8px}
 .walk15 iframe.admin15{position:fixed;inset:66px max(310px,24vw) calc(var(--dock) + 12px);width:calc(100% - max(620px,48vw));height:calc(100dvh - var(--dock) - 78px);background:white;border-radius:12px;box-shadow:0 6px 30px #19356724}
 @media(max-width:1100px){.walk15 iframe.admin15{left:0;width:100%}}
+.archive #frameMap .historyOutcome{display:grid;place-content:center;box-sizing:border-box;padding:8px;cursor:default;border-color:#dce3ed}
+.archive #frameMap .historyChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:16px 0}
+.archive #frameMap .historyChoices .mapPage::before,.archive #frameMap .historyChoices .mapPage::after,.archive #frameMap.historyPick .mapTip{display:none}
+@media(max-width:760px){.archive #frameMap .historyChoices .mapPage{display:grid;gap:0}}
 
 
 #catalog .allEntry{display:inline-flex;align-items:center;justify-content:center;background:#edf5ff;color:#125bc8;border:1px solid #bddaff;border-radius:9px;font-size:14px;font-weight:700;line-height:1;padding:0 15px;height:34px;margin:0 0 0 auto;flex:none}
@@ -1416,7 +1422,7 @@ window.fullWalk=(()=>{
   <select aria-label="选择流程场景"></select>
   <div class="mapIndex" role="navigation" aria-label="按功能查看流程"></div>
   <div class="mapBody">
-   <div class="mapTip"><span>点击节点打开对应演示</span><span>蓝框标记当前页面</span></div>
+   <div class="mapTip"><span>点击彩色节点查看演示</span><span>蓝框标记当前环节</span></div>
    <div class="mapPanel" tabindex="0" role="region" aria-label="当前功能的流程图"></div>
   </div>
  </div>
@@ -2208,7 +2214,7 @@ const entries=tabletFlow?{
 }:{11:'切换功能',77:'消息',84:'语言切换',42:'血氧记录'}
 const timedBoards=new Set(['96','117','121','209','210','214'])
 function parentHardwareNote(type){
- describe(0,'添加'+type,tabletFlow?'核对设备类型和编号，点击添加并连接。':'核对设备编号完成绑定，再到平板连接硬件。')
+ describe(0,'添加'+type,tabletFlow?'选择设备类型，搜索附近设备。核对 App 绑定的编号、小林和被看护人后才能确认配对。':'核对设备编号完成绑定，再到平板连接硬件。')
 }
 function previewBluetooth(){return travel}
 function navigateFlow(flow,index){
@@ -2221,7 +2227,8 @@ function navigateFlow(flow,index){
  if(typeof win.visitStep!=='function')return
  if(flow===onboarding||flow===faceLogin||flow===phoneOnly){
   activeFlow=flow;position=index;drawFlow()
-  if(fullMode)travel=true
+  // The first screens are shared by phone and face login. Keep the selected route.
+  travel=true
   try{win.visitStep(flow.nodes[index].step)}finally{travel=false}
   return
  }
@@ -2229,7 +2236,8 @@ function navigateFlow(flow,index){
  const start=prior===flow&&index===position+1?index:0
  travel=true
  try{
-  if(fullMode&&!start&&prior?.name==='联系人视角'&&prior!==flow)win.document.querySelector('.previewExit')?.click()
+  // Leave the simulated contact preview when switching tasks. Real permissions still apply.
+  if(!start&&prior!==flow&&!tabletFlow)win.document.querySelector('.previewExit')?.click()
   activeFlow=flow
   if((fullMode||current.id!=='1.6')&&!start)position=0
   for(let i=start;i<=index;i++){
@@ -2336,6 +2344,7 @@ function selectReleaseFlows(){
   }
   f.originalHint??=f.hint
   f.hint=f.originalHint
+  if(tabletFlow&&f.group==='硬件绑定')f.hint='先在家人 App 绑定，再在平板选择设备类型并搜索。编号、小林和被看护人匹配后才能确认配对。'
   if(['1.4','1.6'].includes(current.id)&&tabletFlow&&f.name==='添加并连接硬件'){
    f.nodes=[...flows.find(x=>x.name==='健康管理').nodes,
     {key:'蓝牙添加',label:'蓝牙添加',control:'＋ 添加设备'},
@@ -2912,20 +2921,11 @@ const historyGuide=(()=>{
  // outcome, never a shortcut that confirms a destructive action or grants access.
  function decisions(f){
   const sets=[]
-  if(f.walk){
-   const fork={'多人视频通话':'视频通话','多人语音通话':'语音通话','取消呼叫':'语音通话','呼叫中邀请':'视频通话','取消绑定':'添加智能手表','取消解绑':'解绑智能硬件'}
-   for(const x of list.filter(x=>fork[x.name]===f.name)){
-    const i=x.nodes.findIndex((n,j)=>n.control!==f.nodes[j]?.control)
-    if(i>0)sets.push([i-1,[[f.nodes[i].label,{flow:f,i}],[x.name,{flow:x,i}]]])
-   }
-   return sets
-  }
   const at=(key,...paths)=>{
    const i=f.nodes.findIndex(n=>n.key===key||n.step===key)
    if(i>=0)sets.push([i,paths])
   }
   const link=(flow,i)=>({flow,i})
-  const here=i=>link(f,i)
   const find=(name,key)=>{
    const flow=list.find(x=>x.name===name)
    const i=flow?.nodes.findIndex(n=>n.key===key)
@@ -2940,11 +2940,6 @@ const historyGuide=(()=>{
   }
   if(!tabletFlow&&f===onboarding)at(5,['录入面容','保存资料，平板可用面容登录'],['跳过录入','保存资料，平板可用手机号登录'])
   if(tabletFlow){
-   if(f.name==='添加并连接硬件'&&f.nodes[2]?.key==='蓝牙添加'){
-    at('附近的设备',['App 绑定匹配',here(5)],['未绑定或归属不符','不可配对，请在家人 App 核对绑定'],['重新搜索',here(3)])
-    at('确认配对',['确认配对',here(6)],['取消',here(4)])
-    at('正在配对',['连接成功',here(7)],['取消配对',here(4)],['绑定已失效','配对失败，可重新搜索'])
-   }
    at('139',['摔倒呼救',find('摔倒呼救示例','141')||'查看摔倒呼救'],['姿态异常',find('姿态异常示例','140')||'查看姿态异常'])
    at('119',['生成音乐',find('生成音乐','120')||'开始生成'],['历史记录',find('音乐历史','122')||'查看音乐历史'],['更换音色','选择系统或自定义音色'])
    at('98',['老照片合照',find('图片生成','96')||'查看合照'],['照片清晰化',find('照片优化','100')||'查看优化后的照片'])
@@ -2955,10 +2950,10 @@ const historyGuide=(()=>{
    at('96',['隐私设置',find('隐私设置','105')||'调整隐私选项'],['消息推送','开启或关闭消息推送'],...(current.id==='1.3'?[]:[['关于我们','查看应用信息']]))
   }
   if(hasGuide()){
-   at('健康监测',['当日无记录','显示空状态，可切换日期'],['当日有记录','查看所选指标和测量明细'])
+   if(f.nodes.at(-1).key==='健康监测')at('健康监测',['当日无记录','显示空状态，可切换日期'],['当日有记录','查看所选指标和测量明细'])
    if(tabletFlow){
-    at('设备管理',['已绑定待连接','点击连接设备，确认后连接，取消返回列表'],['添加新硬件',find('添加并连接硬件','添加智能硬件')||'填写设备编号并添加连接'],['已连接','查看详情或同步数据'])
-    at('添加智能硬件',['编号有效','添加并连接，记录归当前用户'],['重复或无效','保留表单，修改编号后重试'])
+    if(f.nodes.at(-1).key==='设备管理')at('设备管理',['已绑定待连接','点击连接设备，确认后连接，取消返回列表'],['添加新硬件',find('添加并连接硬件','蓝牙添加')||'核对 App 绑定后搜索和配对'],['已连接','查看详情或同步数据'])
+    at('添加智能硬件',['绑定匹配','选择设备并确认配对'],['归属不符','返回家人 App 核对绑定'])
    }else{
     at('告警记录',['有告警',find('告警记录与详情','告警详情')||'查看告警详情'],['无告警','显示暂无告警'],['呼救通话','查看呼救记录'])
     at('告警详情',['健康监测','打开当前用户的健康数据'],['联系家人','有通话权限时打开通话聊天'])
@@ -2970,9 +2965,6 @@ const historyGuide=(()=>{
     at('管理设备',['我管理的','可编辑名称、移除设备'],['我看护的','仅查看，无法编辑或移除'])
     at('联系人详情',['管理员','编辑权限与关联用户'],['联系人','按授权范围查看'])
     at('自定义音色克隆',['导入音频','导入示例音频并试听'],['录制音频',find('导入或录制音频','录制音频')||'添加录制并试听'])
-   }
-   if(f.group==='硬件绑定'&&!tabletFlow&&current.id==='1.4'){
-    at(f.nodes.at(-1).key,['编号未绑定','完成绑定，等待平板连接'],['编号重复','更换设备编号后重试'])
    }
    for(const key of ['移除设备','移除用户','解绑设备']){
     const result={'移除设备':'移除小林，清空设备侧名单、面容与记录','移除用户':'解除用户与小林的关联，保留历史和硬件','解绑设备':'断开设备，保留历史测量记录'}
@@ -2988,7 +2980,7 @@ const historyGuide=(()=>{
     at(key,...(revised?[['自动接通','进入通话，可切换麦克风和扬声器']]:[]),
      [revised?'邀请成员':'有多人权限',dest||'打开邀请列表'],['挂断',tabletFlow&&revised?find('通话记录','通话记录')||'查看通话记录':'查看呼叫记录'])
    }
-   if(revised)at('邀请成员',['未选择','发送按钮不可用'],['发送邀请','加入所选成员并返回通话'],['取消','返回原通话'])
+   if(revised)at('邀请成员',['未选择','发送按钮不可用'],['发送邀请','等待对方接受邀请'],['取消','返回原通话'])
    else at('邀请成员',['受邀人加入','未满九方时加入当前通话'],['受邀人拒绝','保持原通话'])
    if(revised&&tabletFlow)at('待机相框',['暂无照片','显示内置风景'],['已有分享','打开照片聊天或停在这张'],['收到分享','查看新照片，有原声时可收听'])
   }
@@ -3001,48 +2993,169 @@ const historyGuide=(()=>{
   }
   return sets
  }
- function drawScene(x,open){
+ // The guided demo can visit mutually exclusive states. Select the corresponding
+ // controls by name, keeping their original indices for previews and narration.
+ function businessRows(f){
+  const {name,nodes}=f
+  const at=(control,label)=>{
+   const i=nodes.findIndex(n=>n.control===control||n.key===control)
+   if(i<0)throw Error(name+' 缺少流程节点 '+control)
+   return {flow:f,i,label}
+  }
+  const first={flow:f,i:0}
+  if(!f.walk){
+   if(!hasGuide()&&!tabletFlow&&nodes[1]?.key==='41'&&nodes.length>2)
+    return [[[first,{flow:f,i:nodes.length-1}],['有记录','查看所选指标的测量记录'],['无记录','保留日期，可查看其他日期']]]
+   if(!hasGuide()&&tabletFlow&&name==='生成音乐'&&nodes.some(n=>n.key==='121'))
+    return [[[at('119')],['生成新作品',at('121')],['查看历史',at('122')],['更换音色','选择可用音色']]]
+   if(!hasGuide()&&tabletFlow&&nodes.some(n=>n.key==='98')&&nodes.some(n=>n.key==='95')){
+    const history=at('98')
+    if(name==='图片生成')return [[[at('95'),at('96')],['保存作品','保留生成图片'],['查看历史',history]]]
+    const restored=at('96','查看合照')
+    const other=nodes.some(n=>n.key==='100')?at('100'):'查看优化后的照片'
+    return [[[history],['老照片合照',restored],['照片清晰化',other]]]
+   }
+   if(name==='首页分页'&&tabletFlow)return [[[first],['生活服务',at('74')],['健康服务',at('273')]]]
+   if(name==='日常与呼救通话'||name==='呼叫记录'&&nodes.some(n=>n.key==='呼救通话'))
+    return [[[first],['日常通话',at('呼叫记录')],['呼救通话',at('呼救通话')]]]
+   if(name==='提醒确认状态')return [[[at('65')],['待处理',at('待确认')],['已处理',at('已确认')]]]
+   if(name==='体征阈值'&&tabletFlow&&nodes.some(n=>n.key==='89'))return [
+    [[at('用户信息')],['血压',at('86')],['心率',at('87')],['血氧',at('88')]],
+    [[at('89')],['保存','更新本人设置'],['放弃修改','保留原设置']]
+   ]
+   if(name==='蓝牙连接'&&tabletFlow)return [[[at('健康管理'),at('蓝牙连接')],['待连接','核对手表后确认连接'],['已连接','可断开当前连接'],['取消','状态不变']]]
+   if(name==='添加并连接硬件'&&nodes.some(n=>n.key==='蓝牙添加'))return [
+    [[at('健康管理'),at('蓝牙添加','选设备类型'),at('附近的设备','搜索附近设备')],['绑定匹配',at('确认配对')],['不符或未绑定','不可配对，回家人 App 核对编号、小林和被看护人'],['没找到','检查蓝牙后重新搜索']],
+    [[at('确认配对')],['取消',at('附近的设备')],['确认并成功',at('连接成功')],['配对中取消','返回列表，保留原绑定'],['绑定失效','配对失败，核对绑定后重试']]
+   ]
+   if(f.group==='硬件绑定'){
+    const device={flow:f,i:nodes.length-1,label:'选择'+nodes.at(-1).key}
+    if(tabletFlow)return [[[at('设备管理'),device],['已绑定且匹配','搜索附近设备，核对后确认配对'],['未绑定或不符','先在家人 App 核对绑定'],['取消','保留原状态']]]
+    return [[[at('智能硬件管理'),at('添加智能硬件'),device],['核对并确认','绑定成功，等待平板配对'],['编号异常','修改编号后重试'],['取消','不添加设备']]]
+   }
+   if(name==='连接已绑定设备')return [[[at('设备管理')],['归属匹配','在平板确认连接本人已绑定的设备'],['取消','仍为待连接']]]
+   if(name==='紧急呼叫 SOS')return [[[at('通话聊天'),at('紧急呼叫')],['确认呼叫','依次呼叫紧急联系人'],['取消','不拨出，返回通话聊天']]]
+   if(name==='紧急来电')return [[[at('紧急呼叫')],['接听','进入通话'],['拒绝','结束本次来电']]]
+   if(name==='移除联系人')return [[[at('紧急联系人'),'左滑目标联系人，点删除'],['确认删除','移除所选联系人'],['取消','保留联系人']]]
+   if(name==='编辑与删除提醒')return [[[at('编辑提醒')],['保存修改','按新设置提醒'],['确认删除','移除这条提醒'],['取消','保留原提醒']]]
+   if(name==='手表数据同步')return [[[at('智能硬件管理'),at('设备详情')],['已连接','同步本人的手表记录'],['待连接','先在平板连接手表']]]
+   return
+  }
+  if(f.group==='健康监测'){
+   const overview=name==='健康概览'
+   const metric=name.replace(/记录$/,'')
+   const entry=[at('健康监测',overview?'查看设备近七天记录':'选择健康设备')]
+   if(!overview&&metric!=='血氧')entry.push(at(metric))
+   if(metric==='血氧')entry[0].label='查看血氧趋势'
+   const result=[at('周日','查看当日趋势')]
+   if(!overview)result.push(at('查看测量记录'))
+   return [[entry,['有记录',...result],['未上报',at('周二','暂无当日数据'),'可改选日期']]]
+  }
+  if(f.group==='添加设备'){
+   const radar=nodes.some(n=>n.control==='毫米波雷达')
+   const device=nodes.find(n=>n.label.startsWith('扫描')||n.label==='雷达配网')
+   const confirm=at(radar?'确定':'识别设备码','核对要绑定的设备')
+   const cancel=name==='取消绑定'
+   const verify=[[at('添加智能硬件'),at(device.control)],['识别成功',confirm],['识别失败',radar?'检查网络后重试':'检查设备码后重试']]
+   const bind=[[confirm],['确认绑定',cancel?'绑定成功，等待连接':{flow:f,i:nodes.findLastIndex(n=>n.control==='确定')}],['取消',cancel?at('取消'):'返回设备选择，不新增绑定']]
+   return [verify,bind]
+  }
+  if(name==='后台核查')return [[['管理员按核查目的选择视图'],['查设备',at('@admin-list')],['按机器人查',at('@admin-robot')],['查看配置',at('@admin-config')],['追溯操作',at('@admin-logs')]]]
+  if(name==='日常与呼救通话')return [[[first],['日常通话',at('呼叫记录')],['呼救通话',at('呼救通话')]]]
+  if(name==='智能硬件管理')return [[[at(name)],['已有硬件',at('.hwName')],['尚未绑定','选择添加智能硬件']]]
+  if(name==='手表数据同步')return [[[at('.hwName')],['已连接',at('数据同步')],['待连接','先在平板连接手表']]]
+  if(name==='解绑智能硬件'||name==='取消解绑')return [[[at('.hwName'),at('解绑设备')],
+   ['确认解绑','断开设备，保留历史记录'],['取消',name==='取消解绑'?at('取消'):'保留现有连接']]]
+  if(f.group==='音视频通话'){
+   const call=at('通话聊天')
+   const dial=at(name==='通话记录'?'@redial':nodes.some(n=>n.control==='语音通话')?'语音通话':'视频通话')
+   const start=[call]
+   if(name==='通话记录')start.push(at('通话记录'))
+   if(name==='通话聊天')start.push(at('@search'))
+   if(name==='多方通话')start.push(at('@pair','选择多位联系人'))
+   start.push(dial)
+   const canceled=name==='取消呼叫',before=name==='呼叫中邀请'
+   const accepted=canceled?'进入通话':at('@answer')
+   const hang=at('挂断',canceled?'记录为已取消':'挂断后查看记录')
+   const invite=nodes.some(n=>n.control==='邀请成员')
+   const rows=[[start,[before?'先接通':'对方接听',accepted],['接通前挂断',canceled?hang:'记录为已取消']]]
+   if(canceled)return rows
+   if(invite){
+    const options=[[before?'接通前邀请':'邀请成员',at('邀请成员','选择要邀请的成员'),at('发送邀请','发出邀请')]]
+    if(before)rows[0].push(...options)
+    else rows.push([[accepted],...options,['直接挂断',hang]])
+    rows.push([[at('发送邀请','发出邀请')],['同意加入',before?accepted:'成员加入当前通话',hang],['无人加入',before?'仍在呼叫，可挂断':'保持原通话']])
+   }else rows.push([[accepted],['继续通话','按需切换麦克风或扬声器'],['结束通话',hang]])
+   return rows
+  }
+ }
+ function drawScene(x,open,narrate){
   const card=make('section','','mapCard')
-  const node=(flow,i)=>{
+  card.append(make('h4',x.name))
+  const visible=(f,i)=>narrate||f.name==='首页分页'||i===f.nodes.length-1||!['11','74','基本功能第三页'].includes(f.nodes[i].key)
+  function node({flow,i,label}){
    const n=flow.nodes[i]
-   const b=button(n.label,()=>open(flow,i),(flow===activeFlow||flow===onboarding&&activeFlow===phoneOnly)&&i===position)
+   const here=(flow===activeFlow||flow===onboarding&&activeFlow===phoneOnly)&&
+    (i===position||i<position&&flow.nodes.slice(i+1,position+1).every((_,j)=>!visible(flow,i+1+j)))
+   const b=button(label||n.label,()=>open(flow,i),here)
    b.className='mapPage'
+   b.dataset.scene=flow.name
+   b.dataset.step=i
+   b.title='打开演示 · '+flow.name+' · '+n.label
    b.dataset.client=n.client||(tabletFlow?'平板':'App')
-   b.prepend(make('span',b.dataset.client+' · '+(i+1)))
+   b.prepend(make('span',b.dataset.client+(narrate?' · '+(i+1):'')))
    return b
   }
-  const chain=()=>make('div','','mapChain')
-  const paths=decisions(x)
-  card.append(make('h4',x.name))
-  // Break the preview sequence at every decision. Do not imply that optional
-  // actions (e.g. inviting a caller) must follow a successful connection.
-  let start=0
-  function segment(end){
-   if(end<start)return
-   const row=chain()
-   for(let i=start;i<=end;i++)row.append(node(x,i))
-   const wrap=make('div','','mapChart historyLine')
-   wrap.append(row)
-   card.append(wrap)
-   start=end+1
-  }
-  for(const [i,choices] of paths.sort((a,b)=>a[0]-b[0])){
-   if(i-start>2)segment(i-1)
-   const graph=make('div','','mapChart'),source=chain(),fork=make('div','','mapFork')
-   for(let j=start;j<=i;j++)source.append(node(x,j))
-   for(const [condition,target] of choices){
-    const lane=make('div','','mapBranch'),edge=make('div','','mapCondition'),end=chain()
-    edge.append(make('span',condition))
-    end.append(typeof target==='string'?make('div',target,'historyOutcome'):node(target.flow,target.i))
-    lane.append(edge,end)
-    fork.append(lane)
+  function chain(steps){
+   const el=make('div','','mapChain')
+   for(const step of steps){
+    if(typeof step==='string')el.append(make('div',step,'mapPage historyOutcome'))
+    else el.append(node(step))
    }
-   graph.append(source,fork)
-   card.append(graph)
-   start=i+1
+   return el
   }
-  const last=x.nodes.length-1
-  if(start!==last||!paths.some(([,options])=>options.some(([,t])=>t.flow===x&&t.i===last)))segment(last)
+  function row([steps,...choices]){
+   const graph=make('div','','mapChart')
+   const source=chain(steps)
+   if(!source.childElementCount)return
+   graph.append(source)
+   if(choices.length){
+    const fork=make('div','','mapFork')
+    source.style.flexGrow=source.childElementCount
+    fork.style.flexGrow=Math.max(...choices.map(c=>c.length-1))
+    for(const [condition,...targets] of choices){
+     const branch=make('div','','mapBranch'),edge=make('div','','mapCondition')
+     edge.append(make('span',condition))
+     branch.append(edge,chain(targets))
+     fork.append(branch)
+    }
+    graph.append(fork)
+   }
+   card.append(graph)
+  }
+  const steps=x.nodes.map((_,i)=>({flow:x,i}))
+  if(narrate){
+   // All operations stay selectable, without implying an order between alternatives.
+   const options=make('div','','historyChoices')
+   options.append(...steps.map(node))
+   card.append(options)
+  }else{
+   const rows=businessRows(x)
+   if(rows)rows.forEach(row)
+   else{
+    const paths=decisions(x).sort((a,b)=>a[0]-b[0])
+    let start=0
+    for(const [i,choices] of paths){
+     const source=steps.slice(start,i+1).filter(t=>visible(x,t.i))
+     if(source.length>3){row([source.slice()]);source.splice(0,source.length-1)}
+     row([source,...choices])
+     start=i+1
+    }
+    const tail=steps.slice(start).filter(t=>visible(x,t.i))
+    const linked=paths.at(-1)?.[1].some(([,t])=>t.flow?.nodes[t.i].key===x.nodes[tail[0]?.i]?.key)
+    if(tail.length&&(!linked||tail.length>1))row([tail])
+   }
+  }
   if(x.hint)card.append(make('p',x.hint))
   return card
  }
@@ -3052,6 +3165,8 @@ const historyGuide=(()=>{
   const focus=activeFlow===phoneOnly?onboarding:activeFlow
   const items=releaseItems()
   index.replaceChildren();select.replaceChildren()
+  dialog.classList.toggle('historyPick',narrate===true)
+  dialog.addEventListener('close',()=>dialog.classList.remove('historyPick'),{once:true})
   $('#frameMap header span').textContent='V'+current.id+' · '+nameOfProduct+(narrate===true?' · 选择节点朗读':'')
   function show(f){
    panel.replaceChildren()
@@ -3067,7 +3182,7 @@ const historyGuide=(()=>{
      dialog.close()
      navigateFlow(flow,i)
      if(narrate===true)requestAnimationFrame(()=>requestAnimationFrame(play))
-    }))
+    },narrate===true))
    }
    panel.scrollTop=0
   }
@@ -3075,7 +3190,7 @@ const historyGuide=(()=>{
   items.forEach((x,i)=>{
    if(group!==x.group)index.append(make('h3',group=x.group||'当前页'))
    const b=button(x.name,()=>show(x))
-   b.append(make('span',x.nodes.length))
+   if(narrate===true)b.append(make('span',x.nodes.length))
    index.append(b)
    select.append(new Option(x.name,i))
   })
@@ -4181,7 +4296,7 @@ function pagePath(){
   case 'AB3':return ['首页第二页左滑，或点第三个圆点','「电子相框」→ 分享列表']
   case 'A02':return ['首页「基本功能」第三页 →「电子相框」','「分享新鲜事」→ 选照片']
   case 'A03':return ['相框「分享新鲜事」、草稿增选或合照页「再发照片」',state.adding?'选好后点「下一步」→ 返回草稿':'选好后点「下一步」→ 配文与录音']
-  case 'A04':return ['选图后点「下一步」，或取消录音','「录制留言」→ 录音','只发照片或图文 → 平板收图']
+  case 'A04':return ['选图后点「下一步」，或取消录音','「录制留言」→ 录音','点「只发照片」或「发给妈妈」→ 整组上传成功并送达后，平板展示照片']
   case 'A05':return ['配文页录制留言，或草稿重新录制','「完成录音」→ 核对分享']
   case 'A06':return ['录音完成或调整照片后返回',lane===4?'「发给妈妈」→ 上传中断，可重试':'「发给妈妈」→ 查看送达结果']
   case 'A07':return ['发送成功、重试成功或分享详情返回',lane===4?'点这组照片 → 分享详情':'平板接收照片。家属可点「分享新鲜事」再发一组']
@@ -4192,7 +4307,7 @@ function pagePath(){
   case 'AN':return ['妈妈回复照片后，家人 App 收到通知','「消息」→ 消息列表']
   case 'AM':return ['App 首页或收到通知后点「消息」','「相框互动」→ 照片回复列表']
   case 'A08':return ['消息列表 →「相框互动」','「妈妈」→ 听风筝照片的语音','「爸爸」或「姥爷」→ 回复本人 → 返回列表']
-  case 'A09':return ['点相框互动里的回复，或收到故事后点「继续聊」','「继续聊」→ 输入内容 → 发送回复']
+  case 'A09':return ['点相框互动里的回复','「继续聊」→ 输入内容 → 发送回复']
   case 'AS':return ['在原照片下发送回复，或再次打开这组对话','「返回相框」→ 分享列表','平板可在原照片下回听','走查点「体验主动关怀」→ 查看约定如何被记住']
   case 'TH':return ['待机页「回到主页」、提醒「稍后再看」或从第三屏右滑',
    standby&&index<tracks[lane].ids.indexOf('T03')?'走查点「收到新照片」→ 弹出分享提醒':'左滑 → 首页第三屏',
@@ -5515,96 +5630,15 @@ const presenter=(()=>{
 
  // A diagram describes a business path. Adjacent walkthrough steps may instead
 // represent alternatives, so the arrows are explicit and the destinations use track IDs.
-const diagrams={
- '收图与轮播':[
-  ['调整','从内置风景到家人照片','T01 T02',[
-   ['轻触主图','T20'],['空闲约 15 秒','T35@first']
-  ],'新照片直接展示。点语音条播放或暂停，听完再计时。空闲后回到家人照片，只有一张时不换图。'],
-  ['调整','切换主题与撤回','T35',[
-   ['换个主题','T38 T35'],['最后一组失效','T01']
-  ],'「停在这张」只暂停本次，点「继续轮播」恢复。日期筛选在「换个主题」中。原主题的照片全部失效时恢复显示全部。'],
-  ['调整','亮屏时收到分享','TH T03',[
-   ['立即查看','T04'],['稍后再看','TH@2 TF T44']
-  ],'从首页第三屏的「家人时光」找回待看照片和未听留言。只打开列表不清除提醒。'],
-  ['调整','相框设置','T44 T09 T12',[
-   ['开启轮播','T35'],['关闭轮播','T09']
-  ],'可调整换图间隔、消息提醒和语速。保存设置不改变家人的发送权限。']
- ],
- '回看与新消息':[
-  ['调整','按日期回看原图','T35',[
-   ['轻触主图','T19'],['回看照片','TR T21'],['回到主页','TH TF T09']
-  ],'回看不受轮播主题限制。打开单张照片后停在原图，听完原声也不会自动换图。'],
-  ['新增','从喜欢列表固定待机图','T09 T09@likes T21',[
-   ['设为待机图','T35@fixed'],['返回列表','T09@likes']
-  ],'喜欢仅本人可见。固定后待机只显示这一张，取消固定恢复原主题。撤回后同步移除。'],
-  ['调整','回看时保留旧图','T21',[
-   ['文字留言','T22 T23'],['照片和语音','T39 T40 T41'],['仅有语音','T43']
-  ],'有新消息时不抢屏。听完新语音只清除未听标记，新照片仍待看。点「看新照片」才打开新组。'],
-  ['调整','待机时只收到照片','T42 T35',[],'只有照片或图文时不显示语音条。点照片查看和回复，也可以请小林讲解。'],
-  ['新增','待看与未听分开处理','T44',[
-   ['看新照片','T04'],['按时间查看','T09']
-  ],'点开一张只清除该张的待看标记。回到分享记录可按日期查找其他家人的分享。']
- ],
- '首次分享与回复':[
-  ['调整','核对收件人，进入电子相框','A01 AB2 AB3 A02',[],'首页选好家人，再左滑到基本功能第三页。换收件人需回首页。'],
-  ['调整','选图与发送','A03 A04',[
-   ['照片或图文','T42'],['附语音','A05 A06 A07']
-  ],'每组 1–9 张，文字和语音均可选。录音最长 30 秒。整组上传成功后才送达。'],
-  ['调整','平板收图与回复','A04',[
-   ['附语音送达','A07 T02 T04 T05'],['无原声送达','T42 T04@silent']
-  ],'家人原声由老人主动播放。可在照片下回语音，或确认发送笑脸，笑脸 5 秒内可撤销。'],
-  ['新增','小林讲照片','T02',[
-   ['答应听讲解','T37'],['主动点播','T04 T37@detail']
-  ],'空闲时等 5 秒合并提醒。选「先不听」或 8 秒未回应就收起。静音、免打扰、回看和通话中不主动询问。'],
-  ['调整','讲解时直接回复原分享人','T37',[
-   ['回复小敏','T06 T07 T08 TE'],['重录','T07 T06'],['取消或回到对话','T04']
-  ],'回复沿用原组和原分享人。录音结束先试听，点按发送才通知小敏。取消不发消息，回到当前照片。'],
-  ['新增','回复送达家人 App','T06 T07 T08 TE AN',[],'试听后可重录。确认发送才通知分享人，照片和回复保存在同一组。'],
-  ['新增','按家人查看相框互动','AM A08',[
-   ['妈妈','A09 AS'],['爸爸','A08D'],['姥爷','A08G']
-  ],'打开回复定位到对应家人的原组。各人的未读状态和草稿独立，撤回或失去权限后不展示正文。'],
-  ['调整','区分本机照片和家人分享','TH',[
-   ['我的照片','TP'],['左滑至第三屏','TF T09']
-  ],'「我的照片」只展示本机相册。「家人时光」按日期展示多位家人的分享，返回时保留原来的筛选和位置。'],
-  ['调整','回听同一组聊天','T09 T10 T11',[],'只播放当前组的消息。暂停可以继续，播完停止，不自动跳到其他家人的分享。']
- ],
- '主动关怀':[
-  ['新增','识别约定与到期问候','T45 T46',[
-   ['愿意聊','T47 T48'],['拒绝或沉默','T48@quiet']
-  ],'双方明确约定后才安排一次、分次或每周回访。随口一说或已有结果时不发起。改期、降频或停止须本人确认。'],
-  ['新增','家人查看关怀记录','T48 A16',[],'家人可查看应答情况、暂停或恢复家人约定，不能查看老人对话原文和录音。']
- ],
- '语音找图与回复':[
-  ['新增','确认要找的照片','T09 T25 T04 T05',[],'同一主题匹配多组时请老人确认日期。没有原声时可直接回复。'],
-  ['调整','试听后再决定','T06 T07',[
-   ['重新录制','T06'],['确认发送','T08']
-  ],'重新录制不发送旧录音。确认后只发给原分享人。']
- ],
- '上传失败与撤回':[
-  ['调整','失败后补传','A06 A10 A07 AR',[],'保留草稿和上传成功的照片，只补传失败项。重试成功只送达一组。'],
-  ['调整','撤回整组分享','AR A11',[
-   ['取消','AR'],['仍有其他组','T35'],['已无照片','T01']
-  ],'发送后 2 分钟内且对方未回复才可撤回。确认后移除关联的照片、聊天、喜欢和记忆引用。']
- ],
- '按时间回顾':[
-  ['调整','按老人自动整理回忆','T28',[
-   ['每周','T13'],['每月','T29'],['每季','T30'],['每年','T31']
-  ],'按老人收到分享的时间归档。本周随收随看，月、季、年在下一周期首日自动整理。无素材不生成，只有一组就展示原图与留言。'],
-  ['新增','多人同时分享与查找出处','T13',[
-   ['听故事','T26'],['看全部照片','T27 T04']
-  ],'同一时刻收到的不同分享分别保留，同一编号重试只收一次。选片兼顾多位家人，每段都能追溯到对应原组。'],
-  ['新增','回听约定与核对合照','T29',[
-   ['听当时的话','T10'],['切换到家人端','A15']
-  ],'只有明确的后续分享才能说明约定已实现。家人端仅展示本人参与的分享，无法打开老人的相册。'],
-  ['新增','排除某段原声','T31 T32 T33 T31',[],'选择「不用于记忆」并确认后重新整理相关回忆，保留原图与聊天。分享撤回或权限变化时停用对应素材。'],
-  ['调整','选择可用素材','T28 T36 T28',[],'默认使用本人收到的家人分享与聊天。个人记忆默认关闭。取消放弃修改，保存只影响本人的回顾。']
- ]
-}
+const diagrams={"首次分享与回复":[["调整","先确认照片发给谁","A01 A02",[],"收件人沿用首页选中的家人。换人要回首页重新选择，进入相框后点「分享新鲜事」。"],["调整","选好照片后，要不要留语音","A03 A04",[["不留语音","操作:直接点发送"],["想说几句","A05 A06"]],"每组 1–9 张，配文可留空。不录音时直接点「只发照片」或「发给妈妈」。录音最长 30 秒，完成后可试听、重录或移除，取消录音会保留照片和配文。"],["调整","点发送后，怎样知道妈妈的平板收到了","操作:点发送 系统:核对收件人与设备，整组上传",[["未传齐","A10"],["建组，待回执","结果:已发送，等待设备确认"],["收到设备回执","A07"]],"照片、图文和语音都要整组上传成功才投递。部分失败时妈妈看不到半组照片。已发送时不用再发一次，已送达也不代表妈妈看过。"],["调整","妈妈在待机屏收到什么","系统:设备已确认送达",[["附语音","T02 操作:轻触照片 T04"],["无语音","T42 操作:轻触照片 T04@silent"]],"轻触照片才打开详情。附语音时可以点播，未附语音时隐藏播放入口。家人只能看到送达回执，看过和听完只在平板分别记录。"],["新增","什么时候由小林讲照片","平板:新照片已展示",[["接受邀请","T37"],["先不听或超时","结果:保留照片"],["主动点播","T04 T37@detail"]],"空闲 5 秒后合并提醒，8 秒无回应就收起。静音、免打扰、回看或通话中不主动打断。讲解和家人原声分开播放。"],["调整","看照片时可以直接回应","T04",[["点听留言","T05"],["回一句","T06"],["发笑脸","操作:确认发送 结果:5秒内可撤销"]],"听原声和听讲解都可跳过。讲解中也能点「回复小敏」。笑脸确认后倒计时，撤销或取消都不通知家人。"],["调整","录好以后，由妈妈决定是否发送","T06 T07",[["点发给小敏","T08"],["重新录制","T06"],["取消","结果:回原对话，不发送"]],"结束录音进入试听页。发送失败时保留录音供重试，超时先核对发送结果，避免对方收到两条。"],["新增","回复成功后，两端各自能做什么","T08",[["妈妈想回听","TE"],["小敏收到通知","AN AM A08"]],"发送成功就通知原分享人。妈妈可以直接离开，不必打开聊天记录。小敏从「消息」查看对应家人的回复。"],["新增","按家人回到原来的照片","A08",[["妈妈","A09 操作:输入并发送回复 AS"],["爸爸","A08D"],["姥爷","A08G"]],"点回复才进入相应对话，输入内容并发送后才能继续聊。其他家人的未读和草稿不变。撤回或失去权限后，旧链接不显示正文。"],["调整","找本机照片还是家人分享","TH",[["我的照片","TP"],["家人时光","T09"]],"「我的照片」只看本机相册。要找家人发来的照片和留言，在「家人时光」按日期查看，返回时保留筛选和位置。"],["调整","回听这一组的聊天","T09 T10",[["逐条听","结果:只播放所选留言"],["全部播放","T11"]],"只播放当前组。暂停后可继续，播完即停，离开页面或切换用户立即停止。"]],"主动关怀":[["新增","这次聊天需要后续问候吗","T45",[["双方明确约定","T46"],["时间不明确","T46@vague"],["已说过结果","T46@done"]],"双方明确说好时间，才按一次、分次或每周安排。随口一提不安排，已取消、已撤回或有结果的约定不再问。"],["新增","到了合适的时间，先听老人意愿","T46",[["愿意聊","T47 T48"],["想改时间","T47@later"],["不回应","T48@quiet"]],"改期、降频或停止前先复述，仅在老人明确同意后生效。没有确认就保留原安排，拒绝或无回应时结束本轮。"],["新增","改期需要再确认一次","T47@later",[["确认新时间","结果:按新时间问候"],["不改或沉默","结果:保留原安排"]],"老人提议下周日再问，小林先复述。只有听到明确确认，才改变这一次约定。"],["新增","家人能看到哪些信息","A16",[["暂停家人约定","结果:不再主动问候"],["恢复","结果:按有效约定问候"]],"家人从 App「主动关怀」查看应答状态和已确认的调整。看不到妈妈与小林的对话原文或录音，开关只影响这位老人的家人约定。"]],"语音找图与回复":[["新增","听到「风筝那张」后先找对照片","T09",[["只匹配一组","T04"],["匹配多组","T25"],["没有匹配","结果:请换个说法"]],"只查本人可看的分享。多组时先确认日期，取消就回列表。明确说要听哪一组后才播放对应原声，无原声时只显示照片和配文。"],["新增","匹配到两组时，先确认是哪一次","T25",[["选6月14日","T04 结果:播放该组原声"],["选最近的一组","结果:打开6月20日的合照"],["取消","T09"]],"本例说的是「听听风筝那张」，选定后才播放。只要求找照片时，打开照片就停下。"],["调整","找到照片后，是否回复由本人决定","T04",[["只听原声","T05"],["回语音","T06 T07 操作:确认发送 T08"],["暂不回复","结果:不发送消息"]],"录音结束可以试听、重录或取消。只有点「发给小敏」才把回复送到当前照片的原分享人。"]],"上传失败与撤回":[["调整","上传中断后怎么继续","A06 A10",[["重试成功","A07 操作:点开已送达的分享 AR"],["仍未传齐","结果:保留草稿，未投递"]],"核对原收件人，只补传失败项。超时先查服务端结果，同一次分享只建一组。成功后可点开这组照片查看详情。"],["调整","这组照片还能撤回吗","AR",[["符合条件","A11"],["超时或已有回复","结果:保留原组，不可撤回"]],"发送成功不足 2 分钟且对方还没回复时，只有原分享人能撤回整组。确认时再次核对，取消后仍可查看原分享。"],["调整","确认撤回后，平板显示什么","A11",[["取消","AR"],["撤回后还有图","结果:继续显示其他照片"],["撤回最后一组","T01"]],"撤回生效才停止播放，清除该组的聊天、喜欢和记忆引用。当前主题已空就恢复全部，所有分享都失效才显示内置风景。"]],"收图与轮播":[["调整","进入待机时先判断能展示什么","平板:进入低亮待机",[["无可用分享","T01"],["已固定且有效","T35@fixed"],["其他可用照片","T35"]],"只显示已确认身份且有权查看的照片。只有一张就停留，多张按设置轮播。关屏和免打扰时仅同步，收到照片也不自动亮屏。"],["调整","第一组分享送达后","T01 T02",[["轻触主图","T20"],["点语音条","结果:原地播放或暂停"],["保持空闲","T35@first"]],"这里以附语音的首组为例。没有语音就不显示语音条。默认空闲约 15 秒后进入日常展示，播放期间暂停计时。"],["调整","想多看一会儿，还是换一组照片","T35",[["停在这张","结果:暂停，随时继续"],["换个主题","T38"],["轻触主图","T19"]],"暂停只影响本次。按日期或喜欢筛选后返回相框，取消保留原主题，没有符合条件的照片时提示重选。"],["调整","平板正在使用时收到分享","TH T03",[["立即查看","T04"],["听新语音","结果:只播放所选留言"],["稍后再看","TH@2 T44"]],"亮屏时合并提醒，稍后再看会回到原页面。从首页「家人时光」找回待看和未听内容，进列表不会自动标为已读。"],["调整","保存相框设置后去哪里","T09 T12",[["开启且有图","T35"],["开启但无图","T01"],["关闭轮播","T09"]],"可调整换图间隔、提醒和语速。返回不保存。关闭声音仍保留待看和未听标记，原声始终由本人点播。"]],"回看与新消息":[["调整","从待机屏找以前的照片","T35",[["看当前组","T19"],["按日期找","TR T21"],["回到主页","TH"]],"回看不受轮播主题限制。打开单张后保持原图，听完留言也不换图，返回时恢复之前的页面。"],["新增","把喜欢的照片留在待机屏","T09 T09@likes T21@likes",[["设为待机图","结果:本次继续看原图"],["返回","T09@likes"]],"喜欢仅本人可见。固定后仍留在详情，下次待机只显示这一张，取消固定恢复原主题。原分享被撤回后移除喜欢和固定状态。"],["调整","收到新消息时保留正在看的照片","T21",[["文字留言","T22 操作:点听新留言 T23"],["新照片和语音","T39"],["只来语音","T43"]],"三种消息分别处理。想听才播放，文字由小林朗读，家人录音播放原声。单独收到语音不增加待看照片。"],["新增","听了新语音，还要不要看新图","T39",[["听完新语音","T40 T41"],["直接看新图","T04"],["继续看旧图","结果:保留新消息入口"]],"听完只清除这条未听标记，照片仍待看。主动打开新照片后，才逐张清除待看标记。"],["调整","没有语音的照片怎么回应","T42",[["查看或回复","T04@silent"],["请小林讲","T37@silent"]],"有配文时结合配文，没有配文就只讲画面。没有家人原声时不显示播放按钮，仍可回复。"],["新增","回到家人时光处理未读内容","T44",[["看新照片","T04"],["听未听语音","结果:听完只清未听"],["按时间查看","T09"]],"未听语音从断点继续。按时间浏览、打开旧图或离开列表，都不会把新照片标为已看。"]],"按时间回顾":[["调整","哪些分享能进入时光相册","T09 T28",[["没有素材","T28@empty"],["仅有一组","T28@first T20"],["多组分享","结果:按收到时间整理"]],"按老人分别整理，不合并不同家人的同一时刻分享。仅有一组时直接看原图和留言，无可用素材时不生成故事。"],["调整","选择想回顾的时间","T28",[["本周","T13"],["上月","T29"],["上季","T30"],["上年","T31"]],"本周随收随看。每月、每季、每年在新周期首日整理上一期，有合适的素材才出现对应回顾。"],["新增","从一周的故事找到原始分享","T13",[["听故事","T26"],["看全部照片","T27"]],"播放中可查看当前一幕的出处，或从照片列表选择原组。不同分享分别保留，同一组重试不会多出一份。"],["新增","回听月度记忆里的约定","T29",[["听当时的话","T10"],["查看合照出处","结果:打开原分享"]],"只有后续分享明确说了结果才能判断约定已实现。点照片时，妈妈在平板查看这一次分享的原图和留言。"],["新增","女儿能看到妈妈的相册吗","A15",[["本人参与的组","结果:可看原图和对话"],["妈妈的个人回顾","结果:家人无权查看"]],"小敏只能在自己的 App 查阅本人参与的分享。原分享失效后，相关照片和声音也不能从回顾中打开。"],["新增","不想让某段原声出现在回忆里","T31 T32 T33",[["确认排除","T31@excluded"],["取消","结果:保留原声和回顾"]],"选择「不用于记忆」并确认后，相关回顾重新整理。原始照片、留言和聊天仍保留。"],["调整","调整回顾可以使用的内容","T28 T36",[["保存","结果:更新本人的范围"],["取消","结果:保留原设置"]],"家人分享与聊天按本人授权使用，个人记忆默认关闭。保存或取消都回到时光相册，不改变家人的访问权限。"]]}
 const diagramLabels={
+ 'T46@vague':'暂不安排','T46@done':'已有结果，不再问','T47@later':'复述新时间',
+ 'T28@first':'打开本周分享','T28@empty':'暂无可用素材','T31@excluded':'已更新年度记忆',
+ 'T37@silent':'只讲照片或图文','T21@likes':'查看喜欢的照片','T35@first':'展示首组照片',
  'T09@likes':'我的喜欢','T35@fixed':'已固定待机图','T48@quiet':'安静结束','T04@silent':'查看照片或图文',
- A01:'首页选家人',AB2:'基本功能第二页',AB3:'基本功能第三页',A02:'电子相框',A03:'选择照片',A04:'选填配文',A05:'录制留言',A06:'核对后发送',A07:'整组送达',
+ A01:'首页选家人',A02:'进入电子相框',A03:'选择照片',A04:'核对照片与配文',A05:'录制留言',A06:'试听后点发送',A07:'已送达',
  AN:'收到回复通知',AM:'消息列表',A08:'相框互动',A09:'妈妈的语音',AS:'继续聊',A08D:'爸爸的回复',A08G:'姥爷的回复',A10:'上传中断',AR:'分享详情',A11:'确认撤回',A15:'合照原组',A16:'关怀记录',
- TP:'我的照片',TH:'平板首页',TF:'家人时光入口',T01:'内置风景',T02:'待机收到新图',T03:'亮屏提醒',T04:'照片详情',T05:'听原声',T06:'录制回复',T07:'试听确认',T08:'发送成功',TE:'查看本组留言',
+ TP:'我的照片',TH:'平板首页',T01:'内置风景',T02:'待机收到新图',T03:'亮屏提醒',T04:'照片详情',T05:'点播原声',T06:'录制回复',T07:'试听确认',T08:'发送成功',TE:'查看本组留言',
  T09:'分享记录',T10:'本组聊天',T11:'全部播放',T12:'家人时光设置',T13:'一周的故事',
  T19:'查看当前组',T20:'查看新照片',TR:'按日期回看',T21:'单张回看',T22:'新留言提醒',T23:'听新留言',T25:'确认日期',T26:'听本周故事',T27:'本周全部照片',
  T28:'时光相册',T29:'月度记忆',T30:'季度记忆',T31:'年度记忆',T32:'冬季故事',T33:'原声与出处',T35:'日常轮播',T36:'记忆范围',T37:'小林讲照片',T38:'选择主题',
@@ -5626,32 +5660,44 @@ const mapPanel=flowMap.querySelector('.mapPanel')
 const mapIndex=flowMap.querySelector('.mapIndex')
 const mapSelect=flowMap.querySelector('select')
 let liveMapCode
-function mapPreset(variant){
+function mapPreset(variant,code){
+ const fromReview=source=>({[code]:{lane:2,index:tracks[2].ids.indexOf(source)}})
  switch(variant){
+  case '2':return {deferred:true}
   case 'first':return {firstOnly:true}
   case 'fixed':return {fixedPhoto:'flower'}
-  case 'likes':return {onlyLiked:true}
-  case 'silent':return {noAudio:true}
+  case 'likes':return {onlyLiked:true,...(code==='T21'?{parents:fromReview('T09')}:{})}
+  case 'empty':return {empty:true}
+  case 'excluded':return {excludedWinter:true}
+  case 'vague':case 'done':return {care:{example:variant}}
+  case 'later':return {care:{example:'kite',reply:'later'}}
+  case 'silent':return {noAudio:true,text:'',firstOnly:true,parents:fromReview('T42')}
   case 'quiet':return {care:{example:'kite',reply:'silent'}}
  }
 }
 function mapVariant(){
- if(id==='T09'&&state.onlyLiked)return 'likes'
+ if(['T09','T21'].includes(id)&&state.onlyLiked)return 'likes'
+ if(id==='T28')return state.empty?'empty':state.firstOnly?'first':undefined
+ if(id==='T31'&&state.excludedWinter)return 'excluded'
+ if(id==='T46'&&['vague','done'].includes(state.care?.example))return state.care.example
+ if(id==='T47'&&state.care?.reply==='later')return 'later'
  if(id==='T35'&&state.fixedPhoto!=null)return 'fixed'
  if(['T35','T38'].includes(id)&&state.firstOnly&&tracks[lane]===standbyTrack)return 'first'
- if(id==='T04'&&state.noAudio)return 'silent'
+ if(['T04','T37'].includes(id)&&state.noAudio)return 'silent'
  if(id==='T37'&&!board.standbySource)return 'detail'
  if(id==='T48'&&state.care?.reply==='silent')return 'quiet'
 }
 function mapPage(l,key){
  const {code,variant,target,step,side}=diagramTarget(l,key)
- const sameStep=lane===target&&id===code&&index===step
+ // Paging changes the screen, not the business step.
+ const paging=(code==='A01'&&['AB2','AB3'].includes(id))||(code==='TH'&&id==='TF'&&step===index-1)
+ const sameStep=lane===target&&(paging||id===code&&index===step)
  const here=active()?sameStep&&(code==='TH'||mapVariant()===variant):liveMapCode===code&&!variant
  const b=button('',()=>{
   flowMap.close()
-  if(here&&active())return dismiss()
+  if(here&&active()&&!paging)return dismiss()
   if(variant==='detail')return enter('首次分享与回复','T37-T04')
-  startTrack(target,step,side,mapPreset(variant))
+  startTrack(target,step,side,mapPreset(variant,code))
  },'mapPage')
  const client=code.startsWith('A')?'App':'平板'
  b.dataset.board=code
@@ -5664,7 +5710,13 @@ function mapPage(l,key){
 }
 function mapChain(l,keys){
  const chain=node('div','mapChain')
- for(const key of keys.split(' '))chain.append(mapPage(l,key))
+ for(const key of keys.split(' ')){
+  if(!key.includes(':')){chain.append(mapPage(l,key));continue}
+  const [role,description]=key.split(':')
+  const result=node('div','mapPage mapResult')
+  result.append(node('span','',role),node('b','',description))
+  chain.append(result)
+ }
  return chain
 }
 function mapCard(l,[kind,name,path,branches,rule]){
