@@ -172,6 +172,11 @@ if(tabletFlow){
  flow('视频通话','73>63>通话聊天>视频通话>邀请成员')
  flow('通话记录','73>63>通话聊天>通话记录')
 }
+if(tabletFlow){
+ group='硬件与健康'
+ flow('健康管理','73>健康管理','查看当前登录用户的手表数据，点击同步数据刷新。')
+ flow('蓝牙连接','73>健康管理>蓝牙连接','确认手表后连接或断开，取消则保持原状态。')
+}
 group='电子相框'
 if(tabletFlow){
  flow('电子相框','74>273>电子相框','从首页第三屏打开，默认查看分享记录。')
@@ -374,6 +379,10 @@ function selectReleaseFlows(){
   }
   f.originalHint??=f.hint
   f.hint=f.originalHint
+  if(current.id==='1.6'&&tabletFlow&&['健康监测','健康数据与同步','设备管理'].includes(f.name)){
+   f.nodes=flows.find(item=>item.name==='健康管理').nodes.slice()
+   if(f.name==='设备管理')f.nodes.push({key:'设备管理',label:'设备管理'})
+  }
   if(current.id!=='1.5')continue
   if(f.group==='电子相框'){
    if(!tabletFlow&&f.name!=='相框互动'){
@@ -404,6 +413,27 @@ function tagVersion(el,f){
   el.dataset.version='V'+current.id
   if(el.tagName==='BUTTON')el.setAttribute('aria-label',el.textContent)
  }
+}
+function watchWalkthrough(){
+ const box=document.createElement('section')
+ box.className='watchGuide'
+ const peer=tabletFlow?'app':'tablet'
+ const target=tabletFlow?'健康监测':'健康管理'
+ const steps=['App · 智能硬件管理绑定手表','平板 · 健康管理选择同一被看护人的手表','待连接 → 蓝牙连接 → 连接手表','已连接 → 同步数据','App · 健康监测查看相同指标和日期']
+ for(const [i,text] of steps.entries()){
+  const row=document.createElement('p')
+  row.textContent=(i+1)+'　'+text
+  box.append(row)
+ }
+ const link=document.createElement('a')
+ link.href='../'+peer+'/#v1.6/'+encodeURIComponent(target)
+ link.target='_blank';link.rel='noopener'
+ link.textContent='打开'+(tabletFlow?' App ':'平板')+target+' ↗'
+ box.append(link)
+ const details=$('#details')
+ details.querySelector('.watchGuide')?.remove()
+ details.append(box)
+ box.scrollIntoView({block:'nearest'})
 }
 function menuItems(){
  if(!hasGuide())return historyGuide.menu()

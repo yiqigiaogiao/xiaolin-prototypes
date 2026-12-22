@@ -1,0 +1,32 @@
+#sheet button.watchEntry{background:#e6f2ff;color:#1265ce;border-radius:4cqw;font-size:3.8cqw;font-weight:700}
+#sheet button.watchEntry::before{content:'♥';margin-right:1cqw;color:#1778ff}
+main .artboard.watchView{background:linear-gradient(#d6eaff,#f4f7fb 33cqw);overflow-y:auto;padding:4cqw 4.25cqw 9cqw;font-size:3.65cqw;scrollbar-width:none}
+main .watchView button,.watchView select{position:static;display:block;background:transparent;color:#176de5;border:0;font:inherit;padding:1cqw;cursor:pointer}
+.watchView header,.watchView nav,.watchSource,.watchActions,.watchReading{display:flex;align-items:center;justify-content:space-between;gap:1cqw}
+.watchView header{height:10cqw;font-size:4.7cqw;font-weight:700}
+.watchView header>*{width:22cqw}
+main .watchView header button:first-child{text-align:left;font-size:8cqw;color:#142849}
+main .watchView header button:last-child{font-size:3.6cqw}
+.watchSource{padding:2cqw 1cqw}
+.watchSource strong{max-width:26cqw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.watchSource select{max-width:42cqw;font-weight:600}
+.watchSource span{font-size:3.2cqw;color:#405c7d}
+main .watchActions button{flex:1;padding:2cqw;background:white;border-radius:3cqw;font-weight:600}
+main .watchActions .syncNow{background:#1976fc;color:white}
+.watchDates{background:white;border-radius:6cqw;padding:1cqw;margin-top:2cqw}
+main .watchDates button{border-radius:6cqw;font-size:3.1cqw;color:#526680;line-height:5cqw}
+main .watchDates button[aria-pressed=true]{background:#217aff;color:white}
+.watchDates label{position:relative;color:#1678ff;padding:0 2cqw}
+.watchDates input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+main .watchTabs button{padding:2.4cqw 1.4cqw;border-radius:0;color:#374860;border-bottom:.65cqw solid transparent}
+main .watchTabs button[aria-pressed=true]{color:#1664ca;font-weight:700;border-color:#247aff}
+.watchView .watchChart,.watchCard{display:block;width:100%;height:auto;margin:2cqw auto 0;border-radius:4cqw;background:white}
+.watchCard{padding:4cqw;line-height:1.6}
+.watchCard h2{color:#217aff;margin:1cqw 0}
+.watchReading{padding:2.5cqw 0;border-top:1px solid #e4edf8}
+main .watchCard button.moreWatch{float:right;font-size:3.25cqw;padding:0}
+.emptyWatch{min-height:45cqw;text-align:center;padding-top:14cqw;color:#607897}
+.watchBars{display:flex;gap:2%;height:30cqw;margin:4cqw 0;background:repeating-linear-gradient(white 0 7cqw,#e9f1f9 7cqw 7.3cqw)}
+.watchBars>div{flex:1;display:flex;align-items:end;justify-content:center;gap:1cqw}
+.watchBars i{background:#5a9fff;border-radius:1cqw;width:3cqw}
+.watchBars i+i{background:#ffaf68}

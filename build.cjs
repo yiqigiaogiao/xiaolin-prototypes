@@ -18,17 +18,18 @@ for(const product of ['app','tablet']){
   for(const id of [41,44,45,50,53,54])data.pics['monitor'+id]=boards[id]
  }
  Object.assign(data.pics,JSON.parse(read(product+'/boards17.json')))
+ for(const [key,img] of Object.entries(require('./watch-art.json')))data.pics['watch'+key]='data:image/webp;base64,'+img
  for(const v of versions){
   const revised=v.id==='1.5',frame=revised||v.id==='1.6'
   // Preserve the original frame embedded in the V1.5 call and health screens.
   const frameRoot=revised?'frame/v1.5/':'frame/'
   const photoTabs=product==='tablet'&&v.id==='1.6'
-  const css=read('zhl-v1.4.css')+(frame?read(frameRoot+'frame.css'):'')+(photoTabs?photoStyle:'')+(revised?read('ui17.css'):'')+(v.id==='1.6'&&product==='app'?basicStyle:'')
+  const css=read('zhl-v1.4.css')+(v.id==='1.6'?read('watch.css'):'')+(frame?read(frameRoot+'frame.css'):'')+(photoTabs?photoStyle:'')+(revised?read('ui17.css'):'')+(v.id==='1.6'&&product==='app'?basicStyle:'')
   const setup=read('setup-v1.4.js').replace('#v1.4','#v'+v.id)
    .replace('// TABLET_LOGIN',()=>product==='tablet'?read('tablet/login.js'):'').replace('FLOW_SVG',()=>svg)
   const code=['/*'+read('vendor/qrcode.LICENSE.txt')+'*/',read('vendor/qrcode.js'),
    read('access-v1.4.js'),read('reference-v1.4.js'),read('health-monitor.js'),
-   product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'',setup,...(revised?[read('calls17.js'),product==='app'?read('devices17.js'):'']:[])].join('\n')
+   product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'',v.id==='1.6'?read('watch.js'):'',setup,...(revised?[read('calls17.js'),product==='app'?read('devices17.js'):'']:[])].join('\n')
   const care=read('care-v1.4.html').replace('</style>',()=>css+'</style>')
    .replace('// SETUP_CODE',()=>frame?code+'\n'+(photoTabs?photoViews+'\n':'')+read(frameRoot+'frame.js').replace(' // LIVE_ALBUM',()=>photoTabs?read('frame/live-album.js'):'').replace('STORY_DATA',()=>read(frameRoot+'stories.json').trim()):code)
   const html=read(product+'/v'+v.id+'.html').replace('<!--CARE14-->',()=>care)

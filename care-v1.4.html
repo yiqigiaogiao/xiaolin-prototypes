@@ -421,7 +421,7 @@ function hardware(prev=caller('设备管理')){
  const ok=online(p,s),h=instrument(p,s)
  return box(flex(avatar(({'智能手表':'表','血压计':'压','血氧仪':'氧','体温计':'温','血糖仪':'糖'})[s.split(' ')[0]]||'设')+info(s,ok?'已连接 · '+current().name:'已绑定 · 待连接')+(allowed('health')?btn('详情',()=>health(p,s,hardware)):''))+
  (!ok?line(pad?wide('连接设备',()=>connect(s)):hint('请在 '+short(current())+' 上登录 '+short(p)+'，进入设备管理完成连接。')):'')+
- (allowed('hardware')?line(flex(info(h.rows.length+' 条记录')+btn('解绑',()=>confirmIt('解绑设备','将断开 '+esc(s)+'，历史数据保留在 '+short(p)+' 名下。',()=>{h.robot=null;p.hw=p.hw.filter(v=>v!==s);save();hardware()},hardware),'danger'))):''))
+ (allowed('hardware')?line(flex(info((typeof watchRows==='function'?watchRows(p,s).length:h.rows.length)+' 条记录')+btn('解绑',()=>confirmIt('解绑设备','将断开 '+esc(s)+'，历史数据保留在 '+short(p)+' 名下。',()=>{h.robot=null;p.hw=p.hw.filter(v=>v!==s);save();hardware()},hardware),'danger'))):''))
  }).join('')||box(info('尚未添加智能硬件',allowed('hardware')?'添加后可在这里查看连接状态和测量记录。':'请联系设备管理员添加。')))+
  (allowed('hardware')?wide('＋ 添加智能硬件',addHardware):'')+(allowed('health')?btn('健康监测',()=>health(),'wide'):''),prev)
 }
@@ -677,6 +677,7 @@ function mount(n,b){
  const host=pad?sheet:app,link=(t,f,l)=>bindButton(host,t,f,l)
  if(pad){
  if([73,74,273,61,62].includes(n)){
+ if(n===73&&typeof watchHome==='function')watchHome(b)
  if(n===61||n===62){const ring=document.createElement('div');ring.style.cssText='position:absolute;left:27%;top:16.5%;width:46%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 5cqw #408fff,0 0 0 .6cqw #409eff;pointer-events:none';host.append(ring)}
  link('呼叫记录',()=>records());link('记录查询',()=>{if(!p)return users();go(138)})
  if(n===273){link('舌诊',()=>tongue());link('互联网医院',()=>show('互联网医院',()=>box('互联网医院服务入口')+wide('舌诊',()=>tongue())))}
@@ -795,6 +796,8 @@ function sync(){
  D=next
  if(old.signal&&!next.signal)return repaint()
  if(!pad&&root.querySelector('.hardwareList'))return hardwareList()
+ const watch=root.querySelector('.watchView')
+ if(watch)return watch.onrefresh()
  if(root.querySelector('.monitorPage'))return monitor(person(),selectedDevice)
  if(document.querySelector('#care header span')?.textContent===(pad?'设备管理':'智能硬件管理')&&person())return hardware()
  if(document.querySelector('#care header span')?.textContent==='健康监测'&&person())return health(person(),selectedDevice)
