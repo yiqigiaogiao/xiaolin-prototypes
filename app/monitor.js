@@ -9,93 +9,22 @@ const designReadings=[
  [['18:00–24:00',1730],['12:00–18:00',2010],['06:00–12:00',1540],['00:00–06:00',0]],
  [['14:00–15:00',24]],[['15:58',1.29]]
 ]
-// Coordinates follow the 375 × 812 Android artboards.
+// Read only the current person's records. Pairing and measurement writes are tablet-only.
 function hardwareList(prev=repaint){
- close()
- parent.explainPage('智能硬件管理')
- const a=art(55,prev)
- a.layer.classList.add('hardwareList')
- a.arrow()
- a.text('智能硬件管理',24,6.4,52,4.4,'deviceTitle')
- const entries=(current()?members(current()):[]).filter(p=>allowed('hardware',p)).flatMap(p=>
-  p.hw.map(s=>({p,s,connected:online(p,s),h:instrument(p,s)})))
- const query=a.field('搜索硬件','',15,13.5,63,5,40)
- query.placeholder='搜索'
- const plus=a.hit('添加智能硬件',82,12,15,8,()=>addHardware(person(),()=>hardwareList(prev)))
- if(!current()||!person()||!allowed('hardware')){
-  plus.onclick=()=>parent.describe(0,'添加智能硬件','请先在用户管理中选择已获硬件管理权限的被监护人。')
+ const p=person()
+ if(!p||!allowed('health',p))return denied()
+ const reload=()=>{
+  D=read()
+  if(person()?.id!==p.id||current()?.id!==p.dev)return repaint()
+  hardwareList(prev)
+  parent.describe(0,'同步完成','已从小林获取当前被看护人的记录，选择设备可查看详情。')
+  say('已从小林同步')
  }
- const list=a.place('div',0,27,100,68)
- list.className='hardwareRows'
- const filters=['全部','在线','离线']
- let active=0
- const match=(item,i)=>!i||item.connected===(i===1)
- const tabs=filters.map((label,i)=>{
-  const button=a.place('button',5+i*30.4,21.1,29.5,4.9)
-  button.textContent=label+'('+entries.filter(v=>match(v,i)).length+')'
-  button.setAttribute('aria-label',label)
-  button.onclick=()=>{active=i;draw()}
-  return button
- })
- function draw(){
-  tabs.forEach((el,i)=>el.setAttribute('aria-pressed',i===active))
-  list.replaceChildren()
-  for(const item of entries){
-   const {p,s,h,connected}=item
-   const name=h.alias||s
-   if(!match(item,active)||!(name+' '+s).toLowerCase().includes(query.value.trim().toLowerCase()))continue
-   const row=document.createElement('article')
-   const kind=s.split(' ')[0]
-   const offset={'智能手表':229,'血氧仪':359,'血压计':490}[kind]
-   row.style.backgroundImage='url("'+pics[55]+'")'
-   row.style.backgroundPosition='center -'+((offset||229)/3.75)+'cqw'
-   row.innerHTML='<button class="hwName">'+esc(name)+'</button><span class="hwState">'+(connected?'已连小林':'待小林连接')+'</span><div class="hwInfo">'+esc(s.split(' ')[1])+'<br>'+(connected?'测量记录：'+(typeof watchRows==='function'?watchRows(p,s).length:h.rows.length)+' 条':'等待小林同步')+'</div><button class="hwSync">查看详情</button>'
-   if(!offset){
-    const icon=document.createElement('div')
-    icon.className='hwIcon'
-    const index=['毫米波雷达','血压计','血氧仪','跌倒摄像头','智能手表','蓝牙耳机'].indexOf(kind)
-    if(index>=0)icon.style.background='white url("'+pics[57]+'") '+(index%2?83:17)+'% '+[29,59.3,89.2][Math.floor(index/2)]+'%/400% auto no-repeat'
-    else icon.textContent=kind
-    row.append(icon)
-   }
-   if(isDesignSample(p,s,h.rows))row.querySelector('.hwInfo').innerHTML='S1<br>今日健康数据'
-   row.querySelector('.hwState').classList.toggle('offline',!connected)
-   row.onclick=()=>hardwareDetail(p,s,()=>hardwareList(prev))
-   row.querySelector('.hwSync').setAttribute('aria-label','查看详情')
-   list.append(row)
-  }
-  if(!list.children.length)list.textContent=entries.length?'暂无匹配的硬件':'暂无智能硬件'
- }
- query.oninput=draw
- draw()
-}
-function hardwareDetail(p,s,list=hardwareList){
- const h=instrument(p,s)
- const remove=()=>confirmIt('解绑设备','确认解绑 '+esc(s)+'？历史数据将保留。',()=>{
-  h.robot=null;p.hw=p.hw.filter(v=>v!==s);save();list()
- },()=>hardwareDetail(p,s,list))
- const detail=()=>hardwareDetail(p,s,list)
- if(!s.startsWith('智能手表 ')||!allowed('health',p)){
-  return show('设备详情',()=>box(info(s,online(p,s)?'已连小林':'待小林连接'))+
-   (allowed('health',p)&&measures(s).length?wide('健康监测',()=>monitor(p,s,detail)):'')+btn('解绑设备',remove,'wide danger'),list)
- }
- close()
- parent.describe(0,'设备详情','手表通过蓝牙向小林平板传输数据。App 展示小林同步的记录，断开后保留历史数据。')
- const a=art(56,list)
- a.arrow()
- const fixture=isDesignSample(p,s,h.rows)
- const values=typeof watchRows==='function'?(watchRows(p,s)[0]?.values||[]):fixture?[98,'126/86',76,5280,186,1.29]:h.rows[0]?.values||[]
- a.text(s,28,13,43,4,'watchName')
- a.text(online(p,s)?'已连小林':'待小林连接',72,13,23,4,'watchName')
- a.text('',28,17,66,9,'watchName')
- a.text(fixture?'今日健康数据':'测量记录：'+(typeof watchRows==='function'?watchRows(p,s).length:h.rows.length)+' 条',28,17,42,9,'watchName')
- a.hit('查看记录',71,18,25,8,()=>monitor(p,s,detail),'查看记录').className='watchSync'
- ;[1,2,0,3,4,5].forEach((k,i)=>{
-  const x=5+i%3*30,y=i<3?35.5:55.3
-  a.text(metrics[k][0]+'\n'+(values[k]??'—')+' '+metrics[k][1],x+.4,y+(i<3?4.1:3.5),27,i<3?7.7:6.2,'watchValue').style.background=['#fff0f2','#eff6ff','#f3eeff','#e7f9f0','#f0f7ff','#fff5e9'][i]
-  a.hit(metrics[k][0],x,y,29,12,()=>monitor(p,s,detail,k))
- })
- const footer=a.place('div',0,67,100,29)
- footer.style.background='#f6f8fc'
- a.hit('解绑设备',5,72,90,6,remove,'解绑设备').className='unbindWatch'
+ const devices=p.hw.filter(s=>measures(s).length)
+ show('数据同步',()=>box(info(current().name,p.name)+line('健康数据由小林平板同步。请在平板上添加和连接设备。'))+
+  (devices.map(s=>{
+   const rows=instrument(p,s).rows
+   return box(info(s,rows.length?'最近记录 · '+rows[0].time:'暂无测量记录')+line(btn('查看记录',()=>monitor(p,s,()=>hardwareList(prev),measures(s)[0]),'wide')))
+  }).join('')||box('暂无健康设备'))+wide('同步数据',reload),prev)
+ parent.describe(0,'数据同步','从当前小林获取被看护人的健康记录。手表通过蓝牙连接平板，App 不直接连接手表。')
 }

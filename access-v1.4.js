@@ -119,7 +119,7 @@ function manageDevices(){
 }
 function enforceView(n,host){
  if(pad)return
- const rules={'通话聊天':'call','告警记录':'alarms','紧急联系人':'contacts','健康监测':'health','用户管理':'users','智能提醒':'reminders','实时监控':'monitor','主动关怀':'care','紧急消息':'notify','消息记录':'call','来电':'notify','系统消息':'hardware','智能硬件管理':'hardware','切换小林':'devices','切换被看护人':'users'}
+ const rules={'通话聊天':'call','告警记录':'alarms','紧急联系人':'contacts','健康监测':'health','用户管理':'users','智能提醒':'reminders','实时监控':'monitor','主动关怀':'care','紧急消息':'notify','消息记录':'call','来电':'notify','系统消息':'hardware','智能硬件管理':'health','数据同步':'health','切换小林':'devices','切换被看护人':'users'}
  for(const el of host.querySelectorAll('button[title]')){
  const key=el.title==='设备管理'?'hardware':el.title==='呼叫记录'?'call':rules[el.title]
  if(key&&!allowed(key)&&!(['devices','users'].includes(key)&&!current())){

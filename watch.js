@@ -23,7 +23,7 @@ const watchExample=[
 const isWatch=s=>s?.startsWith('智能手表 ')
 function watchRows(p,s){
  const rows=instrument(p,s).rows
- if(!isWatch(s)||!p.hw.includes(s)||instrument(p,s).appBinding||s!=='智能手表 S'+p.id)return rows
+ if(!isWatch(s)||!p.hw.includes(s)||s!=='智能手表 S'+p.id)return rows
  // Show the design example only for a bound watch without today's measurements.
  const today=new Date().toDateString()
  const saved=rows.filter(r=>!(s==='智能手表 S'+p.id&&p.stats&&r.time==='今天 09:30'))
@@ -106,20 +106,20 @@ function healthDevices(){
  }
  if(!devices.length){
   const empty=document.createElement('p')
-  empty.textContent='暂无健康设备，请先在家人 App 绑定设备。'
+  empty.textContent='暂无健康设备，请点击「＋ 添加设备」。'
   list.append(empty)
  }
- parent.describe(0,'健康管理','先在家人 App 绑定，再由平板核对编号并配对。选择当前登录人的手表、血压计等设备，查看各自的测量记录。|手表连接|点击「蓝牙连接」核对手表，连接后进入「查看数据」同步。断开蓝牙仍可查看历史。|数据说明|预置手表提供示例记录，新绑定的手表显示小林实际接收的记录。网页演示连接流程，不访问真实蓝牙。')
+ parent.describe(0,'健康管理','在小林平板直接搜索并配对蓝牙设备。选择当前登录人的手表、血压计等设备，查看各自的测量记录。|手表连接|点击「蓝牙连接」核对手表，连接后进入「查看数据」同步。断开蓝牙仍可查看历史。|数据说明|预置手表提供示例记录，新配对的手表显示小林实际接收的记录。网页演示连接流程，不访问真实蓝牙。')
  parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
 }
 function watchBluetooth(p,s,back){
- if(!pad||p!==person()||!appBound(p,s))return say('请先在家人 App 为当前被看护人绑定设备')
+ if(!pad||p!==person()||!ownsDevice(p,s))return say('请在平板添加设备')
  const connected=online(p,s)
  const action=connected?'断开连接':'连接手表'
  show('蓝牙连接',()=>box(info(s,connected?'已连接 · '+current().name:'已绑定 · 待连接')+
   line('被看护人 · '+short(p))+line(connected?'断开后停止同步，历史数据保留。':'请开启手表蓝牙并将手表靠近小林。确认后，测量数据将同步到当前被看护人的健康档案。'))+
   wide(action,()=>{
-   if(person()!==p||p.dev!==current()?.id||!appBound(p,s))return repaint()
+   if(person()!==p||p.dev!==current()?.id||!ownsDevice(p,s))return repaint()
    const h=instrument(p,s)
    h.robot=connected?null:p.dev
    if(!connected)syncMeasurement(p,s)
@@ -145,7 +145,7 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
  const date=iso(dateAt(day))
  const rows=s?watchRows(p,s).filter(r=>r.values[k]!=null&&(r.time.startsWith('今天')?day===0:iso(new Date(r.time))===date)):[]
- if(bound&&!rows.length&&!instrument(p,s).appBinding&&s==='智能手表 S'+p.id){
+ if(bound&&!rows.length&&s==='智能手表 S'+p.id){
   for(const [time,values] of watchExample){
    rows.push({time:date+' '+time,values:[...values,'36.5','5.2'],example:true})
   }

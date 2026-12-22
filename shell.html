@@ -135,7 +135,7 @@ const demoPrefix=fullMode?'full:':''
 function hasGuide(){return Array.isArray(current.entries[data.product])}
 function catalogItem(v){
  const entries=v.entries[data.product]
- const names=v===current&&v.id==='1.5'?(data.product==='tablet'?['音视频通话']:['音视频通话','健康监测','添加设备','设备管理']):Array.isArray(entries)?entries:Object.keys(entries)
+ const names=v===current&&v.id==='1.5'?(data.product==='tablet'?['音视频通话']:['音视频通话','健康监测','数据同步']):Array.isArray(entries)?entries:Object.keys(entries)
  const href=name=>(fullMode?location.pathname:'')+'#v'+v.id+'/'+encodeURIComponent(name)
  const date=v.updated?'更新于 '+v.updated:v.date
  const badge=v===latest?'<em>最新</em>':''

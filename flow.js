@@ -70,7 +70,7 @@ const entries=tabletFlow?{
 }:{11:'切换功能',77:'消息',84:'语言切换',42:'血氧记录'}
 const timedBoards=new Set(['96','117','121','209','210','214'])
 function parentHardwareNote(type){
- describe(0,'添加'+type,tabletFlow?'选择设备类型，搜索附近设备。核对 App 绑定的编号、小林和被看护人后才能确认配对。':'核对设备编号完成绑定，再到平板连接硬件。')
+ describe(0,'添加'+type,'选择设备类型，搜索附近设备，核对设备编号和被看护人后在小林平板确认配对。')
 }
 function previewBluetooth(){return travel}
 function navigateFlow(flow,index){
@@ -200,7 +200,7 @@ function selectReleaseFlows(){
   }
   f.originalHint??=f.hint
   f.hint=f.originalHint
-  if(tabletFlow&&f.group==='硬件绑定')f.hint='先在家人 App 绑定，再在平板选择设备类型并搜索。编号、小林和被看护人匹配后才能确认配对。'
+  if(tabletFlow&&f.group==='硬件绑定')f.hint='在平板搜索附近的设备，核对编号后确认配对。'
   if(['1.4','1.6'].includes(current.id)&&tabletFlow&&f.name==='添加并连接硬件'){
    f.nodes=[...flows.find(x=>x.name==='健康管理').nodes,
     {key:'蓝牙添加',label:'蓝牙添加',control:'＋ 添加设备'},
@@ -209,7 +209,7 @@ function selectReleaseFlows(){
     {key:'确认配对',label:'确认配对',control:'选择设备'},
     {key:'正在配对',label:'正在配对',control:'确认配对'},
     {key:'连接成功',label:'连接成功',control:'btResult'}]
-   f.hint='平板只允许配对 App 已为当前小林和被看护人绑定的设备。底部步骤仅预览，实际添加请在设备内操作。'
+   f.hint='在平板搜索附近设备，核对被看护人后配对。底部步骤仅预览，实际添加请在设备内操作。'
   }
   if(['1.4','1.6'].includes(current.id)&&tabletFlow&&['健康监测','健康数据与同步','设备管理'].includes(f.name)){
    f.nodes=flows.find(item=>item.name==='健康管理').nodes.slice()
@@ -255,7 +255,7 @@ function watchWalkthrough(){
  box.className='watchGuide'
  const peer=tabletFlow?'app':'tablet'
  const target=tabletFlow?'健康监测':'健康管理'
- const steps=['家人 App · 选择小林和被看护人，绑定手表','平板 · 健康管理 → 添加设备 → 搜索附近设备','核对 App 绑定的编号和被看护人 → 确认配对','手表通过蓝牙传输测量记录 → 小林平板接收','App · 健康监测查看小林同步的记录']
+ const steps=['平板 · 健康管理 → 添加设备 → 搜索附近设备','核对设备和被看护人 → 确认配对','手表通过蓝牙传输测量记录 → 小林平板接收','App · 数据同步 → 同步数据 → 查看记录']
  for(const [i,text] of steps.entries()){
   const row=document.createElement('p')
   row.textContent=(i+1)+'　'+text
