@@ -255,7 +255,7 @@ function watchWalkthrough(){
  box.className='watchGuide'
  const peer=tabletFlow?'app':'tablet'
  const target=tabletFlow?'健康监测':'健康管理'
- const steps=['家人 App · 选择小林和被看护人，绑定手表','平板 · 健康管理 → 添加设备 → 搜索附近设备','核对 App 绑定的编号和被看护人 → 确认配对','连接成功 → 查看数据 → 同步数据','App · 健康监测查看相同指标和日期']
+ const steps=['家人 App · 选择小林和被看护人，绑定手表','平板 · 健康管理 → 添加设备 → 搜索附近设备','核对 App 绑定的编号和被看护人 → 确认配对','手表通过蓝牙传输测量记录 → 小林平板接收','App · 健康监测查看小林同步的记录']
  for(const [i,text] of steps.entries()){
   const row=document.createElement('p')
   row.textContent=(i+1)+'　'+text

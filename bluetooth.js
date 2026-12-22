@@ -45,8 +45,8 @@ hardwareForm=function(type='智能手表',p=person(),prev=hardware,done=hardware
    const finish=preview=>{
     if(!el.isConnected||!valid())return
     if(!(preview&&s===example)&&!eligibleDevice(s))return page('配对失败',()=>box(info(s,'绑定状态已变化，请在家人 App 核对后重新搜索。'))+wide('重新搜索',scan)+cancel(),results,'绑定核验未通过，请重新搜索。')
-    if(!preview){instrument(p,s).robot=p.dev;save()}
-    page('连接成功',()=>box(info(s,'蓝牙已连接 · '+current().name)+line('被看护人 · '+short(p)))+wide('完成',done),done,preview?'走查预览连接结果，不写入设备列表。实际操作请在平板点击确认配对。':'已连接 App 绑定的设备。点击完成返回设备列表。')
+    if(!preview){instrument(p,s).robot=p.dev;if(s.startsWith('智能手表 '))syncMeasurement(p,s);save()}
+    page('连接成功',()=>box(info(s,'蓝牙已连接 · '+current().name)+line('被看护人 · '+short(p)))+wide('完成',done),done,preview?'走查预览连接结果，不写入设备列表。实际操作请在平板点击确认配对。':'设备通过蓝牙向小林传输数据，家人 App 从小林同步记录。点击完成返回设备列表。')
    }
    const preview=parent.previewBluetooth()||s===example
    el.onfound=()=>finish(preview)

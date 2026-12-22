@@ -49,7 +49,7 @@ function hardwareList(prev=repaint){
    const offset={'智能手表':229,'血氧仪':359,'血压计':490}[kind]
    row.style.backgroundImage='url("'+pics[55]+'")'
    row.style.backgroundPosition='center -'+((offset||229)/3.75)+'cqw'
-   row.innerHTML='<button class="hwName">'+esc(name)+'</button><span class="hwState">'+(connected?'已连接':'未连接')+'</span><div class="hwInfo">'+esc(s.split(' ')[1])+'<br>'+(connected?'测量记录：'+(typeof watchRows==='function'?watchRows(p,s).length:h.rows.length)+' 条':'等待连接')+'</div><button class="hwSync">数据同步 ↻</button>'
+   row.innerHTML='<button class="hwName">'+esc(name)+'</button><span class="hwState">'+(connected?'已连小林':'待小林连接')+'</span><div class="hwInfo">'+esc(s.split(' ')[1])+'<br>'+(connected?'测量记录：'+(typeof watchRows==='function'?watchRows(p,s).length:h.rows.length)+' 条':'等待小林同步')+'</div><button class="hwSync">查看详情</button>'
    if(!offset){
     const icon=document.createElement('div')
     icon.className='hwIcon'
@@ -61,9 +61,7 @@ function hardwareList(prev=repaint){
    if(isDesignSample(p,s,h.rows))row.querySelector('.hwInfo').innerHTML='S1<br>今日健康数据'
    row.querySelector('.hwState').classList.toggle('offline',!connected)
    row.onclick=()=>hardwareDetail(p,s,()=>hardwareList(prev))
-   const sync=row.querySelector('.hwSync')
-   sync.disabled=!connected||!write()||!measures(s).length
-   sync.onclick=e=>{e.stopPropagation();syncMeasurement(p,s);draw()}
+   row.querySelector('.hwSync').setAttribute('aria-label','查看详情')
    list.append(row)
   }
   if(!list.children.length)list.textContent=entries.length?'暂无匹配的硬件':'暂无智能硬件'
@@ -78,22 +76,20 @@ function hardwareDetail(p,s,list=hardwareList){
  },()=>hardwareDetail(p,s,list))
  const detail=()=>hardwareDetail(p,s,list)
  if(!s.startsWith('智能手表 ')||!allowed('health',p)){
-  return show('设备详情',()=>box(info(s,online(p,s)?'已连接':'未连接'))+
+  return show('设备详情',()=>box(info(s,online(p,s)?'已连小林':'待小林连接'))+
    (allowed('health',p)&&measures(s).length?wide('健康监测',()=>monitor(p,s,detail)):'')+btn('解绑设备',remove,'wide danger'),list)
  }
  close()
- parent.explainPage('设备详情')
+ parent.describe(0,'设备详情','手表通过蓝牙向小林平板传输数据。App 展示小林同步的记录，断开后保留历史数据。')
  const a=art(56,list)
  a.arrow()
  const fixture=isDesignSample(p,s,h.rows)
  const values=typeof watchRows==='function'?(watchRows(p,s)[0]?.values||[]):fixture?[98,'126/86',76,5280,186,1.29]:h.rows[0]?.values||[]
  a.text(s,28,13,43,4,'watchName')
- a.text(online(p,s)?'已连接':'未连接',72,13,23,4,'watchName')
+ a.text(online(p,s)?'已连小林':'待小林连接',72,13,23,4,'watchName')
  a.text('',28,17,66,9,'watchName')
  a.text(fixture?'今日健康数据':'测量记录：'+(typeof watchRows==='function'?watchRows(p,s).length:h.rows.length)+' 条',28,17,42,9,'watchName')
- const sync=a.hit('数据同步',71,18,25,8,()=>{syncMeasurement(p,s);detail()},'数据同步 ↻')
- sync.className='watchSync'
- sync.disabled=!online(p,s)||!write()
+ a.hit('查看记录',71,18,25,8,()=>monitor(p,s,detail),'查看记录').className='watchSync'
  ;[1,2,0,3,4,5].forEach((k,i)=>{
   const x=5+i%3*30,y=i<3?35.5:55.3
   a.text(metrics[k][0]+'\n'+(values[k]??'—')+' '+metrics[k][1],x+.4,y+(i<3?4.1:3.5),27,i<3?7.7:6.2,'watchValue').style.background=['#fff0f2','#eff6ff','#f3eeff','#e7f9f0','#f0f7ff','#fff5e9'][i]

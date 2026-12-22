@@ -147,10 +147,10 @@ hardwareDetail=(p,s,list=hardwareList)=>{
  if(connected&&!isDesignSample(p,s,h.rows))return oldDetail17(p,s,list)
  if(!allowed('health',p))return oldDetail17(p,s,list)
  const detail=()=>hardwareDetail(p,s,list)
- const a=phone17(connected?71:73,'设备详情',connected?'点击健康或运动指标查看趋势，底部可解除绑定。':'已绑定，等待在小林端连接。连接后才可同步测量数据。',list)
+ const a=phone17(connected?71:73,'设备详情',connected?'手表数据由小林平板同步，点击健康或运动指标查看趋势，底部可解除绑定。':'已绑定，等待在小林端连接。连接后才可同步测量数据。',list)
  if(connected){
   a.text(h.alias||s,28,12,42,5,'pending17').style.fontWeight='bold'
-  a.hit('数据同步',70,16,26,8,()=>{syncMeasurement(p,s);detail()})
+  a.hit('查看记录',70,16,26,8,()=>monitor(p,s,detail),'查看记录').style.cssText+=';background:#e8f2ff;color:#176eff;font-size:3.5cqw'
   ;[1,2,0,3,4,5].forEach((k,i)=>a.hit(metrics[k][0],5+i%3*30,i<3?33:51,29,13,()=>monitor(p,s,detail,k)))
  }else{
   const kind=s.split(' ')[0],idx=['毫米波雷达','血压计','血氧仪','跌倒摄像头','智能手表','蓝牙耳机'].indexOf(kind)

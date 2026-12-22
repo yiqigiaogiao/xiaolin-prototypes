@@ -1,4 +1,5 @@
 function syncMeasurement(p,s){
+ if(!pad||p!==person()||!online(p,s)||!write())return
  const rows=instrument(p,s).rows,i=rows.length%5
  rows.unshift({time:new Date().toLocaleString('zh-CN'),values:[98-i%3,(123+i)+'/'+(79-i),[72,78,75,73,76][i],3280+i*210,130+i*9,(1.9+i*.12).toFixed(2),(36.4+i*.1).toFixed(1),(5.1+i*.1).toFixed(1)]})
  save()
@@ -76,7 +77,7 @@ function monitor(p,selected,prev=repaint,k=0,day=0,expanded=false){
  })
  const bottom=pad?76:[62,66.6,62,64.5,56,51][k]||62
  if(!dayRows.length){
-  a.text(s?'当日暂无测量记录':'添加并连接设备后即可查看测量记录',6,26.5,88,bottom-27.5,'monitorEmpty')
+  a.text(s?'当日暂无测量记录':pad?'连接设备后即可查看测量记录':'请先绑定设备，等待小林同步',6,26.5,88,bottom-27.5,'monitorEmpty')
   return
  }
  const history=()=>{

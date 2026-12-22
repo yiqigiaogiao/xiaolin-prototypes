@@ -97,7 +97,7 @@
    api.active=true
    api.free=false
    if(!forward){
-    api.reset(f.group==='添加设备')
+    api.reset(['添加设备','设备管理','健康监测'].includes(f.group))
     w.previewBoard(Number(f.nodes[0].key),true)
    }
    for(let j=forward?i:1;j<=i;j++){

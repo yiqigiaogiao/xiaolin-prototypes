@@ -1,6 +1,7 @@
 const originalMonitor=monitor
 const syncOtherDevice=syncMeasurement
 syncMeasurement=(p,s)=>{
+ if(!pad||p!==person()||p.dev!==current()?.id)return
  if(!isWatch(s))return syncOtherDevice(p,s)
  if(!p.hw.includes(s)||!online(p,s)||!write())return
  const device=instrument(p,s)
@@ -22,7 +23,7 @@ const watchExample=[
 const isWatch=s=>s?.startsWith('智能手表 ')
 function watchRows(p,s){
  const rows=instrument(p,s).rows
- if(!isWatch(s)||!p.hw.includes(s))return rows
+ if(!isWatch(s)||!p.hw.includes(s)||instrument(p,s).appBinding||s!=='智能手表 S'+p.id)return rows
  // Show the design example only for a bound watch without today's measurements.
  const today=new Date().toDateString()
  const saved=rows.filter(r=>!(s==='智能手表 S'+p.id&&p.stats&&r.time==='今天 09:30'))
@@ -108,7 +109,7 @@ function healthDevices(){
   empty.textContent='暂无健康设备，请先在家人 App 绑定设备。'
   list.append(empty)
  }
- parent.describe(0,'健康管理','先在家人 App 绑定，再由平板核对编号并配对。选择当前登录人的手表、血压计等设备，查看各自的测量记录。|手表连接|点击「蓝牙连接」核对手表，连接后进入「查看数据」同步。断开蓝牙仍可查看历史。|数据说明|没有测量记录的日期使用示例数据。网页演示连接流程，不访问真实蓝牙。')
+ parent.describe(0,'健康管理','先在家人 App 绑定，再由平板核对编号并配对。选择当前登录人的手表、血压计等设备，查看各自的测量记录。|手表连接|点击「蓝牙连接」核对手表，连接后进入「查看数据」同步。断开蓝牙仍可查看历史。|数据说明|预置手表提供示例记录，新绑定的手表显示小林实际接收的记录。网页演示连接流程，不访问真实蓝牙。')
  parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
 }
 function watchBluetooth(p,s,back){
@@ -121,6 +122,7 @@ function watchBluetooth(p,s,back){
    if(person()!==p||p.dev!==current()?.id||!appBound(p,s))return repaint()
    const h=instrument(p,s)
    h.robot=connected?null:p.dev
+   if(!connected)syncMeasurement(p,s)
    save()
    back()
    say(connected?'已断开连接':'手表已连接')
@@ -143,7 +145,7 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
  const date=iso(dateAt(day))
  const rows=s?watchRows(p,s).filter(r=>r.values[k]!=null&&(r.time.startsWith('今天')?day===0:iso(new Date(r.time))===date)):[]
- if(bound&&!rows.length){
+ if(bound&&!rows.length&&!instrument(p,s).appBinding&&s==='智能手表 S'+p.id){
   for(const [time,values] of watchExample){
    rows.push({time:date+' '+time,values:[...values,'36.5','5.2'],example:true})
   }
@@ -162,7 +164,7 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  el.onpointerdown=el.onpointerup=e=>e.stopPropagation()
  el.onrefresh=()=>monitor(person(),s,prev,k,day,expanded)
  root.append(el)
- const status=!s?'暂无设备':!bound?'已解绑':connected?'蓝牙已连接':'待连接'
+ const status=!s?'暂无设备':!bound?'已解绑':!pad?(rows.length?'来自小林':'暂无同步记录'):connected?'蓝牙已连接':'待连接'
  const manage=()=>hardware(()=>monitor(person(),s,prev,k,day))
  function button(label,fn,cls=''){
   const b=document.createElement('button')
@@ -222,10 +224,10 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  parent.describe(0,expanded?name+'记录':'健康监测 · '+name,
   '按被看护人、手表和日期查看六项数据。'+(pad?'在「蓝牙连接」确认手表，连接后点「同步数据」。':'手表通过小林平板同步。')+
   '|当前数据|'+(rows.length?name+' · 最近测量 '+time(rows[0])+' · '+latest+' '+unit:'该日期暂无记录。')+
-  '|数据来源|当前为'+p.name+' · '+s+'。已绑定设备在所选日期没有记录时展示示例数据。新增同步后按本地记录绘制，双端请使用同一浏览器。')
+  '|数据来源|当前为'+p.name+' · '+s+'。预置手表提供示例记录。新绑定的手表只显示小林收到的测量数据，双端请使用同一浏览器。')
  parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
  if(!rows.length){
-  block('section','watchCard emptyWatch','<b>'+name+'</b><p>'+(s?'当日暂无测量记录':'暂无健康设备')+'</p>')
+  block('section','watchCard emptyWatch','<b>'+name+'</b><p>'+(!s?'暂无健康设备':!pad&&bound&&!connected?'等待小林平板连接设备并同步数据':'当日暂无测量记录')+'</p>')
   return
  }
  // Position controls in the original 375-point PDF coordinate system.

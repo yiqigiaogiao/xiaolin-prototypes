@@ -464,7 +464,7 @@ function hardwareForm(type,p=person(),prev=hardware,done=hardware){
 function connect(s,done=hardware){
  const p=person()
  if(!pad||!appBound(p,s))return err('请先在家人 App 为当前被看护人绑定该设备')
- confirmIt('连接设备',esc(s)+' 将通过蓝牙连接到 '+short(current())+'，数据记在 '+short(p)+' 名下。',()=>{if(p!==person()||!appBound(p,s)||p.dev!==current()?.id)return repaint();instrument(p,s).robot=p.dev;save();done()},done)
+ confirmIt('连接设备',esc(s)+' 将通过蓝牙连接到 '+short(current())+'，数据记在 '+short(p)+' 名下。',()=>{if(p!==person()||!appBound(p,s)||p.dev!==current()?.id)return repaint();instrument(p,s).robot=p.dev;if(s.startsWith('智能手表 '))syncMeasurement(p,s);save();done()},done)
 }
 let selectedDevice
 function health(p=person(),selected,prev=caller('健康监测')){
