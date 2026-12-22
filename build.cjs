@@ -32,8 +32,11 @@ for(const product of ['app','tablet']){
   const frameRoot=revised?'frame/v1.5/':'frame/'
   const photoTabs=product==='tablet'&&v.id==='1.6'
   const css=read('zhl-v1.4.css')+(['1.4','1.6'].includes(v.id)?read('watch.css'):'')+(frame?read(frameRoot+'frame.css'):'')+(photoTabs?photoStyle:'')+(revised?read('ui17.css'):'')+(v.id==='1.6'&&product==='app'?basicStyle:'')
-  const setup=read('setup-v1.4.js').replace('#v1.4','#v'+v.id)
+  let setup=read('setup-v1.4.js').replace('#v1.4','#v'+v.id)
    .replace('// TABLET_LOGIN',()=>product==='tablet'?read('tablet/login.js'):'').replace('FLOW_SVG',()=>svg)
+  // Run the default V1.6 setup before the shell opens its deep link. A later
+  // window load must not reset a full tour's selected screen to onboarding.
+  if(v.id==='1.6')setup=setup.replace("window.addEventListener('load',","document.addEventListener('DOMContentLoaded',")
   const code=['/*'+read('vendor/qrcode.LICENSE.txt')+'*/',read('vendor/qrcode.js'),
    read('access-v1.4.js'),read('reference-v1.4.js'),read('health-monitor.js'),
    product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'',['1.4','1.6'].includes(v.id)?read('watch.js'):'',product==='tablet'?read('bluetooth.js'):'',setup,...(revised?[read('walk-device15.js'),read('calls17.js')
@@ -89,9 +92,10 @@ for(const product of ['app','tablet']){
  const shell=read('shell.html')
   .replace('/* GUIDE_STYLE */',()=>basicStyle+'\n'+read('frame/guide.css')+'\n'+read('frame/presenter.css')+'\n'+read('frame/diagrams.css')+'\n'+read('frame/care.css')+'\n'+photoStyle+read('history.css'))
   .replace('// FRAME_GUIDE',()=>read('walk15.js')+'\n'+read('history.js').replace('// WALK_CONTROLS',()=>read('walk-controls15.js'))+'\n'+basicPages+'\n'+photoViews+'\n'+read('frame/markers.js')+'\n'+read('frame/guide.js').replace('TOUR_DATA',()=>serialize(tour)).replace('// SCENES',()=>read('frame/scenes.js')+'\n'+read('frame/paths.js')+'\n'+read('frame/care.js')).replace('NARRATION_DATA',()=>read('frame/stories.json')))
+  .replace('// DEMO_SAMPLES',()=>read('frame/samples.js'))
   .replace('// PRESENTER',()=>read('frame/presenter.js').replace('PRESENTER_LINES',()=>presenterLines))
   .replace('// FLOW_DIAGRAMS',()=>read('frame/diagrams.js').replace('DIAGRAM_DATA',()=>serialize(diagrams)))
-  .replace('<!--DOCK-->',()=>read('flow-dock.html').replaceAll('.walking',':is(.walking,.archive)')).replace('// FLOW_JS',()=>require('./flow-model.cjs').toString()+'\n'+read('flow.js')).replace('<!--SCAN_GUIDE-->',()=>read('scan-guide.html')).replace('// PAGE_GUIDE',()=>read('page-guide.js')).replace('<div id="mobile">',()=>switchBar(product)+'<div id="mobile">')
+  .replace('<!--DOCK-->',()=>read('flow-dock.html').replaceAll('.walking',':is(.walking,.archive,.fullTour)')).replace('// FLOW_JS',()=>require('./flow-model.cjs').toString()+'\n'+read('flow.js')).replace('<!--SCAN_GUIDE-->',()=>read('scan-guide.html')).replace('// PAGE_GUIDE',()=>read('page-guide.js')).replace('<!--CLIENT_SWITCH-->',()=>switchBar(product))
  fs.writeFileSync(path.join(out,'index.html'),shell.replace('DATA_HERE',()=>serialize(data)))
  if(process.argv.includes('--pages')){
   const folder=path.join('docs',product,'assets')

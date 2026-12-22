@@ -35,9 +35,28 @@ iframe{height:calc(100% - 46px)}#mobile{display:flex;height:46px;justify-content
 #catalog .changes a::after{content:' ›'}
 /* GUIDE_STYLE */
 
-#catalog .allEntry{display:inline-flex;align-items:center;justify-content:center;background:#edf5ff;color:#125bc8;border:1px solid #bddaff;border-radius:9px;font-size:14px;font-weight:700;line-height:1;padding:0 15px;height:34px;margin:0 0 0 auto;flex:none}
-#catalog .allEntry[aria-current],#catalog .allEntry:hover{background:#196ff2;color:white}
+#catalog h2 .allEntry{display:inline-flex;align-items:center;justify-content:center;background:#edf5ff;color:#125bc8;border:1px solid #bddaff;border-radius:9px;font-size:14px;font-weight:700;line-height:1;padding:0 15px;height:34px;margin:0 0 0 auto;flex:none}
+#catalog h2 .allEntry[aria-current],#catalog h2 .allEntry:hover{background:#196ff2;color:white}
+
+/* Mode and client stay visible while browsing long lists. */
+body.catalog16 #catalog{top:16px;max-height:calc(100dvh - var(--dock,0px) - 32px);padding:0 12px 14px;background:white;scrollbar-width:thin}
+#catalog .catalogBar{position:sticky;top:0;z-index:2;background:white;padding:12px 0;margin-bottom:10px;border-bottom:1px solid #e1eaf6}
+#catalog .catalogModes,#catalog #xl-switch{display:flex;align-items:center;gap:3px}
+#catalog .catalogModes a{display:grid;place-items:center;flex:1;height:40px;padding:0;margin:0;font-size:15px;font-weight:650;border-radius:10px;color:#405c80}
+#catalog .catalogModes a[aria-current]{color:white;background:#206feb;box-shadow:0 3px 8px #206feb26}
+#catalog #xl-switch{width:100%;margin:10px 0 0;background:#f0f5fc;padding:3px;border:none;box-shadow:none;border-radius:11px}
+#catalog #xl-switch a{padding:0;margin:0;height:34px;border-radius:8px;font-weight:600;color:#425d81}
+#catalog #xl-switch a[aria-current]{color:#075bcc;background:white;box-shadow:0 1px 5px #14335420}
+#catalog .catalogModes a:focus-visible,#catalog #xl-switch a:focus-visible{outline:2px solid #175cc0;outline-offset:1px}
+#catalog .catalogBar .close{width:36px}
+@media(max-width:1180px),(max-aspect-ratio:128/100){
+ body.catalog16 #catalog.open{top:50%;max-height:84dvh}
+ #catalog .catalogModes a,#catalog #xl-switch a{min-height:44px}
+ .catalog16 #mobile button{min-height:44px}
+}
+@media(max-width:620px){.catalog16 #mobile #badge{display:none}}
 </style>
+<!--CLIENT_SWITCH-->
 <div id="mobile"><button onclick="showSide('catalog')">版本目录</button><b id="badge"></b><button onclick="openReleaseNotes()">页面说明</button></div>
 <iframe title="交互模拟器"></iframe>
 <section id="walk" hidden aria-label="双端操作演示">
@@ -45,6 +64,14 @@ iframe{height:calc(100% - 46px)}#mobile{display:flex;height:46px;justify-content
  <div id="walkScreen"></div>
  <div id="walkTools"></div>
 </section><div id="veil" onclick="dismiss()"></div>
+<template id="catalog16">
+ <div class="catalogBar">
+  <div class="catalogModes" role="navigation" aria-label="查看范围">
+   <a class="versionEntry" href="?">版本目录</a><a class="allEntry" href="?full=1">全量</a>
+   <button class="close" aria-label="关闭目录" onclick="dismiss()">×</button>
+  </div>
+ </div>
+</template>
 <aside id="catalog"><h2>版本目录<a class="allEntry" href="?full=1" title="连续走查 App、平板和后台">全量</a><button class="close" aria-label="关闭目录" onclick="dismiss()">×</button></h2><nav></nav><small id="product"></small><button id="share">复制版本链接</button></aside>
 <aside id="notes"><h2>页面说明<button id="noteToggle" type="button" role="switch" aria-label="显示编号" aria-checked="false" hidden>显示编号<span></span></button><button class="close" aria-label="关闭说明" onclick="dismiss()">×</button></h2><div id="details" aria-live="polite"></div></aside>
 <dialog id="frameMap" aria-labelledby="mapTitle">
@@ -153,7 +180,7 @@ function catalogItem(v){
  const badge=v===latest?'<em>最新</em>':''
  const version='<strong>V'+v.id+'</strong>'
  const updated='<time>'+date+'</time>'
- if(fullMode||current!==v)return '<a href="'+href(names[0])+'">'+badge+version+v.title+'<br>'+updated+'</a>'
+ if(current!==v)return '<a href="'+href(names[0])+'">'+badge+version+v.title+'<br>'+updated+'</a>'
  const diagram='<button type="button" id="openFrameMap" aria-haspopup="dialog" aria-controls="frameMap">'+
    '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="2" width="6" height="5" rx="1"/><path d="M10 7v3M4 13v-3h12v3"/><rect x="1" y="13" width="6" height="5" rx="1"/><rect x="13" y="13" width="6" height="5" rx="1"/></svg>流程图</button>'
  const card='<div class="releaseName" aria-current="true">'+
@@ -193,6 +220,36 @@ function showEntry(win){
   describe(0,name,current[data.product].join(' '))
  }
 }
+// Keep the original heading and separate client switch on earlier releases.
+const releaseHeader=$('#catalog h2')
+const catalogBar=$('#catalog16').content.firstElementChild
+function configureCatalog(modern){
+ document.body.classList.toggle('catalog16',modern)
+ const clients=$('#xl-switch')
+ if(!modern){
+  if(catalogBar.isConnected){
+   $('#mobile').before(clients)
+   catalogBar.replaceWith(releaseHeader)
+  }
+  return
+ }
+ if(!catalogBar.isConnected){
+  releaseHeader.replaceWith(catalogBar)
+  catalogBar.append(clients)
+ }
+ const otherMode=$(fullMode?'.versionEntry':'.allEntry')
+ otherMode.onclick=e=>{
+  if(!$('#catalog').classList.contains('open')||e.ctrlKey||e.metaKey)return
+  e.preventDefault()
+  const destination=new URL(otherMode.href)
+  destination.searchParams.set('catalog','1')
+  location.assign(destination.href)
+ }
+ const mode=$(fullMode?'.allEntry':'.versionEntry')
+ mode.setAttribute('aria-current','page')
+ mode.onclick=e=>{e.preventDefault();$('#catalog').scrollTop=0}
+ $('#mobile button').textContent=fullMode?'全部功能':'版本目录'
+}
 async function render(){
  if(fullMode)fullWalk.suspend()
  $('#frameMap').close()
@@ -212,15 +269,16 @@ async function render(){
  $('.flowHead strong').textContent='功能目录'
  $('#dock').classList.add('frameRelease')
  document.title=nameOfProduct+(fullMode?' · 全量体验':' · V'+current.id)
+ configureCatalog(fullMode||current.id==='1.6')
  if(fullMode){
-  $('.allEntry').setAttribute('aria-current','page')
   $('#share').textContent='复制全量体验链接'
  }
  for(const link of document.querySelectorAll('#xl-switch a[href]:not([data-to="admin"])'))link.hash=fullMode?'':'v'+current.id
  $('#badge').textContent=document.title
  hideMenu();$('#dock').hidden=false;document.body.classList.add('guided')
  $('#product').textContent=nameOfProduct+' · 共 '+data.versions.length+' 个版本'
- $('nav').innerHTML=data.versions.map(catalogItem).join('')
+ $('#product').hidden=fullMode
+ if(!fullMode)$('nav').innerHTML=data.versions.map(catalogItem).join('')
  if($('#openFrameMap'))$('#openFrameMap').onclick=current.id==='1.6'?frameGuide.openMap:historyGuide.map
  describe(0,current.title,'选择页面中的功能继续，底部可查看可点区域。')
  const id=current.id
@@ -241,6 +299,12 @@ async function render(){
   frame.onload=null
   frame.contentDocument.addEventListener('pointerdown',hideMenu,true)
   if(!historyGuide.start(frame.contentWindow))showEntry(frame.contentWindow)
+  const url=new URL(location.href)
+  if((fullMode||current.id==='1.6')&&url.searchParams.get('catalog')==='1'){
+   url.searchParams.delete('catalog')
+   history.replaceState(history.state,'',url)
+   showSide('catalog')
+  }
  }
  // Scope only the rendered copy. Cached release screens and their storage keys stay intact.
  if(fullMode){

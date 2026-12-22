@@ -33,7 +33,7 @@ const frameGuide=(()=>{
   },
   '时光相册':{
    T28:['时光相册 · 自动整理的回忆','平板首页第三屏 → 家人时光 → 时光相册。小林把每位家人分享给您的照片和留言整理在同一本相册里。点照片看出处，也能听故事。'],
-   A15:['月度记忆来源 · 周六合照','这是月度记忆里引用的合照。小敏只能看到自己参与的原组对话，不能查看妈妈的时光相册。点「回平板选相册」可继续看「季度记忆」。'],
+   A15:['月度记忆来源 · 周六合照','小敏只能看到 6 月 20 日这组分享，不能查看妈妈的相册。两条语音分别演示播放进度，不使用 6 月 14 日的录音。'],
   }
  }
  function stepBoard(l,i,key=tracks[l].ids[i]){
@@ -45,11 +45,13 @@ const frameGuide=(()=>{
   }
   if(key==='T01'&&state.afterRecall)return {...base,clip:'4-T01',title:'撤回后恢复内置风景',instruction:directions['上传失败与撤回'].T01[1]}
   if(isFamilyChat(key))return familyChatBoard(key)
-  if(key==='T37'){
+  if(key==='T37'&&!state.albumVisit&&!state.found){
    const origin=state.parents?.T37
    const source=origin?tracks[origin.lane].ids[origin.index]:'T02'
    if(source==='T02'||source==='T42')return standbyNarration(source,!state.noAudio||!!state.text.trim())
   }
+  const caption=state.found?.caption&&l===lane
+  if(caption&&key==='T06')return {...base,clip:'3-T06',instruction:'给小敏回复 6 月 20 日的合照。示例录音「小敏，今天一起放风筝，妈妈真开心。」'}
   if(key==='T04'||key==='T05'){
    const notes=base.notes.slice()
    const chat=notes.findIndex(n=>n.action==='T10'),next=notes.findIndex(n=>n.action==='detailNext')
@@ -62,6 +64,13 @@ const frameGuide=(()=>{
     notes[next]={...notes[next],rect:[105,206,92,24]}
    }
    const controls=notes.filter(n=>state.images.length!==1||!['detailPrev','detailNext'].includes(n.action))
+   if(caption){
+    const intro='小敏在 6 月 20 日发来一张合照。小林朗读这张照片的配文，可以暂停、继续或重听。'
+    return {...base,title:key==='T04'?'6 月 20 日 · 我们一起去放风筝':'听合照的配文',instruction:intro,
+     clip:key==='T04'?'3-T04':'T05',
+     notes:controls.map(n=>n.action==='T05'||n.action==='sound:kite'?
+      {...n,label:'听配文',action:'sound:june-caption',rule:'小林读出小敏写的「这次妈妈也来啦！」，只播放本组配文。'}:n)}
+   }
    if(key==='T04'&&state.noAudio){
     return {...base,notes:controls.filter(n=>n.action!=='T05'),
      instruction:'这组照片没有语音留言。点「回一句」给家人回复，或点「小林讲讲」再听讲解。'}
@@ -78,12 +87,13 @@ const frameGuide=(()=>{
    return {...base,notes}
   }
   if(key==='TH'&&l===1&&i>track.ids.indexOf('T03'))return {...base,title:'稍后从首页找回',instruction:'提醒已收起。向左滑到第三屏，打开「家人时光」。'}
-  if(key==='T28'&&(state.empty||state.firstOnly&&!state.hasReply||state.settings?.['家人分享与聊天']===false)){
+  if(key==='T28'&&limitedAlbum()){
    const none=state.empty||state.settings?.['家人分享与聊天']===false
-   return {...base,clip:none?variants.emptyAlbum:variants.firstAlbum,instruction:none?'暂无可用分享。可查看整理时间、检查记忆范围或返回照片。':'本周收到的照片可以直接看。月度和季度记忆会在本月和本季结束后自动出现。',
-    notes:base.notes.filter(n=>n.action!=='T31').map(n=>{
+   return {...base,clip:none?variants.emptyAlbum:variants.firstAlbum,instruction:none?'暂无可用分享。查看记忆范围，或在「演示数据」里选择完整相册。':'本周只有一组，可点开原图。月、季、年结束后再整理，点「演示数据」可直接查看完整相册。',
+    notes:base.notes.map(n=>{
      const period=albumPeriods.findIndex(p=>p.name===n.label)
-     if(period>=0)return {...n,action:none?'noAlbum':period===0?'singleAlbum':null}
+     if(period>=0)return {...n,action:none?'noAlbum':period===0?'singleAlbum':'waitingAlbum',
+      rule:none?'当前没有授权可用的分享。可检查记忆范围，或切换演示数据。':period===0?'只有一组时，直接查看这组照片。':albumPeriods[period].when+'，目前还未到整理时间。'}
      return n
     })}
   }
@@ -94,7 +104,7 @@ const frameGuide=(()=>{
   }
   if(key==='T09'&&state.onlyLiked){
    const liked=likedPhotos()
-   const notes=base.notes.filter(n=>!['家人照片列表','本组聊天'].includes(n.label)&&(!state.firstOnly||state.hasReply||!['语音找照片'].includes(n.label)))
+   const notes=base.notes.filter(n=>!['家人照片列表','本组聊天'].includes(n.label)&&(!state.firstOnly||n.label!=='语音找照片'))
    const columns=liked.length<=4?2:3
    const w=192/columns,h=Math.min(79,164/Math.ceil(liked.length/columns))
    liked.forEach(({name},i)=>notes.push({
@@ -104,7 +114,7 @@ const frameGuide=(()=>{
    notes.sort((a,b)=>a.rect[1]-b.rect[1])
    return {...base,clip:'2-T09',title:'家人时光 · 我的喜欢',instruction:liked.length?'点照片回到原组。点「全部」查看所有家人分享。':'在家人发来的照片上点「喜欢」，以后就能在这里找到。',notes}
   }
-  if(key==='T09'&&state.firstOnly&&!state.hasReply){
+  if(key==='T09'&&state.firstOnly&&state.libraryMode==='first'){
    const notes=base.notes.filter(n=>!['家人照片列表','本组聊天','语音找照片'].includes(n.label))
    notes.push({rect:[9,119,187,142],label:'家人分享的照片',rule:'点开刚收到的一组。没有录音时只展示照片和配文。',action:'reviewKite'})
    return {...base,clip:variants.firstFeed,title:'家人时光 · 第一组照片',instruction:'点开家人刚发来的照片。点「我的喜欢」可查看已标记红心的照片。',notes}
@@ -147,12 +157,27 @@ const frameGuide=(()=>{
   }
   const copy=directions[track.name]?.[key]
   const page=copy?{...base,title:copy[0],instruction:copy[1]}:base
+  if(['TE','T10','T11'].includes(key))return threadBoard(page,key)
+  // T08 is a walkthrough milestone. Its live controls belong to the same photo as T04.
+  if(key==='T08'){
+   const detail=stepBoard(l,i,'T04')
+   const context=state.found&&l===lane?'回复已存入 '+state.found.date+' 这组照片。':''
+   return {...base,notes:detail.notes,instruction:context+base.instruction}
+  }
+  if(key==='A15'&&state.reunionSent){
+   return {...page,notes:[...page.notes,{rect:[12,344,181,34],label:'已发给妈妈',rule:'本次确认发送的语音只在合照下展示。点按演示最新一条的进度。',action:'reunion:5'}]}
+  }
   if(key==='T09'){
    const history=earlierShares.map(({sender,photo,action},i)=>({
     label:sender+' · '+photoNames[photo],action:action||'share:'+i,
     rule:action==='T21'?'打开小敏的绣球花照片，听当时的原声。':'点开看'+sender+'发来的原图，也可以听配文或点「喜欢」。关闭后留在原处。'
    }))
-   return {...page,notes:[...page.notes.slice(0,-1),...history,page.notes.at(-1)]}
+   const notes=page.notes.flatMap(n=>{
+    if(n.action!=='T10')return [n]
+    if(state.newShare&&!state.hasReply&&!state.smiles)return history
+    return [{...n,rule:'只统计本组原分享和已发送的消息，点开按时间查看。'},...history]
+   })
+   return {...page,notes}
   }
   return page
  }
@@ -169,24 +194,84 @@ const frameGuide=(()=>{
  const active=()=>!walk.hidden
  $('#xl-switch').addEventListener('click',e=>{
   const link=e.target.closest('[data-to]')
-  if(!active()||!link||link.dataset.to==='admin')return
+  if(fullMode||!active()||!link||link.dataset.to==='admin')return
   e.preventDefault()
   if((app?'app':'tablet')===link.dataset.to)return
   const ids=visibleSteps()
-  const other=code=>(code[0]==='A')!==app
+  const other=code=>(code[0]==='A')!==app&&!albumUnavailable(code)
   let target=ids.findIndex((code,j)=>j>index&&other(code))
   if(target<0)target=ids.findLastIndex(other)
   if(target<0)return renderStep(0,app?tracks[0].ids.indexOf('T02'):0)
   renderStep(lane,target)
  })
- const draft=()=>({threads:Object.fromEntries(familyThreads.map(t=>[t.key,{}])),arrivalVoice:{},smiles:0,images:[],photo:0,likes:[],text:'',message:'好呀，那就周六见。'})
- const boardKey=k=>careBoards[k]||({A08D:'A08',A08G:'A08',TP:'T09',TR:'T09',A01:'home1',AB2:'home2',AB3:'home2',AN:'home1',AR:'A09',AS:'A09',TE:'T10'})[k]||k
+ const followUpText='好呀，那就周六见。'
+ const draft=()=>({threads:Object.fromEntries(familyThreads.map(t=>[t.key,{}])),arrivalVoice:{},smiles:0,images:[],photo:0,likes:[],text:'',message:followUpText})
+ const boardKey=k=>careBoards[k]||({A08D:'A08',A08G:'A08',TP:'T09',TR:'T09',T08:'T04',A01:'home1',AB2:'home2',AB3:'home2',AN:'home1',AR:'A09',AS:'A09',TE:'T10'})[k]||k
  let lane=0,index=0,id,board,app,grid,state=draft(),audio,timer,sampleTimer,trackNo=0
  const cache=new Map()
  const photoNames=['风筝合照','追风筝','饺子','绣球花','学包饺子','周六合照','银杏','冬天','新拍的照片']
- const isPhotoDetail=()=>id==='T04'||id==='T05'
+ const isPhotoDetail=()=>id==='T04'||id==='T05'||id==='T08'
  const hasDetailVoice=()=>isPhotoDetail()||id==='T20'
- function hasConversation(){return state.smiles>0||(!state.early&&(!state.firstOnly||state.hasReply))}
+ // A search result owns its media and replies. Keep the previous session intact
+ // when moving between results and never reuse the other date's playback state.
+ const kiteResults={
+  june14:{date:'6 月 14 日',images:[0,1],text:'妈，您教我们做的风筝飞起来了！',file:'kite',seconds:6,reply:'reply'},
+  june20:{date:'6 月 20 日',images:[5],text:'这次妈妈也来啦！',file:'june-caption',seconds:3,reply:'june-reply',caption:true}
+ }
+ const detailFile=()=>state.found?.file||'kite'
+ // Keep T09's five groups together. Older examples also give the live
+ // calendar a spring, a completed year and more than one period to browse.
+ const firstShare={sender:'女儿小敏',day:'今天',time:'15:20',...kiteResults.june14}
+ function familyExamples(){
+  const now=new Date()
+  const year=Math.min(2026,now.getFullYear()-Number(now.getMonth()<6))
+  const week=[firstShare,...earlierShares].map(row=>{
+   const [h,m]=row.time.split(':').map(Number)
+   const day=row.day==='今天'?14:row.day==='昨天'?13:parseInt(row.day.split('月')[1])
+   const at=+new Date(year,5,day,h,m)
+   const kite=row===firstShare
+   const images=kite?[...row.images]:[row.photo]
+   return {id:'sample-june-'+images[0],at,receivedAt:at,images,text:row.text,
+    sender:row.sender===firstShare.sender?'admin':'sample-'+row.sender,
+    author:row.sender,received:true,seen:true,heard:true,voice:kite,
+    favorites:row.action==='T21'?[0]:[],
+    messages:kite?[{from:'tablet',voice:true,at:at+6*60000},{from:'app',text:followUpText,at:at+7*60000}]:[]}
+  })
+  const archive=[
+   ['spring',year,4,5,2,4,'妈，今天孩子跟着您学会捏饺子边了。'],
+   ['dinner',year-1,12,12,1,7,'妈，您看，这盘饺子是他自己包的！'],
+   ['leaves',year-1,10,24,0,6,'妈，公园的银杏黄了，孩子选了最漂亮的一片留给您。'],
+   ['picnic',year-1,6,20,0,5,'妈，咱们一起放风筝的合照洗出来了。'],
+   ['flowers',year-1,4,5,0,3,'妈，您送我的绣球花又开了。']
+  ].map(([key,y,m,d,author,photo,text])=>{
+   const at=+new Date(y,m-1,d,16,20)
+   const saved=key==='dinner'
+   return {id:'sample-history-'+key,sender:week[author].sender,author:week[author].author,
+    at,receivedAt:at,received:true,seen:true,heard:true,images:[photo],text,saved,
+    messages:saved?[{from:'tablet',at:at+120000,text:'他都能自己包了！'},{from:'app',at:at+180000,text:'下次让他包给您吃。'}]:[]}
+  })
+  return [...week,...archive]
+ }
+ function chooseKite(key,play=true,step='T04'){
+  stop()
+  const previous=state
+  const found={...kiteResults[key],key}
+  const saved=previous.searchResults?.[key]
+  state={...draft(),settings:previous.settings,early:true,images:found.images.slice(),text:found.text,...saved,
+   found,searchOrigin:previous,parents:{T04:{lane,index}}}
+  renderStep(lane,tracks[lane].ids.indexOf(step))
+  if(play)sound(found.file)
+ }
+ function leaveKite(){
+  stop()
+  const {searchOrigin,found,arrivalVoice,likes,fixedPhoto,smiles,hasReply,extraReplies,early}=state
+  const key=found.key
+  state=searchOrigin
+  state.lastResult=key
+  state.searchResults??={}
+  state.searchResults[key]={arrivalVoice,likes,fixedPhoto,smiles,hasReply,extraReplies,early}
+ }
+ function hasConversation(){return state.smiles>0||(!state.early&&(state.hasReply||!state.firstOnly&&!state.newShare))}
  const currentPhoto=()=>(state.images[state.photo]??0)%8
  const photoRects={
   T02:framePhoto,T42:framePhoto,T04:[8,74,189,127],T05:[8,74,189,127],
@@ -196,7 +281,7 @@ const frameGuide=(()=>{
   A09:[16,82,173,116],AR:[16,82,173,116],AS:[16,82,173,116]
  }
  function drawPhoto(){
-  const source=board.standbySource||id
+  const source=isPhotoDetail()?'T04':board.standbySource||id
   const rect=photoRects[source]
   if(!rect)return
   const dark=source==='T42'||source==='T02'
@@ -216,8 +301,9 @@ const frameGuide=(()=>{
    return
   }
   const viewing=id==='T19'||id==='T20'
+  if(state.batch&&(viewing||isPhotoDetail())&&!state.batch.viewed.includes(state.photo))state.batch.viewed.push(state.photo)
   if(group===-1&&!isPhotoDetail()&&!viewing)return
-  if(!dark)labelBox([158,rect[1]+rect[3]-19,34,14],pos,'photoPosition')
+  if(!dark&&(total>1||!state.found))labelBox([158,rect[1]+rect[3]-19,34,14],pos,'photoPosition')
   if(isPhotoDetail())refreshDetail()
   else if(viewing){
    for(const [label,disabled] of [['上一张',!state.photo],['下一张',state.photo===total-1]]){
@@ -242,9 +328,20 @@ const frameGuide=(()=>{
    }
   }
  }
+ function searchLabels(){
+  const {date,caption}=state.found
+  if(caption&&id!=='T37')labelBox([15,0,28,10],'6 月 20 日','foundDay')
+  if(isPhotoDetail()){
+   labelBox([34,58,41,11],date,'foundDate')
+  }else if(id==='T06'){
+   labelBox([51,68,117,15],date+'的照片','foundDate')
+  }else if(id==='T07'){
+   labelBox([40,62,117,13],date+'的照片','foundDate')
+  }
+ }
  function detailControls(){
   labelBox([0,202,205,117],'','detailSurface')
-  labelBox([8,232,189,23],state.text,'detailCaption')
+  labelBox(state.found?.caption&&!hasConversation()?[8,211,189,42]:[8,232,189,23],state.text,'detailCaption')
   board.notes.forEach(({action,label},i)=>{
    if(action==='zoom')return
    const el=screen.querySelector('.walkHit[data-area="'+i+'"]')
@@ -282,6 +379,9 @@ const frameGuide=(()=>{
  function toggleStandbyPhoto(el,key){
   state.slidePaused=false
   state.fixedPhoto=state.fixedPhoto===key?undefined:key
+  if(state.found&&state.fixedPhoto!=null){
+   for(const saved of Object.values(state.searchOrigin.searchResults||{}))delete saved.fixedPhoto
+  }
   updateStandbyButton(el,key)
   if(id!=='T21')notify(state.fixedPhoto==null?'已取消固定，恢复原主题':'已设为待机图')
  }
@@ -302,11 +402,12 @@ const frameGuide=(()=>{
   const el=screen.querySelector('.detailAction.recording')
   if(!el)return
   const voice=state.arrivalVoice
-  const playing=playback==='kite'&&audio&&!audio.paused&&!audio.ended
+  const playing=playback===detailFile()&&audio&&!audio.paused&&!audio.ended
   const offset=playing?audio.currentTime:voice.offset||0
-  const label=playing?'暂停播放':offset?'继续听':voice.heard?'再听一遍':'听留言'
-  const time=playing||offset?Math.floor(offset)+' / 6 秒':'6 秒'
-  el.textContent=(playing?'Ⅱ  ':'▶  ')+label+(id==='T20'?' ':'　')+time
+  const label=playing?'暂停播放':offset?'继续听':voice.heard?'再听一遍':state.found?.caption?'听配文':'听留言'
+  const seconds=state.found?.seconds||6
+  const time=(playing||offset?Math.floor(offset)+' / ':'')+seconds+' 秒'
+  el.textContent=(playing?'Ⅱ  ':'▶  ')+(state.found?.caption&&label!=='听配文'?'小林读配文 · ':'')+label+(id==='T20'?' ':'　')+time
   detailLabel(el,label)
  }
  function confirmSmile(){
@@ -327,7 +428,7 @@ const frameGuide=(()=>{
     clearInterval(sampleTimer)
     state.smiles++
     state.revisiting=true
-    renderStep(lane,index)
+    renderStep(lane,index,state.albumVisit?id:null)
     notify('笑脸已发给小敏')
    },1000)
   })
@@ -372,6 +473,7 @@ const frameGuide=(()=>{
  }
  // PRESENTER
  // FLOW_DIAGRAMS
+ // DEMO_SAMPLES
  function media(key){return data.pics['frame16/'+key]||data.guide[key]}
  function image(src,alt=''){
   const el=node('img')
@@ -382,15 +484,31 @@ const frameGuide=(()=>{
   photoTalk.stop()
   clearTimeout(timer)
   clearInterval(sampleTimer)
+  board?.pauseReunion?.()
   if(audio){
-   if((id==='T02'||hasDetailVoice())&&playback==='kite'&&!audio.ended)state.arrivalVoice.offset=audio.currentTime
+   if(board?.sequence&&!audio.ended)sequenceButtons(false)
+   if(id==='T32'&&playback==='story33'&&!audio.ended){
+    const toggle=screen.querySelector('[aria-label="暂停或继续"]')
+    toggle.dataset.offset=audio.currentTime
+    toggle.textContent='继续'
+   }
+   if((id==='T02'||hasDetailVoice())&&playback===detailFile()&&!audio.ended)state.arrivalVoice.offset=audio.currentTime
+   const story=screen.querySelector('.storyPlayer')
+   if(story&&story.dataset.file===playback&&!audio.ended){
+    story.dataset.offset=audio.currentTime
+    story.querySelector('.storyRow button').textContent='继续'
+    story.querySelector('.storyProgress').textContent=pausedTime(audio)
+   }
    audio.onended=null
    audio.pause()
    audio=null
   }
   const speaking=playback
   playback=null
-  if(speaking&&window.speechSynthesis)speechSynthesis.cancel()
+  if(speaking&&window.speechSynthesis){
+   speechSynthesis.cancel()
+   if(typeof speaking==='object'&&speechSynthesis.paused)speechSynthesis.resume()
+  }
  }
  function leave(){
   presenter.reset()
@@ -426,6 +544,7 @@ const frameGuide=(()=>{
   if(period>=0)links[title]=reportCodes[period]
   const code=(title==='换个主题'?'T38':el.classList.contains('dailyFrame')?'T35':title==='待机相框'&&!el.dataset.item?'T01':links[title])||(title==='照片聊天'?(tabletFlow?'T04':'A09'):(tabletFlow?'T09':'A02'))
   liveMapCode=code
+  scenario('演示数据',()=>openSamples(code))
   if(title==='照片聊天'&&win.PhotoFrame.familyPlanExample()){
    scenario('体验这次约定的主动关怀',()=>{
     const example=win.PhotoFrame.familyPlanExample()
@@ -464,6 +583,7 @@ const frameGuide=(()=>{
   return enter(key,n)
  }
  function enter(name,n){
+  if(typeof n==='string'&&n.startsWith('demo-')&&loadSample(n.slice(5)))return true
   // Retired story links open the corresponding photo or reply preview, never a recording.
   if(oldStoryLinks.includes(name)){
    const oldNumber=name==='看图聊回忆'?{9:'T02',10:'T37',11:'T15',12:'T16',13:'T17',14:'A13'}:{13:'T15',14:'T16',15:'T18',16:'T17',17:'A13'}
@@ -485,6 +605,28 @@ const frameGuide=(()=>{
   // An earlier review link pointed to the records tab before opening the album.
   if(name==='时光相册'&&n==='3')return enter('分享记录')
   const {ids,offset}=tracks[choice[0]]
+  if(ids.includes('T25')&&/^T0[4-8]-june(14|20)$/.test(n)){
+   const [step,key]=n.split('-')
+   startTrack(choice[0],ids.indexOf('T25'))
+   chooseKite(key,false,step)
+   return true
+  }
+  if(name==='时光相册'&&typeof n==='string'){
+   const [origin,page]=n.split('-')
+   if(origin==='T27'&&page==='T26'){
+    startTrack(choice[0],ids.indexOf('T27'))
+    if(id==='T27')jump('T26')
+    return true
+   }
+   const root=albumRoot[origin]
+   if(root&&albumPages.includes(page)){
+    startTrack(choice[0],ids.indexOf(origin))
+    if(id!==origin)return true
+    openAlbumShare(root)
+    if(page!==root)visitPage(page)
+    return true
+   }
+  }
   if(choice[0]===0&&isFamilyChat(n)){
    startTrack(0,ids.indexOf('A08'),n)
    return true
@@ -497,6 +639,10 @@ const frameGuide=(()=>{
   const origin=typeof n==='string'&&n.startsWith('TR-')?n.slice(3):null
   if(tracks[choice[0]]===standbyTrack&&reviewOrigins.includes(origin)){
    startTrack(choice[0],ids.indexOf(origin),'TR')
+   return true
+  }
+  if(ids===standbyTrack.ids&&n==='T02-many'){
+   startTrack(1,ids.indexOf('T02'),null,{batch:{viewed:[],others:[false,false]},firstOnly:false})
    return true
   }
   if(ids===standbyTrack.ids&&['T35-first','T38-first'].includes(n)){
@@ -562,17 +708,80 @@ const frameGuide=(()=>{
  }
  // A new scenario has its own example share. In-device navigation keeps the actual selection.
  function startTrack(l,i=0,side,preset={}){
-  state={...draft(),settings:state.settings,firstOnly:(l===1&&['T01','T02','T20'].includes(tracks[l].ids[i]))||(l===0&&['T04','T05'].includes(tracks[l].ids[i])),early:l===0||l===3,...preset}
+  if(state.found)stop()
+  state={...draft(),settings:state.sample?{}:state.settings,firstOnly:(l===1&&['T01','T02','T20'].includes(tracks[l].ids[i]))||(l===0&&['T04','T05'].includes(tracks[l].ids[i])),early:l===0||l===3,
+   libraryMode:preset.empty?'empty':preset.firstOnly?'first':'all',...preset}
   renderStep(l,i,side)
  }
  // Remember only forward paths. Cancel and return actions must not become parents.
  const entries={
-  A11:['AR'],T04:['T02','T42','TR','T03','T35','T09','T19','T20','T23','T25','T27','T29','T39','T40','T41','T44'],
-  T05:['T04'],T06:['T04','T05','T10','TE','T37'],T10:['T04','T05','T09','T19','T20','T29'],T12:['T09'],
+  A11:['AR'],T04:['T02','T42','TR','T03','T35','T09','T10','T19','T20','T23','T25','T27','T28','T29','T39','T40','T41','T44'],
+  TE:['T04','T05','T09'],T05:['T04'],T06:['T04','T05','T10','TE','T37'],T10:['T04','T05','T09','T19','T20','T29'],T12:['T09'],
   T11:['T19','T10'],T19:['T35','TR'],T38:['T35'],T20:['T02','T35','T09','T28'],TR:['T19','T20','T35','TF','T02','T42'],T13:['T09','T28'],T21:['TR','T44','T09','T35'],T26:['T13','T27'],T27:['T13'],T28:['T09'],
   T29:['T28'],T30:['T28'],T31:['T28'],T33:['T31','T32'],T37:['T04','T05','T02','T42']
  }
+ // A memory points to a particular delivered group. Never borrow a draft,
+ // a different group's audio flags, or its back stack from the sharing demo.
+ function limitedAlbum(){
+  return state.empty||state.firstOnly&&state.libraryMode==='first'||state.settings?.['家人分享与聊天']===false
+ }
+ function albumUnavailable(code){
+  return limitedAlbum()&&['T13','T26','T27','T29','A15','T30','T31','T32','T33'].includes(code)
+ }
+ const albumRoot={T29:'T10',T27:'T04'}
+ const albumPages=['T04','T05','T10','T11','T37','T06','T07','T08','TE']
+ function openAlbumShare(target){
+  stop()
+  const previous=state
+  state={...draft(),settings:previous.settings,images:[0,1],followUp:true,text:'妈，您教我们做的风筝飞起来了！',
+   ...previous.kiteShare,albumVisit:{previous,path:[]}}
+  visitPage(target)
+ }
+ function visitPage(target){
+  const path=state.albumVisit.path
+  // After sending, Back must not reopen a discarded preview or a live mic.
+  if(target==='T08')while(['T06','T07'].includes(path.at(-1)))path.pop()
+  const at=path.indexOf(target)
+  if(at>=0)path.length=at+1
+  else path.push(target)
+  renderStep(lane,index,target)
+ }
+ function exitShare(){
+  stop()
+  const {albumVisit,arrivalVoice,likes,fixedPhoto,smiles,extraReplies}=state
+  state=albumVisit.previous
+  state.kiteShare={arrivalVoice,likes,fixedPhoto,smiles,extraReplies}
+ }
+ function backInShare(){
+  const path=state.albumVisit.path
+  path.pop()
+  state.revisiting=true
+  renderStep(lane,index,path.at(-1))
+ }
  function jump(target){
+  // Back and cancel must restore the photo, never replay its success toast.
+  const source=id==='T08'?'T04':id
+  const sourceIndex=id==='T08'?tracks[lane].ids.indexOf('T04'):index
+  if(state.found){
+   if(target==='T37'||target==='TE')return renderStep(lane,sourceIndex,target)
+   if(target==='T10')return renderStep(lane,index,'TE')
+   if(target==='T04'&&['TE','T37'].includes(id))return renderStep(lane,tracks[lane].ids.indexOf('T04'))
+  }
+  if(state.albumVisit&&albumPages.includes(target))return visitPage(target)
+  const previous=state.parents?.[source]
+  // Opening the same photo from its chat (or vice versa) unwinds the visit.
+  // Do not let the two pages become each other's Back target.
+  if(previous&&(id==='T11'&&target==='T10'||
+    ['T04','T10','TE'].includes(source)&&tracks[previous.lane].ids[previous.index]===target)){
+   delete state.parents[source]
+   state.revisiting=true
+   return renderStep(previous.lane,previous.index)
+  }
+  if(albumRoot[id]===target)return openAlbumShare(target)
+  if(id==='T32'&&target==='T33'){
+   const offset=screen.querySelector('[aria-label="暂停或继续"]').dataset.offset
+   state.winterResume={offset:audio?.currentTime||Number(offset)||0,ended:!audio&&offset==null}
+  }
   // A one-group list is a detour from standby, without the older flower example.
   if(target==='TR'&&tracks[lane]===standbyTrack&&state.firstOnly&&reviewOrigins.includes(id)){
    return renderStep(lane,index,'TR')
@@ -581,9 +790,9 @@ const frameGuide=(()=>{
   const same=active()?tracks[lane].ids.indexOf(target):-1
   const l=same<0?tracks.findIndex(t=>t.ids.includes(target)):lane
   if(l<0)return
-  if(active()&&entries[target]?.includes(id)){
+  if(active()&&entries[target]?.includes(source)){
    state.parents??={}
-   state.parents[target]={lane,index}
+   state.parents[target]={lane,index:sourceIndex,page:source}
   }
   renderStep(l,tracks[l].ids.indexOf(target))
  }
@@ -594,6 +803,12 @@ const frameGuide=(()=>{
  }
  const isReviewBranch=()=>id==='TR'&&tracks[lane]===standbyTrack
  function move(dir){
+  if(state.found&&['T37','TE'].includes(id))return jump('T04')
+  if(state.albumVisit){
+   if(dir>0)return renderStep(lane,index)
+   return id==='T06'||id==='T07'?returnFromReply():backInShare()
+  }
+  if(limitedAlbum()&&(dir>0&&id==='T28'||dir<0&&id==='T36'))return jump(id==='T28'?'T36':'T28')
   if(isReviewBranch()||isFamilyChat(id))return renderStep(lane,index)
   if(dir>0&&lane===0&&(id==='T05'||id==='T04'&&state.noAudio))return jump('T37')
   if(dir>0&&index===visibleSteps().length-1){
@@ -626,6 +841,7 @@ const frameGuide=(()=>{
   for(const [key,title,rule] of [
    ['T01','没有可用照片','还未收到家人照片，或最后一组已撤回时，待机屏只显示内置风景。身份未确认时不展示私人照片。'],
    ['T02','新照片到达','空闲时直接显示新照片，有语音才出现播放条。点照片查看，点播放条听原声。约 15 秒无操作回到家人照片。播放或暂停语音时不换图，听完重新计时。'],
+   ['pending','多组待看','按分享分组显示家人、时间、待看张数和未听状态。点开一组从首张未看照片开始。看图与听语音分别记录，其他组保持不变。'],
    ['T35','已有家人照片','按主题轮播。回看、听留言、临时停留、固定或指定主题时，新图不打断。只有一张就停留。点「停在这张」只停本次，想下次待机也看这张，可在详情选「设为待机图」。']
   ]){
    const row=node('p')
@@ -726,6 +942,7 @@ const frameGuide=(()=>{
  }
  function drawPath(route=board.path||pagePath()){
   const [entry,...actions]=route
+  if(state.albumVisit)actions.push('底部「返回'+(tracks[lane].ids[index]==='T29'?'月度记忆':'本周照片')+'」→ 继续回顾')
   const path=node('div','walkPath')
   path.setAttribute('aria-label','页面路径')
   path.append(node('b','','入口'),node('span','',entry),node('b','','去向'))
@@ -763,19 +980,19 @@ const frameGuide=(()=>{
   $('#flowPrev').disabled=index===0
   $('#flowNext').disabled=false
   const nextLane=laneOrder[laneOrder.indexOf(lane)+1]
-  $('#flowNext').textContent=isFamilyChat(id)?'返回列表':isReviewBranch()?'返回原页':
+  $('#flowNext').textContent=state.found&&['T37','TE'].includes(id)?'回到照片':state.albumVisit?(tracks[lane].ids[index]==='T29'?'返回月度记忆':'返回本周照片'):isFamilyChat(id)?'返回列表':isReviewBranch()?'返回原页':
    index<ids.length-1?'下一步':
    nextLane===undefined?'从头体验':lanes.includes(nextLane)?'下一场景':'下一功能'
   $('#flowNext').classList.toggle('changeTarget',$('#flowNext').textContent!=='下一步')
   const steps=$('#flowSteps')
   steps.setAttribute('aria-label',sceneNames[lane]+'的操作步骤')
   steps.replaceChildren(...ids.map((key,i)=>{
-   const page=i===index?board:stepBoard(lane,i)
+   const page=i===index&&!state.albumVisit?board:stepBoard(lane,i)
    const b=button('',()=>renderStep(lane,i),i<index?'past':'')
    b.append(node('i','',i+1),node('span',key[0]==='A'?'family':'elder',key[0]==='A'?'App':'平板'),node('span','stepLabel',page.title))
-   if(state.noAudio&&key==='T05')b.disabled=true
+   if(albumUnavailable(key)||state.noAudio&&key==='T05')b.disabled=true
    if(state.excludedWinter&&['T32','T33'].includes(key))b.disabled=true
-   b.title=(i===index?id:key)+' · '+page.instruction
+   b.title=(i===index&&!state.albumVisit?id:key)+' · '+page.instruction
    if(i===index)b.setAttribute('aria-current','step')
    return b
   }))
@@ -790,6 +1007,18 @@ const frameGuide=(()=>{
  }
  function renderStep(l,i,side=null){
   if(!tracks[l]?.ids[i])return
+  if(state.albumVisit&&!side)exitShare()
+  const target=side||tracks[l].ids[i]
+  if(id==='T25'&&!state.found&&l===lane&&['T04','T05','T06','T07','T08'].includes(target)){
+   return chooseKite(state.lastResult||'june14',false,target)
+  }
+  if(state.found&&(l!==lane||!['T04','T05','T06','T07','T08','TE','T37'].includes(target)))leaveKite()
+  prepareLibrary(target)
+  if(albumUnavailable(target))return renderStep(l,tracks[l].ids.indexOf('T28'))
+  if(target!=='T26')delete state.parents?.T26
+  if(target!=='T11')delete state.parents?.T11
+  if(target!=='T33'&&!(target==='T32'&&id==='T33'&&state.revisiting))delete state.winterResume
+  if(target!=='T33'&&!(target==='T31'&&id==='T33'&&state.revisiting&&!state.excludedWinter))delete state.returnToWinter
   if(state.noAudio&&tracks[l].ids[i]==='T05')return renderStep(l,i+(i<index?-1:1))
   if(state.excludedWinter&&['T32','T33'].includes(tracks[l].ids[i])){
    return renderStep(l,tracks[l].ids.indexOf(i<index?'T31':'T36'))
@@ -814,7 +1043,9 @@ const frameGuide=(()=>{
   if(id==='A09'||id==='AS')state.threads.A09.seen=true
   if(!['A01','AB2','AB3','A02','A03'].includes(id)&&!state.images.length)state.images=[0,1]
   if(id==='T35'&&state.theme!=null&&!slideKeys().length)state.theme=undefined
-  board=stepBoard(l,i,id)
+  if(id==='T01')delete state.batch
+  if(id==='T08')delete state.parents?.T06
+  if(id==='T08'||id==='TE'){state.early=false;state.hasReply=true}
   app=id[0]==='A';grid=app?444:328
   if((id==='T35'||id==='T38')&&state.empty){
    // Skipping ahead from the empty sample loads the existing-family example.
@@ -823,6 +1054,7 @@ const frameGuide=(()=>{
   }
   if(['T01','T02','TH','T42'].includes(id))state.slidePaused=false
   if(id==='T01'){
+   if(lane===4)state.afterRecall=true
    state.empty=true
    state.firstOnly=true
    state.likes=[]
@@ -835,16 +1067,23 @@ const frameGuide=(()=>{
    state.deferred=false
    state.noAudio=false
    state.hasReply=false
+   state.extraReplies=0
+   state.followUp=false
+   delete state.kiteShare
    state.smiles=0
   }
-  if(board.standbySource&&!state.parents?.T37)state.firstOnly=true
+  if(id==='T37'&&!state.parents?.T37&&!state.found&&!state.albumVisit)state.firstOnly=true
   if(id==='T02'){
    state.firstOnly=true
    delete state.parents?.T37
   }
   if(['T02','T03','T20','T42','T35','T44'].includes(id))state.empty=false
   if(['T01','T22','T39','T43'].includes(id))state.pendingBoard=null
-  if(['T03','T21','T44'].includes(id))state.firstOnly=false
+  if(['T03','T21','T44'].includes(id)){
+   state.firstOnly=false
+   state.libraryMode='all'
+   state.afterRecall=false
+  }
   if(id==='T42'){
    state.firstOnly=true
    state.noAudio=true
@@ -852,15 +1091,16 @@ const frameGuide=(()=>{
   }
   if(['T02','T03','T19','T21','T44'].includes(id))state.noAudio=false
   if(id==='T03'){state.deferred=true;state.onlyLiked=false}
-  if(id==='T08')delete state.parents?.T06
-  if(id==='T08'||id==='TE'){state.early=false;state.hasReply=true}
+  if(id==='T10'||id==='T11'||id==='AS'||id==='T19')state.followUp=true
   if(id==='T02'||id==='T20')state.early=!state.hasReply
   if(id==='T19'||id==='T09'||id==='T10'||id==='T11')state.early=false
   if(id==='AS')state.threads.A09.sent=true
-  if(['A06','A07','AR','A10','T02','T04','T05','T37','T20','T19','A09'].includes(id)&&!state.noAudio&&!state.text&&!state.typed)state.text='妈，您教我们做的风筝飞起来了！'
+  if(['A06','A07','AR','A10','T02','T04','T05','T08','T37','T20','T19','A09'].includes(id)&&!state.noAudio&&!state.text&&!state.typed)state.text='妈，您教我们做的风筝飞起来了！'
+  if(state.batch&&['T02','T42'].includes(id))state.firstOnly=false
+  board=withInbox(stepBoard(l,i,id))
   walk.hidden=tabs.hidden=false
   document.body.classList.add('walking')
-  const role=app?'app':'tablet'
+  const role=fullMode?data.product:app?'app':'tablet'
   for(const link of document.querySelectorAll('#xl-switch [data-to]')){
    link.toggleAttribute('aria-current',link.dataset.to===role)
   }
@@ -890,12 +1130,25 @@ const frameGuide=(()=>{
   const tools=$('#walkTools')
   tool=(label,fn)=>tools.append(button(label,fn))
   tools.replaceChildren()
+  tool('演示数据',()=>openSamples(id))
+  tools.firstElementChild.className='samplePicker'
+  tools.firstElementChild.setAttribute('aria-haspopup','dialog')
   tool('重置本场景',()=>startTrack(lane))
   tool('双端联动',live)
   drawBottom()
   if(id==='T09'&&state.empty)scenario('收到新照片',()=>jump('T03'))
   if(isPhotoDetail()||id==='T42'||id==='T02')scenario(standbyTalk.label,requestTalk)
   if(id==='T37')scenario('说「帮我回一句」',()=>jump('T06'))
+  if(!state.batch&&['T01','T02','T35','T42'].includes(id)){
+   scenario('模拟多组待看',()=>{
+    const batch={viewed:[],others:[false,false]}
+    if(id==='T01')return startTrack(1,standbyTrack.ids.indexOf('T02'),null,{batch,firstOnly:false})
+    state.batch=batch
+    state.firstOnly=false
+    state.libraryMode='all'
+    renderStep(lane,index)
+   })
+  }
   if(id==='T01'){
    scenario('收到新照片',()=>startTrack(1,standbyTrack.ids.indexOf('T02')))
    scenario('已有家人照片',()=>startTrack(1,standbyTrack.ids.indexOf('T35')))
@@ -921,14 +1174,16 @@ const frameGuide=(()=>{
   if(id==='T23')scenario('收到新照片',()=>jump('T39'))
   if(id==='T42'&&state.directPhoto)scenario('继续分享',()=>{state={...draft(),settings:state.settings};jump('A03')})
   if(id==='A07'&&lane!==4)scenario('看平板收图',()=>jump('T02'))
-  if(id==='TE')scenario('看手机通知',()=>jump('AN'))
+  if(id==='TE'&&!state.albumVisit&&!state.found)scenario('看手机通知',()=>jump('AN'))
   if(id==='AS')scenario('看平板回听',()=>jump('TH'))
-  if(id==='AS'||id==='T10')scenario('体验主动关怀',()=>openCareExample())
+  if(id==='AS'||id==='T10'&&!state.albumVisit)scenario('体验主动关怀',()=>openCareExample())
   if(id==='A06'&&lane!==4)scenario('模拟失败',()=>jump('A10'))
   drawNotes()
   if(careBoards[id])renderCare()
   else interactive()
   tabletNavigation()
+  if(id==='T08')photoViews.replySent(screen,'小敏')
+  if(state.batch&&['T02','T35','T42'].includes(id))decorateInbox()
   if(id==='T37'){
    const control=screen.querySelector('[data-talk-control]')
    const photos=state.arrivalVoice.photos??={}
@@ -938,12 +1193,13 @@ const frameGuide=(()=>{
    })
   }
   const track=tracks[lane]
-  const anchor=isFamilyChat(id)?id:careBoards[id]?careAnchor():id==='T37'&&!board.standbySource?'T37-T04':isReviewBranch()?'TR-'+track.ids[index]:
+  const anchor=state.found?track.ids[index]+'-'+state.found.key:id==='T26'&&storyFromList()?'T27-T26':state.albumVisit?track.ids[index]+'-'+id:isFamilyChat(id)?id:careBoards[id]?careAnchor():id==='T37'&&!board.standbySource?'T37-T04':isReviewBranch()?'TR-'+track.ids[index]:
+   track===standbyTrack&&state.batch&&id==='T02'?'T02-many':
    track===standbyTrack&&state.firstOnly&&['T35','T38'].includes(id)?id+'-first':
    track.offset||lane===0&&index>=11||track===standbyTrack&&index<5?track.ids[index]:index+1
-  const hash='#v1.6/'+encodeURIComponent(track.name)+'/'+anchor
+  const hash='#v1.6/'+encodeURIComponent(track.name)+'/'+(sampleAnchor()||anchor)
   if(location.hash!==hash)history.replaceState(null,'',hash)
-  if(fullMode)fullWalk.photo(lane,index,visibleSteps().length,isFamilyChat(id)||isReviewBranch())
+  if(fullMode)fullWalk.photo(lane,index,visibleSteps().length,!!state.albumVisit||!!state.found&&['T37','TE'].includes(id)||isFamilyChat(id)||isReviewBranch())
   presenter.sync()
  }
  function panel(title,onClose){
@@ -1008,9 +1264,7 @@ const frameGuide=(()=>{
  }
  function showPhoto(k){
   photoTalk.stop()
-  const p=panel('查看原图')
-  p.card.append(image(media(k+'.jpg'),'原图'))
-  p.option('恢复',()=>{})
+  panel('查看原图').card.append(image(media(k+'.jpg'),'原图'))
  }
  function selectPhotos(){
   const area=locate(node('div','pickGrid'),[7,74,191,192])
@@ -1053,7 +1307,7 @@ const frameGuide=(()=>{
   if(state.images.length>count)strip.append(node('small','','+'+(state.images.length-count)))
  }
  const tabletTitles={
-  T04:photoViews.title,T05:photoViews.title,T06:'回一句',T07:'确认回复',TE:'和小敏的聊天',
+  T04:photoViews.title,T05:photoViews.title,T08:photoViews.title,T06:'回一句',T07:'确认回复',TE:'和小敏的聊天',
   T09:photoViews.title,T10:'和小敏的聊天',T11:'和小敏的聊天',T12:photoViews.title+'设置',
   T19:'家人照片',
   T20:'家人照片',T44:'家人照片',T45:'和小敏的聊天',TR:'回看照片',TP:'我的照片',T28:photoViews.title,
@@ -1066,7 +1320,7 @@ const frameGuide=(()=>{
   if(!tabletTitles[id]||board.standbySource)return
   const back=screen.querySelector('.walkBack')
   const label=reportCodes.includes(id)?'时光相册':{
-   T04:'小林讲讲',T05:'小林讲讲',T37:'再讲一遍',T09:'家人时光设置',T11:'停止'
+   T04:'小林讲讲',T05:'小林讲讲',T08:'小林讲讲',T37:'再讲一遍',T09:'家人时光设置',T11:'停止'
   }[id]
   const action=label&&screen.querySelector('.walkHit[aria-label="'+label+'"]')
   const paper=reportCodes.includes(id)||['T25','T26','T27','T32','T33','T38'].includes(id)
@@ -1143,19 +1397,22 @@ const frameGuide=(()=>{
  function interactive(){
   if(!['TH','TF','T01','T02','T03','T35','T21','T22','T23','T39','T40','T41','T42','T43','A01','AB2','AB3','AN'].includes(id)){
    const back=locate(button('',()=>{
-    if(screen.querySelector('.storyPlayer'))return id==='T26'?jump('T13'):renderStep(lane,index)
+    if(screen.querySelector('.storyPlayer'))return leaveStory()
     if(id==='TP'||isReviewBranch()||isFamilyChat(id))return renderStep(lane,index)
     if(board.standbySource&&!state.parents?.T37)return jump(board.standbySource)
     // Cancelling a recording or preview discards the draft and never restarts the mic.
-    if(id==='T06'||id==='T07')return cancelReply()
-    const origin=state.parents?.[id]
+    if(id==='T06'||id==='T07')return returnFromReply()
+    if(state.found&&['TE','T37'].includes(id))return jump('T04')
+    if(state.albumVisit)return backInShare()
+    const source=id==='T08'?'T04':id
+    const origin=state.parents?.[source]
     if(origin){
-     if(['T19','T20','T04'].includes(id)&&tracks[origin.lane].ids[origin.index]==='T35')state.themePhoto=state.photo
-     delete state.parents[id]
+     if(['T19','T20','T04'].includes(source)&&tracks[origin.lane].ids[origin.index]==='T35')state.themePhoto=state.photo
+     delete state.parents[source]
      state.revisiting=true
      return renderStep(origin.lane,origin.index)
     }
-    const parent={T05:'T04',T04:'T09',T19:'T35',T20:'T02',TR:'T35',T25:'T09',A07:'AB3',A08:'AM',A09:'A08',AR:'A07',A11:'AR',AN:'A01',AS:'A08',AM:'AN',T08:'T04',T09:'TF',T10:'T09',T11:'T10',T12:'T09',T13:'T28',T26:'T13',T27:'T13',T28:'T09',T29:'T28',T30:'T28',T31:'T28',T32:'T31',T33:'T32',T36:'T28',T37:'T04',T38:'T35',T44:'TF'}
+    const parent={T05:'T04',T04:'T09',T19:'T35',T20:'T02',TR:'T35',T25:'T09',A07:'AB3',A08:'AM',A09:'A08',AR:'A07',A11:'AR',AN:'A01',AS:'A08',AM:'AN',T08:lane===3?'T25':'T09',T09:'TF',T10:'T09',T11:'T10',T12:'T09',T13:'T28',T26:'T13',T27:'T13',T28:'T09',T29:'T28',T30:'T28',T31:'T28',T32:'T31',T33:'T32',T36:'T28',T37:'T04',T38:'T35',T44:'TF'}
     if(parent[id])return jump(parent[id])
     if(index&&tracks[lane].ids[index-1][0]===id[0])return move(-1)
     jump(app?'A01':'TH')
@@ -1211,11 +1468,15 @@ const frameGuide=(()=>{
    labelBox([15,232,174,22],state.text||'','sentCaption')
   }
   drawPhoto()
-  if(isPhotoDetail())detailControls()
-  if(id==='T37')talkScreen()
-  if(['T10','T11'].includes(id)&&state.message!=='好呀，那就周六见。'){
-   labelBox([58,219,137,29],state.message,'sentCaption')
+  if(isPhotoDetail()){
+   // The detail artwork predates the reply. Keep its clock at or after the sent message.
+   if(state.hasReply)labelBox([3,0,12,10],state.followUp?'15:28':'15:26','foundDay')
+   detailControls()
   }
+  if(state.found)searchLabels()
+  if(id==='T37')talkScreen()
+  if(board.messages)renderThread()
+  if(id==='A15')reunionControls()
   if(id==='AR'||id==='A09'||id==='AS'){
    labelBox([171,26,31,22],'','clearRecall')
   }
@@ -1247,16 +1508,20 @@ const frameGuide=(()=>{
    if(!presenter.playing&&state.settings?.['新消息提醒']!==false)photoTalk.offer(screen.querySelector('.arrivalTalk'),'小敏',chatRate())
   }
   if(id==='T02')resumeStandby()
-  if((id==='T05'||id==='T40')&&!state.revisiting)sound('kite',id==='T40'?()=>jump('T41'):null)
+  if((id==='T05'||id==='T40')&&!state.revisiting)sound(detailFile(),id==='T40'?()=>jump('T41'):null)
   if(id==='T23'&&!state.revisiting)sound('yes')
   state.revisiting=false
-  if(id==='TE')trackNo=0
-  if(id==='T11'){trackNo=0;labelBox([8,241,189,24],'按时间播放本组留言','response');playList()}
+  if(board.messages)trackNo=0
+  if(id==='T11')playList()
   if(id==='T26')narrate(0,0)
-  if(id==='T32')winterAudio()
+  if(id==='T31'&&state.returnToWinter){
+   const resume=state.returnToWinter
+   delete state.returnToWinter
+   narrate(3,3,false,resume)
+  }
+  if(id==='T32'){winterAudio(state.winterResume);delete state.winterResume}
   if(id==='T12')settings()
   if(id==='T36')memoryScope()
-  if(id==='TE')labelBox([5,212,195,68],'共 2 条记录','response')
   if(id==='AS'){
    labelBox([8,326,189,37],state.message,'outgoing')
    labelBox([105,393,92,34],'返回相框','blue')
@@ -1282,7 +1547,7 @@ const frameGuide=(()=>{
  // The older flower belongs to a different share, even when the current group uses the same image.
  function likedPhotos(){
   const rows=state.images.flatMap((k,index)=>state.likes.includes(k)?[{k:k%8,index,name:photoNames[k%8]}]:[])
-  if(!state.firstOnly||state.hasReply){
+  if(!state.firstOnly){
    earlierShares.forEach(({day,photo,action},share)=>{
     if(action==='T21'){
      if(!state.unlikedFlower)rows.push({k:photo,name:'阳台的绣球',day})
@@ -1309,10 +1574,11 @@ const frameGuide=(()=>{
    start=null
   }
  }
- function sharePreview(i){
+ function sharePreview(i,onClose){
+  if(state.batch&&i<state.batch.others.length)state.batch.others[i]=true
   const {sender,day,time,photo,text}=earlierShares[i]
   if(id==='T35')stop()
-  const {card}=panel(sender+' · '+day+' '+time,id==='T35'?()=>renderStep(lane,index):null)
+  const {card}=panel(sender+' · '+day+' '+time,onClose||(id==='T35'?()=>renderStep(lane,index):null))
   card.classList.add('sharePreview')
   const likes=state.likedShares??=[]
   const like=button('',()=>{
@@ -1338,8 +1604,8 @@ const frameGuide=(()=>{
   feed.setAttribute('role','region')
   const control=action=>screen.querySelector('.walkHit[data-area="'+board.notes.findIndex(n=>n.action===action)+'"]')
   screen.insertBefore(feed,control('T04'))
-  const newest={sender:'女儿小敏',day:'今天',time:'15:20',photo:state.images[0]%8,
-   text:state.text||(!state.typed&&!state.noAudio?'妈，您教我们做的风筝飞起来了！':state.noAudio?'分享了照片':'发来一条语音'),action:'T04'}
+  const newest={...firstShare,photo:state.images[0]%8,
+   text:state.text||(!state.typed&&!state.noAudio?firstShare.text:state.noAudio?'分享了照片':'发来一条语音'),action:'T04'}
   let lastDay
   for(const [i,{sender,day,time,photo,text,action}] of [newest,...earlierShares].entries()){
    if(day!==lastDay)feed.append(node('h3','',day))
@@ -1354,10 +1620,11 @@ const frameGuide=(()=>{
    open.classList.add('shareSummary')
    open.append(cover,who,node('span','shareCaption',text))
    row.append(open)
-   const link=i?node('span','','查看照片'):control('T10')
-   if(!i)link.textContent='3 条聊天记录'
+   const chat=!i&&control('T10')
+   const link=chat||node('span','','查看照片')
+   if(chat)link.textContent=((state.hasReply&&!state.followUp?2:3)+(state.extraReplies||0))+' 条聊天记录'
    link.classList.add('shareLink')
-   if(i)open.append(link)
+   if(!chat)open.append(link)
    else row.append(link)
    feed.append(row)
   }
@@ -1369,8 +1636,8 @@ const frameGuide=(()=>{
   labelBox([0,38,205,local?290:82],'','librarySurface')
   if(!local)labelBox([0,281,205,40],'','libraryBody')
   if(!local){
-   const first=state.firstOnly&&!state.hasReply
-   if(first)labelBox([0,99,205,220],'','libraryBody')
+   const first=state.firstOnly&&state.libraryMode==='first'
+   if(first||state.empty)labelBox([0,99,205,220],'','libraryBody')
    const count=likedPhotos().length
    if(!state.empty&&(state.onlyLiked?count:first))labelBox([9,99,185,17],state.onlyLiked?'已喜欢 '+count+' 张 · 最近收到的在前':'今天','libraryDate')
    if(state.empty){
@@ -1405,7 +1672,7 @@ const frameGuide=(()=>{
     el.textContent='语音找图'
    }
   })
-  if(!local&&!state.empty&&!state.onlyLiked&&(!state.firstOnly||state.hasReply))familyFeed()
+  if(!local&&!state.empty&&!state.onlyLiked&&!state.firstOnly)familyFeed()
  }
  function familyMemories(){
   const month=id==='T29'
@@ -1425,7 +1692,11 @@ const frameGuide=(()=>{
    if(action==='T28')return
    if(action==='month'||action==='T10'||action==='T26'||action==='T13'){
     hit.classList.add('memoryAction',action==='month'||action==='T26'?'listen':'return')
-    hit.textContent=label
+    if(action==='T10'){
+     hit.classList.add('kiteLink')
+     hit.append(node('b','',label),node('small','',kiteLink.context))
+     hit.setAttribute('aria-description',kiteLink.context)
+    }else hit.textContent=label
     return
    }
    const j=action==='T04'?4:Number(action.split(':')[1])
@@ -1463,7 +1734,7 @@ const frameGuide=(()=>{
    return
   }
   if(id!=='T28')return
-  const limited=state.empty||state.firstOnly&&!state.hasReply
+  const limited=limitedAlbum()
   const disabled=state.settings?.['家人分享与聊天']===false
   labelBox([0,0,205,328],'','librarySurface')
   board.notes.forEach(({label,action},j)=>{
@@ -1480,10 +1751,11 @@ const frameGuide=(()=>{
    }
    const {date,title,cover}=albumStories[i]
    const copy=node('span','albumCopy')
-   const caption=disabled?'未使用家人分享':state.empty?'还没有照片':!action?albumPeriods[i].when:limited?'1 组分享':title
-   const range=disabled||state.empty?'':!action?'待整理':limited?'本周':date
+   const waiting=action==='waitingAlbum'
+   const caption=disabled?'未使用家人分享':state.empty?'还没有照片':waiting?albumPeriods[i].when:limited?'1 组分享':title
+   const range=disabled||state.empty?'':waiting?'待整理':limited?'本周':date
    copy.append(node('b','',label),node('span','',range),node('small','',caption))
-   if(!action){el.append(copy);return}
+   if(waiting){el.append(copy);return}
    if(!disabled&&!state.empty){
     const photo=limited?state.images[0]%8:i===3&&state.excludedWinter?4:cover
     el.append(image(media(photo+'.jpg')))
@@ -1496,14 +1768,50 @@ const frameGuide=(()=>{
   const arrival=screen.querySelector('.arrivalTalk')
   clearTimeout(timer)
   timer=setTimeout(function resume(){
-   if(!arrival.isConnected||audio||presenter.playing)return
-   if(document.hidden||flowMap.open||screen.querySelector('.talkOffer,.walkShade')||!$('#flowMenu').hidden){
+   if(!arrival.isConnected||audio||state.arrivalVoice.offset||presenter.playing)return
+   if(document.hidden||flowMap.open||$('.sampleDialog[open]')||screen.querySelector('.talkOffer,.walkShade')||!$('#flowMenu').hidden){
     timer=setTimeout(resume,1000)
     return
    }
    state.themePhoto=state.photo
    jump('T35')
   },standbyIdleMs)
+ }
+ function demoInbox(){
+  if(!state.batch)return standbyInbox([])
+  return standbyInbox([
+   {senderLabel:'女儿小敏',timeLabel:'今天 15:20',images:state.images,viewed:state.batch.viewed,paused:!!state.arrivalVoice.offset,voice:!state.noAudio,heard:state.arrivalVoice.heard},
+   ...state.batch.others.map((seen,i)=>{
+    const row=earlierShares[i]
+    return {senderLabel:row.sender,timeLabel:row.day+' '+row.time,images:[row.photo],extra:i,seen}
+   })
+  ])
+ }
+ function withInbox(page){
+  if(!state.batch||!['T02','T35','T42'].includes(id))return page
+  const inbox=demoInbox()
+  if(!inbox.rows.length)return page
+  const notes=page.notes.map(n=>n.label==='回看照片'?{...n,rect:[76,267,57,32]}:n.label==='回到主页'?{...n,rect:[136,267,58,32]}:n)
+  notes.push({label:inbox.label,action:'openInbox',rect:[11,269,62,27],rule:'按分享分组，点一组从第一张没看的照片开始。单看列表不清除提醒，听完语音只清除这条未听标记。'})
+  return {...page,notes,clip:'T44',instruction:'点「'+inbox.label+'」选择家人。图上的数字只表示当前组内的照片顺序。打开列表和自动轮播都不会清除待看。'}
+ }
+ function openInbox(){
+  if(!demoInbox().rows.length)return renderStep(lane,index)
+  stop()
+  screen.querySelector('.talkOffer')?.remove()
+  const back=()=>{state.revisiting=true;renderStep(lane,index)}
+  const {card}=panel('新消息',back)
+  inboxList(card,demoInbox(),k=>media(k%8+'.jpg'),(row,photo)=>{
+   if(row.extra!=null)return sharePreview(row.extra,openInbox)
+   state.photo=photo
+   jump(id==='T02'&&tracks[lane]===standbyTrack?'T20':'T04')
+  })
+ }
+ function decorateInbox(){
+  const entry=screen.querySelector('.walkHit[aria-label="'+demoInbox().label+'"]')
+  if(!entry)return
+  entry.classList.add('solid','pendingEntry')
+  entry.textContent=entry.getAttribute('aria-label')+' ›'
  }
  function arrivalControls(){
   const hit=label=>screen.querySelector('.walkHit[aria-label="'+label+'"]')
@@ -1565,7 +1873,7 @@ const frameGuide=(()=>{
    if(state.scenery)labelBox(sceneryRect,'','sunrise').setAttribute('aria-label','日出远山')
    else locate(image(media('3.jpg'),'绣球花开'),sceneryRect).className='receivedImage'
    const home=screen.querySelector('.walkHit[aria-label="回到主页"]')
-   home.classList.add('arrivalAux')
+   home.classList.add('solid','arrivalMain')
    home.innerHTML=standbyLabel('回到主页')
   }
   if(id==='T03')labelBox([14,225,178,33],'稍后再看','later')
@@ -1620,11 +1928,13 @@ const frameGuide=(()=>{
  function standbyHeader(range,fresh=false){
   labelBox([11,4,90,34],id==='T01'&&!state.afterRecall?'15:18':'15:20','slideClock')
   labelBox([100,6,94,30],'6 月 14 日　星期日','slideDate')
-  if(fresh)labelBox([11,38,40,15],'新照片','newTag')
-  labelBox(fresh?[56,35,86,21]:[11,35,134,21],range,'slideRange')
+  if(fresh)labelBox([11,38,40,15],state.batch?.viewed.length===state.images.length?'已查看':'新照片','newTag')
+  const caption=id==='T01'?[11,201,183,32]:fresh?[56,35,86,21]:[11,35,134,21]
+  labelBox(caption,range,'slideRange')
   const next=screen.querySelector('.walkHit[aria-label="换一张"]')
   if(next){
-   next.classList.add('slideNext')
+   if(id==='T01')next.classList.add('solid','arrivalMain','primaryPhoto')
+   else next.classList.add('slideNext')
    next.innerHTML=standbyLabel('换一张')
   }
   return next
@@ -1703,7 +2013,7 @@ const frameGuide=(()=>{
   if(fixed||single)return
   const ms=parseInt(state.settings?.['换图间隔']||'15',10)*1000
   function advance(){
-   if(flowMap.open||document.hidden||!$('#flowMenu').hidden){
+   if(flowMap.open||$('.sampleDialog[open]')||document.hidden||screen.querySelector('.walkShade')||!$('#flowMenu').hidden){
     timer=setTimeout(advance,ms)
     return
    }
@@ -1725,22 +2035,41 @@ const frameGuide=(()=>{
    return
   }
   if(id==='T02')return
-  const top=app?363:265
-  if(!el)el=locate(node('div','soundState'),[29,top,147,17])
+  const top=app?363:id==='T32'?268:265
+  if(!el)el=locate(node('div','soundState'),id==='T32'?[0,top,205,17]:[29,top,147,17])
   el.textContent=text
  }
- function sound(file,onEnd){
+ function pausedTime(a){
+  return '已暂停　'+Math.floor(a.currentTime)+' / '+Math.ceil(a.duration||0)+' 秒'
+ }
+ function sound(file,onEnd,resume){
   clearTimeout(timer)
   if(audio&&playback===file){
-   if(audio.paused)audio.play().catch(e=>{if(e.name!=='AbortError')notify('请重新点播')})
+   if(audio.paused){
+    const current=audio
+    current.play().catch(e=>{if(audio===current&&e.name!=='AbortError')notify('请重新点播')})
+   }
    else{audio.pause();showProgress('已暂停 · 再点继续')}
    return
   }
   stop()
   playback=file
   const a=audio=new Audio(media(file+'.mp3'))
+  const player=screen.querySelector('.storyPlayer')
+  if(player&&player.dataset.file===file){
+   if(player.dataset.offset)a.currentTime=Number(player.dataset.offset)
+   const toggle=player.querySelector('.storyRow button')
+   a.onplay=()=>{if(a===audio)toggle.textContent='暂停'}
+   a.onpause=()=>{
+    if(a!==audio||a.ended)return
+    toggle.textContent='继续'
+    showProgress(pausedTime(a))
+   }
+  }
+  if(resume?.offset)a.currentTime=resume.offset
   // The standby screen and its photo detail play the same family recording.
-  const voice=file==='kite'&&['T02','T04','T05','T20'].includes(id)?state.arrivalVoice:null
+  if(file==='june-caption')a.playbackRate=chatRate()
+  const voice=file===detailFile()&&(id==='T02'||hasDetailVoice())?state.arrivalVoice:null
   if(voice){
    if(id==='T02')screen.querySelector('.voicePlay').bindVoice(a)
    else if(voice.offset)a.currentTime=voice.offset
@@ -1753,32 +2082,165 @@ const frameGuide=(()=>{
   }
   a.ontimeupdate=()=>{
    if(file==='notice'||a!==audio||a.paused)return
-   showProgress((id==='T11'?(trackNo+1)+' / 3　':'')+'播放中　'+Math.floor(a.currentTime)+' / '+Math.ceil(a.duration||0)+' 秒')
+   showProgress((id==='T11'?(trackNo+1)+' / '+board.queue.length+'　':'')+'播放中　'+Math.floor(a.currentTime)+' / '+Math.ceil(a.duration||0)+' 秒')
   }
   a.onended=()=>{
    if(audio!==a)return
    audio=null
    if(voice){voice.heard=true;voice.offset=0}
+   if(id==='T02'&&state.batch&&!demoInbox().rows.length)return renderStep(lane,index)
    if(id==='T02')resumeStandby()
    else showProgress('已听完')
    onEnd?.()
   }
-  if(presenter.playing)return
+  if(resume||presenter.playing){
+   if(resume)showProgress('已暂停　'+Math.floor(resume.offset)+' 秒')
+   return
+  }
   a.play().catch(e=>{
    if(e.name==='AbortError'||audio!==a)return
+   const control=player?.querySelector('.storyRow button')||(id==='T32'?screen.querySelector('[aria-label="暂停或继续"]'):null)
+   if(control||board?.sequence){
+    if(control)control.textContent=a.currentTime?'继续':'开始播放'
+    if(board?.sequence)sequenceButtons(false)
+    showProgress(e.name==='NotAllowedError'?'点按播放':'暂时无法播放，请重试')
+    if(e.name==='NotAllowedError')return
+   }
    audio=null
    if(hasDetailVoice())detailVoice()
    if(id==='T02')resumeStandby()
    notify('请点播放按钮试听')
   })
  }
- function playList(){
-  if(trackNo>=(id==='TE'?2:3)){stop();showProgress('本组已播完');return}
-  if(trackNo===2&&state.message!=='好呀，那就周六见。'){
-   trackNo++
-   return read(state.message)
+ // Build the displayed rows and the audio queue from the same share.
+ // A photo with no recording never acquires a voice when a reply arrives.
+ function threadBoard(page,key){
+  const first=key==='TE'
+  const caption=state.found?.caption,reply=state.found?.reply||'reply'
+  const text=state.text||(!state.noAudio&&!state.typed?'妈，您教我们做的风筝飞起来了！':'')
+  const messages=[
+   caption?{who:'小敏',time:'6 月 20 日',text,file:'june-caption'}:{who:'小敏',time:'15:20',text,file:state.noAudio?null:'kite',seconds:6},
+   {who:'我',time:caption?'刚刚':'15:26',file:reply,seconds:5}
+  ]
+  if(!first)messages.push({who:'小敏',time:'15:28',text:state.message,file:state.message==='好呀，那就周六见。'?'yes':null})
+  for(let n=0;n<(state.extraReplies||0);n++)messages.push({who:'我',time:'刚刚',file:reply,seconds:5})
+  const queue=messages.filter(m=>m.file||m.text)
+  const notes=page.notes.slice()
+  const changed=state.noAudio||state.extraReplies||!!state.found
+  if(key==='T11'){
+   notes[1]={...notes[1],rule:'按时间回听这一组，文字由小林朗读，没有留言的照片直接略过。'}
+  }else{
+   const labels=[caption?'小敏的配文':state.noAudio?'小敏的照片':first?'小敏的原声':'女儿的留言','妈妈的回复']
+   if(!first)labels.push('小林朗读文字')
+   const rows=messages.map((m,n)=>{
+    const label=labels[n]||'追加回复 '+(n+1-labels.length)
+    const rule=m.file===reply?'只点播选中的 5 秒回复。':m.seconds&&!state.noAudio?'点播小敏随照片发来的原声。':m.text?'只有文字，点按由小林朗读。':'这组照片没有附带文字或录音。'
+    return {rect:null,label,rule,action:m.file||m.text?'message:'+n:null}
+   })
+   notes.splice(1,notes.length-3,...rows)
+   notes[notes.length-2]={...notes.at(-2),rule:'从头按时间播放本组可听的留言，播完停止。'}
   }
-  sound(['kite','reply','yes'][trackNo],()=>{trackNo++;playList()})
+  const count=messages.length+' 条消息'
+  const context=changed?{title:key==='T11'?'回听本组留言':'和小敏的聊天',clip:key==='T11'?'T11':'3-T08',
+   instruction:'这组照片下共有 '+count+'。'+(state.noAudio?'原分享没有录音。':'')+(key==='T11'?'听完停在本组。':'点一条听一条，「全部播放」按时间回听。')}:{}
+  return {...page,...context,notes,messages,queue}
+ }
+ function renderThread(){
+  const hit=action=>screen.querySelector('.walkHit[data-area="'+board.notes.findIndex(n=>n.action===action)+'"]')
+  const list=locate(node('div','threadRows'),[0,81,205,183])
+  const images=state.images
+  labelBox([44,47,116,28],(images[0]===0?'放风筝的照片':photoNames[images[0]%8])+'\n'+(state.found?.date||'6 月 14 日')+'  ·  共 '+images.length+' 张','threadTitle')
+  board.messages.forEach((m,n)=>{
+   const row=id==='T11'?node('div',''):screen.querySelector('.walkHit[data-area="'+(n+1)+'"]')
+   row.classList.add('threadMessage')
+   const who=node('span','threadWho')
+   who.append(node('b','',m.who),node('small','',m.time))
+   row.append(who)
+   if(m.text||!m.file)row.append(node('span','',m.text||'分享了照片'))
+   if(m.file==='june-caption')row.append(node('span','threadVoice','▶　小林读配文　3 秒'))
+   if(m.file&&m.seconds)row.append(node('span','threadVoice',(id==='T11'?'':'▶　')+(m.who==='我'?'我的回复':'语音留言')+'　'+m.seconds+' 秒'))
+   list.append(row)
+  })
+  if(state.extraReplies&&id!=='T11')list.scrollTop=list.scrollHeight
+  if(id==='T11'||id==='TE'){
+   const play=hit('playlist')
+   play.classList.add('solid','sequenceToggle')
+   play.textContent='全部播放'
+   if(id==='T11')hit('skip').classList.add('solid','sequenceNext')
+  }
+ }
+ function sequenceButtons(playing){
+  if(id!=='T11'&&id!=='TE')return
+  const toggle=screen.querySelector('.sequenceToggle'),next=screen.querySelector('.sequenceNext')
+  const end=trackNo>=board.queue.length
+  toggle.textContent=end?'再听一次':playing?'暂停':'继续'
+  if(next){
+   next.textContent=trackNo>=board.queue.length-1?'结束播放':'下一条'
+   detailLabel(next,next.textContent)
+   next.disabled=end
+  }
+  for(const [n,row] of screen.querySelectorAll('.threadMessage').entries()){
+   const current=board.sequence&&board.messages[n]===board.queue[trackNo]
+   row.classList.toggle('playing',current)
+   if(current){
+    const list=row.parentElement
+    if(row.offsetTop<list.scrollTop||row.offsetTop+row.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=row.offsetTop
+   }
+  }
+ }
+ function playList(){
+  if(!board.sequence){
+   stop()
+   board.sequence=true
+   trackNo=0
+  }
+  const m=board.queue[trackNo]
+  if(!m){stop();sequenceButtons(false);showProgress('本组已播完');return}
+  const advance=()=>{trackNo++;playList()}
+  if(!m.file){
+   if(playback&&typeof playback==='object'){
+    const paused=speechSynthesis.paused
+    if(paused)speechSynthesis.resume()
+    else speechSynthesis.pause()
+    sequenceButtons(paused)
+    return
+   }
+   sequenceButtons(true)
+   return read(m.text,true,()=>{playback=null;advance()})
+  }
+  sound(m.file,advance)
+  sequenceButtons(!!audio&&!audio.paused)
+ }
+ // The June 20 group has no recorded demo audio. Model each row separately,
+ // without replaying the June 14 reply or exposing the private album narration.
+ function reunionControls(){
+  board.notes.forEach(({action,label},i)=>{
+   if(!action?.startsWith('reunion:'))return
+   const hit=screen.querySelector('.walkHit[data-area="'+i+'"]')
+   const seconds=Number(action.split(':')[1])
+   let elapsed=0
+   const paint=playing=>{
+    const title=label==='已发给妈妈'?'已发送 · '+state.reunionSent+' 条':'示例语音'
+    const status=playing?'暂停':elapsed===seconds?'重听':elapsed?'继续':title
+    hit.textContent=(playing?'Ⅱ　':'▶　')+status+'　'+(elapsed?elapsed+' / ':'')+seconds+' 秒'
+    hit.setAttribute('aria-pressed',String(playing))
+   }
+   hit.classList.add('solid','reunionVoice')
+   paint(false)
+   hit.toggleVoice=()=>{
+    const wasPlaying=hit.getAttribute('aria-pressed')==='true'
+    stop()
+    if(wasPlaying)return
+    if(elapsed===seconds)elapsed=0
+    board.pauseReunion=()=>{paint(false);delete board.pauseReunion}
+    paint(true)
+    sampleTimer=setInterval(()=>{
+     elapsed++
+     if(elapsed===seconds)stop()
+     else paint(true)
+    },1000)
+   }
+  })
  }
  function sample(){
   stop()
@@ -1791,10 +2253,14 @@ const frameGuide=(()=>{
    if(n>=duration){clearInterval(sampleTimer);showProgress('已听完')}
   },1000)
  }
- function winterAudio(){
+ function winterAudio(resume){
   const control=screen.querySelector('[aria-label="暂停或继续"]')
   control.classList.add('solid')
-  sound('story33',()=>{control.textContent='再听一次'})
+  if(resume?.ended){control.textContent='再听一次';showProgress('已听完');return}
+  const saved=Number(control.dataset.offset)
+  delete control.dataset.offset
+  sound('story33',()=>{control.textContent='再听一次'},resume)
+  if(saved&&audio)audio.currentTime=saved
   control.textContent=audio.paused?'继续':'暂停'
   const playing=audio
   playing.onpause=()=>{control.textContent=playing.ended?'再听一次':'继续'}
@@ -1803,47 +2269,83 @@ const frameGuide=(()=>{
  function reportStory(period){
   return period===3&&state.excludedWinter?narration[3].slice(0,3):narration[period]
  }
- function storySource(period,j){
+ // Opening a source from a player suspends that exact scene. Only a static
+ // card starts a new single-scene player.
+ function storySource(period,j,toggle){
   const [k,date,title,text,origin]=reportStory(period)[j]
-  if(audio&&!audio.paused)audio.pause()
-  const p=panel(title)
+  if(toggle&&audio){
+   audio.pause()
+   toggle.textContent='继续'
+   showProgress(pausedTime(audio))
+  }
+  const owner=toggle?.closest('.storyPlayer')
+  if(owner)owner.inert=true
+  const p=panel(title,()=>{
+   if(owner){owner.inert=false;toggle.focus({preventScroll:true})}
+  })
   p.card.classList.add('sourcePhoto')
   p.card.append(image(media(k+'.jpg'),title),node('b','',date),node('small','','来源 · '+origin),node('p','','故事旁白 · '+text))
-  if(period===3&&j===3)p.option('查看冬天的原声',()=>jump('T33'))
-  else p.option('听这一幕',()=>narrate(period,j,true))
+  if(toggle){
+   if(audio?.currentTime>=1){
+    p.card.classList.add('resumeStory')
+    p.card.append(node('small','resumeTime','已暂停在第 '+Math.floor(audio.currentTime)+' 秒'))
+   }
+   p.option('继续听',()=>{if(toggle.isConnected&&(!audio||audio.paused))toggle.click()})
+  }else if(period!==3||j!==3)p.option('听这一幕',()=>narrate(period,j,true))
+  if(period===3&&j===3)p.option('查看冬天的原声',()=>{
+   if(owner)state.returnToWinter={offset:audio?.currentTime||Number(owner.dataset.offset)||0}
+   jump('T33')
+  })
+  if(period===3&&j===3)p.card.classList.add('winterSource')
+  if(owner)p.card.querySelector('button').focus({preventScroll:true})
  }
- function narrate(period,j,single=false){
+ function storyFromList(){
+  return id==='T27'||id==='T26'&&tracks[lane].ids[state.parents?.T26?.index]==='T27'
+ }
+ function leaveStory(){
+  if(id!=='T26')return renderStep(lane,index)
+  const origin=state.parents?.T26
+  delete state.parents?.T26
+  if(origin)return renderStep(origin.lane,origin.index)
+  jump('T13')
+ }
+ function narrate(period,j,single=false,resume){
   stop()
   const seq=reportStory(period)
   const [k,date,title,text,,file]=seq[j]
-  const cover=()=>id==='T26'?jump('T13'):renderStep(lane,index)
+  const list=storyFromList()
   const end=()=>{
-   if(single||j===seq.length-1)return cover()
+   if(single||j===seq.length-1)return leaveStory()
    narrate(period,j+1)
   }
   screen.querySelector('.storyPlayer')?.remove()
   screen.querySelectorAll('.walkHit').forEach(hit=>{if(hit.getAttribute('aria-label')!=='时光相册')hit.inert=true})
   const el=locate(node('section','storyPlayer'),[0,27,205,301])
-  const photo=button('',()=>storySource(period,j),'storyPicture')
+  el.dataset.file=file.slice(0,-4)
+  const photo=button('',()=>storySource(period,j,toggle),'storyPicture')
   photo.append(image(media(k+'.jpg'),title))
   photo.setAttribute('aria-label','查看本幕原图')
   const controls=node('div','storyRow')
-  const toggle=button(presenter.playing?'继续':'暂停',()=>sound(file.slice(0,-4),end))
-  const source=button('查看出处',()=>storySource(period,j))
+  const toggle=button(presenter.playing?'继续':'暂停',()=>sound(el.dataset.file,end))
+  const source=button('查看出处',()=>storySource(period,j,toggle))
   controls.append(toggle,source)
   const words=node('p','',text)
   el.append(node('small','',date),node('b','',title),photo,words,node('small','storyProgress'),controls)
   const markers=[
    [photo,'本幕照片','点照片放大，查看日期和来源。'],
    [toggle,'暂停或继续','从当前进度继续听。'],
-   [source,'查看出处','暂停旁白，查看这张照片所用的原始素材。']
+   [source,'查看出处','暂停这一幕。点「继续听」从原处接着听，关闭后仍保持暂停。']
   ]
-  if(j<seq.length-1){
-   const next=button('下一幕',()=>narrate(period,j+1,single))
+  if(single){
+   const back=button(list?'返回列表':'返回回顾',leaveStory)
+   controls.append(back)
+   markers.push([back,back.textContent,'结束这一幕，返回刚才选择照片的页面。'])
+  }else if(j<seq.length-1){
+   const next=button('下一幕',()=>narrate(period,j+1))
    controls.append(next)
    markers.push([next,'下一幕','跳到下一幕，不用等旁白播完。'])
   }else if(period===0){
-   const all=button('看全部照片',()=>jump('T27'))
+   const all=button('看全部照片',()=>{delete state.parents?.T26;jump('T27')})
    controls.append(all)
    markers.push([all,'看全部照片','结束播放，查看本周全部照片。'])
   }
@@ -1854,15 +2356,13 @@ const frameGuide=(()=>{
   pageMarkers.bind(screen,markers.map(([anchor,label,rule])=>({anchor,label,rule})),true)
   details.querySelector('.walkPath')?.remove()
   const report=albumPeriods[period].name
-  const route=[period===0?pagePath()[0]:'时光相册 → '+report+' → 播放故事',
-   '左上角返回 → 停止播放，回到'+report,'「查看出处」→ 核对原始分享']
+  const from=list?'本周照片列表':report
+  const route=[from+' → '+(single?'听这一幕':'连续播放'),
+   '「查看出处」→ 暂停，核对后可从原处继续听','返回或听完 → '+from]
   if(period!==0)route.push('「时光相册」→ 回顾目录')
   drawPath(route)
-  sound(file.slice(0,-4),end)
-  if(audio){
-   audio.onpause=()=>{toggle.textContent='继续'}
-   audio.onplay=()=>{toggle.textContent='暂停'}
-  }
+  if(resume)toggle.textContent='继续'
+  sound(el.dataset.file,end,resume)
  }
  function memoryScope(){
   state.temp={...state.settings}
@@ -1930,7 +2430,7 @@ const frameGuide=(()=>{
   card.querySelector('[aria-pressed=true]').focus({preventScroll:true})
  }
  function currentTalk(){
-  return photoTalk.compose(currentPhoto(),state.text,!state.noAudio,'小敏')
+  return photoTalk.compose(currentPhoto(),state.text,!state.noAudio&&!state.found?.caption,'小敏')
  }
  function talkScreen(){
   const talk=currentTalk()
@@ -1951,15 +2451,22 @@ const frameGuide=(()=>{
    el.textContent=label
   }
  }
- function cancelReply(){
+ function returnFromReply(){
+  if(state.albumVisit){
+   if(id==='T07'&&state.albumVisit.path.at(-2)==='T06')state.albumVisit.path.pop()
+   return backInShare()
+  }
   const origin=state.parents?.T06
   if(!origin)return jump('T04')
   delete state.parents.T06
   state.revisiting=true
+  if(state.found&&origin.page==='TE')return renderStep(origin.lane,origin.index,'TE')
   if(tracks[origin.lane].ids[origin.index]==='T37')return talkConversation()
   renderStep(origin.lane,origin.index)
  }
  function talkConversation(){
+  if(state.found)return jump('T04')
+  if(state.albumVisit)return visitPage('T04')
   const origin=state.parents?.T37
   const source=origin?tracks[origin.lane].ids[origin.index]:'T02'
   state.parents??={}
@@ -2022,8 +2529,19 @@ const frameGuide=(()=>{
   if(cmd==='care')return careAction(arg)
   const label=board.notes[i].label
   if(scenes[cmd]){
+   if(cmd==='T08'&&id==='T07'){
+    if(state.followUp||state.hasReply)state.extraReplies=(state.extraReplies||0)+1
+    if(state.albumVisit||['TE','T10'].includes(state.parents?.T06?.page)){
+     state.early=false
+     state.hasReply=true
+     returnFromReply()
+     photoViews.replySent(screen,'小敏')
+     return
+    }
+   }
+   if(cmd==='T10'&&state.hasReply&&!state.followUp&&!state.smiles)return jump('TE')
    if(cmd==='T37'&&(isPhotoDetail()||id==='T02'||id==='T42'))return requestTalk()
-   if(id==='T04'&&cmd==='T05'&&audio&&playback==='kite')return sound('kite')
+   if(isPhotoDetail()&&cmd==='T05'&&audio&&playback===detailFile())return sound(detailFile())
    if(id==='TF'&&cmd==='TH'&&tracks[lane].ids[index-1]==='TH')return move(-1)
    if(id==='T28'&&cmd==='T09')return screen.querySelector('.walkBack').click()
    if(id==='T03'&&cmd==='TH')return renderStep(1,tracks[1].ids.lastIndexOf('TH'))
@@ -2057,7 +2575,6 @@ const frameGuide=(()=>{
     if(!state.early&&(!state.firstOnly||state.hasReply))history.option('查看之前的对话',()=>jump('T10'))
     return
    }
-   if(id==='T25'&&cmd==='T04'){state.photo=0;jump('T04');return sound('kite')}
    if(['A07','A15'].includes(id)&&cmd==='A03'){
     state={...draft(),settings:state.settings}
    }
@@ -2108,17 +2625,32 @@ const frameGuide=(()=>{
    case 'editPhotos':return photoEditor()
    case 'caption':case 'chat':return screen.querySelector('textarea')?.focus()
    case 'sendPhoto':
+    state.newShare=true
     state.arrivalVoice={}
     state.directPhoto=true
     return jump('T42')
    case 'send':
+    state.newShare=true
     state.arrivalVoice={}
     return jump(lane===4?'A10':'A07')
    case 'sendChat':
     if(!state.message.trim())return notify('写好回复再发送吧')
     return jump('AS')
+   case 'reunion':return screen.querySelector('.walkHit[data-area="'+i+'"]').toggleVoice()
+   case 'reunionReply':{
+    stop()
+    const p=panel('发语音给妈妈')
+    p.card.append(node('p','','6 月 20 日 · 周六合照'),node('small','','示例录音 · 5 秒'))
+    p.option('发给妈妈',()=>{
+     state.reunionSent=(state.reunionSent||0)+1
+     renderStep(lane,index)
+    })
+    p.option('取消',()=>{})
+    return
+   }
    case 'sample':return sample()
    case 'sound':
+    if(id==='T07'&&arg==='reply'&&state.found)return sound(state.found.reply)
     if(id==='T32')return winterAudio()
     if(arg==='yes'&&state.message!=='好呀，那就周六见。')return read(state.message)
     return sound(arg,id==='T40'?()=>jump('T41'):null)
@@ -2127,7 +2659,7 @@ const frameGuide=(()=>{
    case 'voiceChat':return choices('给妈妈发语音',[['试听 6 秒',()=>sound('kite')],['发送给妈妈',()=>jump('T43')]])
    case 'narrate':return screen.querySelector('[data-talk-control]').toggleTalk()
    case 'returnToChat':return talkConversation()
-   case 'cancelReply':return cancelReply()
+   case 'cancelReply':return returnFromReply()
    case 'favorite':{
     const k=state.images[state.photo]
     state.likes=state.likes.includes(k)?state.likes.filter(v=>v!==k):[...state.likes,k]
@@ -2141,13 +2673,28 @@ const frameGuide=(()=>{
     return jump('TR')
    }
    case 'zoom':
+    if(id==='A15')stop()
     if(['T21','T22','T23','T39','T40','T41','T43','T01'].includes(id))return showPhoto(3)
     return showPhoto(id==='T32'?7:id==='A15'?5:currentPhoto())
    case 'smile':return confirmSmile()
    case 'detailPrev':return changePhoto(-1)
    case 'detailNext':return changePhoto(1)
    case 'nextPhoto':return changePhoto(state.photo===state.images.length-1?-1:1)
-   case 'playlist':if(trackNo>=(id==='TE'?2:3))trackNo=0;return playList()
+   case 'message':{
+    const m=board.messages[Number(arg)]
+    if(board.sequence){
+     stop()
+     board.sequence=false
+     sequenceButtons(false)
+     screen.querySelector('.sequenceToggle').textContent='全部播放'
+    }
+    trackNo=0
+    if(!m.file)return read(m.text)
+    if(m.who==='我'&&playback===m.file&&board.lastMessage!==arg)stop()
+    board.lastMessage=arg
+    return sound(m.file)
+   }
+   case 'playlist':if(trackNo>=board.queue.length)trackNo=0;return playList()
    case 'skip':stop();trackNo++;return playList()
    case 'rate':return pickSetting(i,['慢','正常','快'])
    case 'interval':return pickSetting(i,['10 秒','15 秒','30 秒','60 秒'])
@@ -2162,10 +2709,11 @@ const frameGuide=(()=>{
     jump(cmd==='saveSettings'&&state.settings['待机自动轮播']?(state.empty?'T01':'T35'):cmd==='saveSettings'?'T09':'T28')
     return notify('已保存')
    case 'noAlbum':return notify(state.empty?'还没有可回顾的照片':'请先在记忆范围中开启家人分享')
+   case 'waitingAlbum':return notify(albumPeriods.find(p=>p.name===label).when+'。可在「演示数据」中体验已整理的回忆。')
    case 'singleAlbum':{
     const p=panel(albumPeriods[0].name)
     p.card.append(image(media(state.images[0]%8+'.jpg')),node('span','',state.text||'家人分享的照片'))
-    p.option('看这组照片',()=>jump('T20'))
+    p.option('看这组照片',()=>jump(state.noAudio?'T04':'T20'))
     return
    }
    case 'exclude':
@@ -2197,16 +2745,14 @@ const frameGuide=(()=>{
     return jump(state.noAudio?'T04':state.firstOnly&&!state.hasReply?'T20':'T19')
    }
    case 'nextSlide':return screen.querySelector('.slideNext').advance()
+   case 'openInbox':return openInbox()
    case 'nextArrival':
     state.themePhoto=(state.photo+1)%state.images.length
     return jump('T35')
    case 'pauseSlides':
     state.slidePaused=!state.slidePaused
     return renderStep(lane,index)
-   case 'recent':
-    showPhoto(5)
-    if(id==='T25'&&label==='听最近的')read('六月二十日，我们一起去公园放风筝了。',false)
-    return
+   case 'findKite':return chooseKite(arg)
    case 'springPhoto':return showPhoto(4)
    case 'scenery':state.scenery=!state.scenery;return renderStep(lane,index)
    case 'source':return storySource(id==='T27'?0:reportCodes.indexOf(id),Number(arg))
@@ -2228,5 +2774,5 @@ const frameGuide=(()=>{
   if(screen.querySelector('.walkShade'))return
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
  })
- return {enter,active,leave,move,fromHash,menu,attachLive,openMap,startTrack}
+ return {enter,active,leave,move,fromHash,menu,attachLive,openMap,startTrack,familyExamples}
 })()

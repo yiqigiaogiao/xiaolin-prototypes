@@ -59,7 +59,7 @@ const pageMarkers=(()=>{
    if(r.top<top||r.bottom>bottom)notes.scrollTop+=r.top-top-Math.max(0,(bottom-top-r.height)/2)
   }else{
    dismiss()
-   if(!view.guide||anchor.closest('.familyFeed'))anchor.scrollIntoView({block:'nearest',inline:'nearest'})
+   if(!view.guide||anchor.closest('.familyFeed,.threadRows'))anchor.scrollIntoView({block:'nearest',inline:'nearest'})
   }
   highlight(i)
  }
@@ -79,7 +79,7 @@ const pageMarkers=(()=>{
   const used=[]
   entries.forEach(({anchor,pin},i)=>{
    const rect=anchor.getBoundingClientRect()
-   const scroll=anchor.closest('.scroll,.view,.care-body')
+   const scroll=anchor.closest('.scroll,.view,.care-body,.threadRows')
    const clip=scroll?.getBoundingClientRect()||box
    const l=Math.max(rect.left,box.left,clip.left)-box.left
    const t=Math.max(rect.top,box.top,clip.top)-box.top
@@ -300,14 +300,18 @@ const pageMarkers=(()=>{
     add('.scroll .line','按日期选照片','按收到时间倒序排列。显示发件人、张数及待看、未听状态。选中后暂停轮播，查看列表不会清除未读。')
     to('返回待机','回到刚才的照片。期间新到的内容单独提示。')
     break
+   case '新消息':
+    add('.inboxRow','待看分享','按分享分组，点开首张未看照片。听完留言只清除未听，返回仍可选择其他组。')
+    break
    case '待机相框':
+    add('.pendingEntry','待看与未听','查看全部未处理的分享。浏览列表不清除待看，照片与语音分别记录。')
     to(standbyTalk.label,standbyTalk.rule)
     add('.voicePlay','播放语音',standbyVoiceRules.listen+standbyVoiceRules.status)
     to('看新照片','打开这组照片，可放大、听原声或回复。打开照片不会将语音标为已听。')
     to('回到主页','退出待机。未看的照片和未听完的留言保留在「家人时光」。')
     to('回看照片','有家人照片时显示。按日期选中一组后停在该组，收到新消息时保留原图。')
     if(!el.dataset.item){
-     add('.gold','内置风景','当前没有可用的家人照片。第一组送达后自动显示新照片。')
+     to('内置风景','轻触风景回到主页。第一组送达后，空闲时自动显示新照片。')
      to('换一张','切换内置风景，不产生家人消息。')
      break
     }

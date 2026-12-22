@@ -78,3 +78,43 @@ function standbyLabel(label){
  }
  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+shapes[label]+'</svg>'+label
 }
+
+// A group can have both unseen photos and an unheard recording. Only explicit
+// photo views and completed playback advance those two independent counters.
+function standbyInbox(groups){
+ const rows=[]
+ for(const item of groups){
+  const unseen=item.images.map((_,i)=>i).filter(i=>!item.seen&&!item.viewed?.includes(i))
+  const voice=item.voice&&!item.heard
+  if(!unseen.length&&!voice)continue
+  const status=[]
+  if(unseen.length)status.push(unseen.length+' 张待看')
+  if(voice)status.push(item.paused?'语音未听完':'语音未听')
+  rows.push({item,index:unseen[0]??0,unseen:unseen.length,voice,status:status.join(' · ')})
+ }
+ const count=rows.filter(row=>row.unseen).length
+ const voices=rows.filter(row=>row.voice).length
+ const label=count?'待看 '+count+' 组':'未听 '+voices+' 条'
+ return {rows,label,summary:'待看 '+count+' 组 · 未听 '+voices+' 条'}
+}
+function inboxList(root,inbox,source,select){
+ const make=(tag,cls,text)=>{
+  const el=root.ownerDocument.createElement(tag)
+  el.className=cls
+  if(text)el.textContent=text
+  return el
+ }
+ root.classList.add('inboxList')
+ root.append(make('p','inboxSummary',inbox.summary))
+ for(const {item,index,status} of inbox.rows){
+  const line=make('button','inboxRow')
+  const image=make('img','')
+  image.src=source(item.images[index])
+  image.alt=''
+  const body=make('span','')
+  body.append(make('b','',item.senderLabel),make('small','',item.timeLabel+' · 共 '+item.images.length+' 张'),make('strong','',status))
+  line.append(image,body,make('span','inboxArrow','›'))
+  line.onclick=e=>{e.stopPropagation();select(item,index)}
+  root.append(line)
+ }
+}

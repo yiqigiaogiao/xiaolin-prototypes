@@ -7,11 +7,11 @@
 #xl-switch[data-end="tablet"]{--brand:#2877f3}
 .sidebar #xl-switch{width:184px;position:sticky;top:8px;margin:8px;z-index:21}
 .bar #xl-switch{width:184px;margin-right:16px}
-#xl-switch:not([data-end="admin"]){position:fixed;left:4vw;top:16px;width:clamp(200px,17vw,258px);z-index:1}
+body>#xl-switch:not([data-end="admin"]){position:fixed;left:4vw;top:16px;width:clamp(200px,17vw,258px);z-index:1}
 #xl-switch~#catalog{top:max(78px,9vh);max-height:calc(100dvh - max(78px,9vh) - 16px)}
 @media(max-width:1180px),(max-aspect-ratio:128/100){
- #xl-switch:not([data-end="admin"]){width:clamp(158px,47vw,222px);left:8px;top:4px;border-radius:14px;padding:2px}
- #xl-switch:not([data-end="admin"]) a{height:44px}
+ body>#xl-switch:not([data-end="admin"]){width:clamp(158px,47vw,222px);left:8px;top:4px;border-radius:14px;padding:2px}
+ body>#xl-switch:not([data-end="admin"]) a{height:44px}
  #xl-switch~#mobile{height:58px;justify-content:flex-end;gap:8px;padding:0 8px}
  #xl-switch~#mobile button{padding:0 5px;min-height:44px}
  #xl-switch~iframe{height:calc(100% - 58px)}
@@ -34,7 +34,7 @@
  for(const link of bar.children){
   const dest=link.dataset.to
   if(dest===bar.dataset.end){link.setAttribute('aria-current','page');continue}
-  const url=new URL('../'+dest+'/',location.href)
+  const url=new URL('../'+dest+'/'+(location.protocol==='file:'?'index.html':''),location.href)
   if(local){url.port=ports[dest];url.pathname='/'}
   if(full)url.searchParams.set('full','1')
   link.href=url.href
@@ -45,11 +45,12 @@
  if(bar.dataset.end!=='admin')return
  document.addEventListener('DOMContentLoaded',()=>{
   const entry=document.createElement('a')
-  entry.href='./?full=1'
+  entry.href=location.protocol==='file:'?'index.html?full=1':'./?full=1'
   entry.textContent='全量'
   entry.className='adminFull'
   document.querySelector('.archive-box').before(entry)
   if(!full)return
+  entry.onclick=e=>{e.preventDefault();window.fullWalk.open()}
   entry.setAttribute('aria-current','page')
   document.title='全量体验 · '+document.title.replace('页面示例','功能目录')
   document.querySelectorAll('.wrap .grid a.card').forEach(a=>{
@@ -60,7 +61,7 @@
   const archive=document.getElementById('archiveBtn')
   archive.querySelector('span:nth-child(2)').textContent='版本归档'
   document.querySelector('.archive-item').classList.remove('active')
-  document.querySelector('.archive-item').addEventListener('click',()=>location.assign('./'))
+  document.querySelector('.archive-item').addEventListener('click',()=>location.assign(location.protocol==='file:'?'index.html':'./'))
   if(document.querySelector('.wrap .grid a.card')){
    document.querySelector('.wrap h1').textContent='后台全量体验'
    document.querySelector('.wrap .sub').textContent='选择下方功能进入管理页面，点击「全量」可切换三端场景。'

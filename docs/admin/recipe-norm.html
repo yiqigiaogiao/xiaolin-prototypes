@@ -278,11 +278,11 @@ table.el .desc{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-spac
 #xl-switch[data-end="tablet"]{--brand:#2877f3}
 .sidebar #xl-switch{width:184px;position:sticky;top:8px;margin:8px;z-index:21}
 .bar #xl-switch{width:184px;margin-right:16px}
-#xl-switch:not([data-end="admin"]){position:fixed;left:4vw;top:16px;width:clamp(200px,17vw,258px);z-index:1}
+body>#xl-switch:not([data-end="admin"]){position:fixed;left:4vw;top:16px;width:clamp(200px,17vw,258px);z-index:1}
 #xl-switch~#catalog{top:max(78px,9vh);max-height:calc(100dvh - max(78px,9vh) - 16px)}
 @media(max-width:1180px),(max-aspect-ratio:128/100){
- #xl-switch:not([data-end="admin"]){width:clamp(158px,47vw,222px);left:8px;top:4px;border-radius:14px;padding:2px}
- #xl-switch:not([data-end="admin"]) a{height:44px}
+ body>#xl-switch:not([data-end="admin"]){width:clamp(158px,47vw,222px);left:8px;top:4px;border-radius:14px;padding:2px}
+ body>#xl-switch:not([data-end="admin"]) a{height:44px}
  #xl-switch~#mobile{height:58px;justify-content:flex-end;gap:8px;padding:0 8px}
  #xl-switch~#mobile button{padding:0 5px;min-height:44px}
  #xl-switch~iframe{height:calc(100% - 58px)}
@@ -292,10 +292,25 @@ table.el .desc{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-spac
 @media(max-width:340px){#xl-switch~#mobile{gap:0}#xl-switch~#mobile button{padding:0 3px}}
 .adminFull{display:inline-flex;align-items:center;justify-content:center;color:#1264d3;background:#edf5ff;border:1px solid #bddaff;border-radius:6px;padding:0 12px;height:32px;white-space:nowrap;font-size:14px;font-weight:600;text-decoration:none}
 .adminFull[aria-current],.adminFull:hover{color:white;background:#196ff2}
-#catalog #allOverview{display:grid;width:100%;gap:8px;padding:12px;margin:0 0 10px;text-align:left;border:1px solid #bddaff;border-radius:13px;color:#1456ad;background:#edf5ff}
-#catalog #allOverview progress{width:100%;height:6px;accent-color:#196ff2}
-#catalog #allOverview span{font-size:12px}
-#catalog #allOverview:hover{background:#dfefff}
+#catalog #product[hidden]{display:none}
+.fullTour #fullPosition,#allAdmin #fullPosition{margin-left:auto;white-space:nowrap;color:#466388;font:500 13px/1.5 sans-serif}
+.fullTour #dock #flowPick{flex:none}
+@media(max-width:620px){.fullTour #fullPosition{display:none}}
+#catalog #featureTools input{display:block;width:100%;border:1px solid #cfdff4;font:inherit;font-size:13px;border-radius:10px;padding:9px 10px;margin-top:12px;color:#172f55}
+#catalog #allOverview{display:flex;align-items:center;justify-content:space-between;width:100%;color:#193658;padding:9px 3px 0;background:none}
+#catalog #allOverview span{font-size:12px;line-height:22px;color:#125ec6}
+#catalog nav.featureIndex h3{margin:13px 3px 5px;font-size:13px;color:#577292}
+#catalog nav.featureIndex details{display:block;margin:0;padding:0}
+#catalog nav.featureIndex summary{display:flex;gap:6px;align-items:center;list-style:none;padding:10px 4px;font-size:14px;color:#1a365c;font-weight:600;cursor:pointer}
+#catalog nav.featureIndex summary::-webkit-details-marker{display:none}
+#catalog nav.featureIndex summary span{font-size:12px;color:#577292;font-weight:400;margin-left:auto}
+#catalog nav.featureIndex summary::after{content:"";width:6px;height:6px;border:solid #7191b7;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-right:5px}
+#catalog nav.featureIndex details[open] summary::after{transform:rotate(45deg)}
+#catalog nav.featureIndex details:has([aria-current]) summary{color:#105dcc}
+#catalog nav.featureIndex button{display:block;text-align:left;width:100%;padding:8px 8px 8px 15px;color:#3e587a;border-radius:9px;line-height:1.5;font-size:13px}
+#catalog nav.featureIndex button[aria-current]{background:#e7f1ff;color:#075bc6;font-weight:650}
+#catalog nav.featureIndex button:hover{background:#f0f6ff;color:#0852ac}
+@media(pointer:coarse){#catalog nav.featureIndex :is(button,summary){min-height:44px}}
 #allScenes,#allAdmin{box-sizing:border-box;color:#172f55;background:white;font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 #allScenes{padding:0;border:0;border-radius:22px;width:min(850px,94vw);max-height:88dvh;box-shadow:0 24px 80px #08285340}
 #allScenes[open]{display:flex;flex-direction:column}
@@ -311,18 +326,30 @@ table.el .desc{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-spac
 #allScenes h3{font-size:14px;margin:18px 0 8px;color:#375b84}
 #allScenes .allList div{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:7px}
 #allScenes .allList button{text-align:left;white-space:normal;min-height:42px}
-#allScenes button:is([aria-current],[aria-pressed=true]),#allAdmin button:is(:first-child,:last-child){background:#196ff2;color:#fff;font-weight:600}
+#allScenes button:is([aria-current],[aria-pressed=true]),#allAdmin :is(.adminFeature,.adminActions)>button:last-child,#allAdmin .adminFeature>button{background:#196ff2;color:#fff;font-weight:600}
 #allScenes footer{justify-content:space-between;border-top:1px solid #e3ebf6;color:#567190}
 #allScenes footer a{white-space:nowrap;color:#1264d3;text-decoration:none}
-#allAdmin{position:fixed;z-index:90;left:50%;transform:translateX(-50%);bottom:14px;max-width:96vw;border:1px solid #cdddff;border-radius:18px;box-shadow:0 6px 32px #18376529;padding:10px;white-space:nowrap}
-#allAdmin .allCaption{padding:0 10px;overflow:hidden;text-overflow:ellipsis}
-.allFocus{outline:3px solid #2877f3!important;outline-offset:3px;scroll-margin-bottom:100px}
-body:has(#allAdmin) :is(.wrap,.main,.content){padding-bottom:100px}
+#allAdmin{position:fixed;z-index:90;inset:auto 0 0;box-shadow:0 -1px 0 #c9daf0,0 -6px 28px #25466c0c;display:block;padding:0;white-space:nowrap}
+#allAdmin>div{display:flex;gap:10px;align-items:center;padding:5px 4vw;min-width:0}
+#allAdmin .adminFeature{background:#edf5ff}
+#allAdmin .allCaption{overflow:hidden;text-overflow:ellipsis;font-size:18px}
+#allAdmin .adminChapters{background:#f7faff;padding-left:calc(4vw + 30px);color:#355478;font-weight:600}
+#allAdmin .adminActions{padding-left:calc(4vw + 60px)}
+#allAdmin button{padding:6px 12px;font-size:13px}
+#adminScenes,#adminSteps{flex:1;display:flex;gap:6px;position:relative;overflow-x:auto;scrollbar-width:thin}
+#allAdmin #adminScenes [aria-current]{background:#193f70;color:white;font-weight:600}
+#allAdmin #adminSteps [aria-current]{background:#e6f1ff;color:#1261d8;font-weight:600}
+#allAdmin.atHome{display:flex;align-items:center;justify-content:space-between}
+#allAdmin.atHome :is(#fullPosition,.adminChapters,#adminSteps,#adminCount){display:none}
+.allFocus{outline:3px solid #2877f3!important;outline-offset:3px;scroll-margin-bottom:146px}
+body:has(#allAdmin) :is(.wrap,.main,.content){padding-bottom:146px}
 @media(max-width:640px){
  #allScenes :is(header,footer,.allTabs){padding:12px;gap:6px}
  #allScenes .allList{padding:0 12px 12px}
- #allAdmin{width:96vw;flex-wrap:wrap;justify-content:space-between;gap:4px}
- #allAdmin .allCaption{width:100%;order:-1;text-align:center}
+ #allAdmin>div,#allAdmin .adminChapters,#allAdmin .adminActions{padding:5px 8px;gap:5px}
+ #allAdmin .allCaption{font-size:15px}
+ #allAdmin #fullPosition{display:none}
+ #allAdmin button{padding:6px 8px}
 }
 
 </style>
@@ -337,7 +364,7 @@ body:has(#allAdmin) :is(.wrap,.main,.content){padding-bottom:100px}
  for(const link of bar.children){
   const dest=link.dataset.to
   if(dest===bar.dataset.end){link.setAttribute('aria-current','page');continue}
-  const url=new URL('../'+dest+'/',location.href)
+  const url=new URL('../'+dest+'/'+(location.protocol==='file:'?'index.html':''),location.href)
   if(local){url.port=ports[dest];url.pathname='/'}
   if(full)url.searchParams.set('full','1')
   link.href=url.href
@@ -365,7 +392,7 @@ window.fullWalk=(()=>{
    document.body.append(dialog)
    find('#allScenes header button').onclick=()=>dialog.close()
    find('#allScenes input').oninput=list
-   find('#allScenes footer a').href=host==='admin'?'./':location.pathname+'#v'+latest.id
+   find('#allScenes footer a').href=host==='admin'?'index.html':location.pathname+'#v'+latest.id
    for(const [key,name] of Object.entries({'':'全部',...names})){
     const b=button(name+' '+scenes.filter(s=>!key||s.end===key).length,()=>{filter=key;list()})
     b.dataset.end=key
@@ -387,8 +414,8 @@ window.fullWalk=(()=>{
   let section,grid
   scenes.forEach((s,i)=>{
    if(filter&&s.end!==filter)return
-   const title=names[s.end]+' · '+s.group
-   if(![title,s.name,s.keywords].join(' ').toLowerCase().includes(query))return
+   const title=names[s.end]+' · '+groupName(s.group)
+   if(![title,s.group,s.name,s.keywords].join(' ').toLowerCase().includes(query))return
    if(section!==title){
     const h=document.createElement('h3')
     section=h.textContent=title
@@ -403,16 +430,88 @@ window.fullWalk=(()=>{
   target.scrollTop=0
   find('#allScenes footer span').textContent=cursor<0?'选择起始场景':'当前 '+(cursor+1)+' / '+scenes.length+' · '+scenes[cursor].name
  }
+ // The sidebar and the searchable walkthrough use the same generated routes.
+ // Keep the active client first, with the other clients accessible below.
+ let sideSearch,sideList,selected
+ function setupSidebar(){
+  sideList=find('#catalog nav')
+  sideList.className='featureIndex'
+  sideList.setAttribute('aria-label','全部功能')
+  if(!sideSearch){
+   const tools=document.createElement('div')
+   tools.id='featureTools'
+   tools.innerHTML='<input type="search" placeholder="搜索三端功能" aria-label="搜索三端功能"><button type="button" id="allOverview"><b></b><span></span></button>'
+   find('#catalog .catalogBar').append(tools)
+   sideSearch=tools.querySelector('input')
+   sideSearch.oninput=drawSidebar
+   tools.querySelector('button').onclick=open
+  }
+  drawSidebar()
+ }
+ const groupName=group=>group==='硬件绑定'?'添加设备':group
+ function drawSidebar(){
+  const query=sideSearch.value.trim().toLowerCase()
+  selected=null
+  sideList.replaceChildren()
+  const order=[host,'photo',host==='app'?'tablet':'app','admin']
+  for(const end of order){
+   const sections=new Map()
+   scenes.forEach((s,i)=>{
+    if(s.end!==end||![names[end],groupName(s.group),s.group,s.name,s.keywords].join(' ').toLowerCase().includes(query))return
+    if(!sections.has(s.group))sections.set(s.group,[])
+    sections.get(s.group).push(i)
+   })
+   if(!sections.size)continue
+   const heading=document.createElement('h3')
+   heading.textContent=names[end]
+   sideList.append(heading)
+   for(const [group,indices] of sections){
+    const part=document.createElement('details')
+    const title=document.createElement('summary')
+    title.textContent=groupName(group)
+    const count=document.createElement('span')
+    count.textContent=indices.length
+    title.append(count)
+    part.append(title)
+    part.open=!!query||indices.includes(cursor)
+    for(const i of indices){
+     const b=button(scenes[i].name,()=>{dismiss();go(i)})
+     b.dataset.scene=i
+     part.append(b)
+    }
+    sideList.append(part)
+   }
+  }
+  if(!sideList.childElementCount)sideList.textContent='没有匹配的功能'
+  find('#catalog').scrollTop=0
+  highlightScene()
+ }
+ function highlightScene(){
+  if(!sideList||cursor<0)return
+  const current=sideList.querySelector('[data-scene="'+cursor+'"]')
+  if(selected===current)return
+  selected?.removeAttribute('aria-current')
+  selected=current
+  if(!selected)return
+  selected.setAttribute('aria-current','step')
+  selected.parentElement.open=true
+  if(sideSearch.value)return
+  const menu=find('#catalog')
+  const pos=selected.getBoundingClientRect()
+  const top=find('#catalog .catalogBar').getBoundingClientRect().bottom
+  const bottom=menu.getBoundingClientRect().bottom
+  if(pos.top<top||pos.bottom>bottom)menu.scrollTop+=pos.top-top-48
+ }
  function go(i,back=false,at=0){
   const scene=scenes[i]
   if(!scene)return
-  const end=scene.end==='photo'?'app':scene.end
+  const end=scene.end==='photo'?(host==='admin'?'app':host):scene.end
   if(end!==host||host==='admin'){
    const root=end===host?new URL('./',location.href):new URL(bar.querySelector('[data-to="'+end+'"]').href)
-   const url=new URL(scene.href||'./',root)
+   const url=new URL(scene.href||'index.html',root)
    url.searchParams.set('full','1')
    if(scene.tab)url.searchParams.set('tab',scene.tab)
-   if(end!=='admin')url.searchParams.set('scene',scene.name)
+   if(end!=='admin')url.searchParams.set('scene',scene.key||scene.name)
    if(back)url.searchParams.set('step','last')
    location.assign(url.href)
    return
@@ -426,16 +525,36 @@ window.fullWalk=(()=>{
    navigateFlow(f,back?f.nodes.length-1:Math.min(at,f.nodes.length-1))
   }
  }
+ function reveal(row){
+  const active=row.querySelector('[aria-current]')
+  if(active)row.scrollLeft=active.offsetLeft-(row.clientWidth-active.offsetWidth)/2
+ }
+ function showFeature(title,row){
+  const current=scenes[cursor]
+  title.textContent=groupName(current.group)
+  row.hidden=false
+  row.replaceChildren()
+  scenes.forEach((scene,i)=>{
+   if(scene.end!==current.end||scene.group!==current.group)return
+   const b=button(scene.name,()=>{if(i!==cursor)go(i)})
+   if(i===cursor)b.setAttribute('aria-current','true')
+   b.setAttribute('aria-controls',host==='admin'?'adminSteps':'flowSteps')
+   row.append(b)
+  })
+  reveal(row)
+ }
  function progress(i,pos,size,blocked=false,detour=false){
   if(i>=0)cursor=i
   if(cursor<0)return
   const s=scenes[cursor]
-  picker.textContent='全量 '+(cursor+1)+'/'+scenes.length+' ⌃'
+  picker.textContent='选择功能 ⌃'
+  find('#fullPosition').textContent='全量 '+(cursor+1)+' / '+scenes.length
   const overview=find('#allOverview')
   if(overview){
-   overview.querySelector('b').textContent=names[s.end]+' · '+s.name
-   overview.querySelector('progress').value=cursor+1
-   overview.querySelector('span').textContent='场景 '+(cursor+1)+' / '+scenes.length+'　查看全部 ›'
+   overview.querySelector('b').textContent='全部功能'
+   overview.querySelector('span').textContent=(cursor+1)+' / '+scenes.length+' ›'
+   overview.title=names[s.end]+' · '+s.name+'，查看全部场景'
+   highlightScene()
   }
   picker.title=names[s.end]+' · '+s.group+' · '+s.name+'，打开全量目录'
   const first=pos===0&&!detour,last=pos===size-1&&!detour
@@ -453,7 +572,7 @@ window.fullWalk=(()=>{
     url.searchParams.delete('step')
    }else{
     url.hash=''
-    url.searchParams.set('scene',s.name)
+    url.searchParams.set('scene',s.key||s.name)
     url.searchParams.set('step',pos+1)
    }
   }else url.searchParams.set('step',pos+1)
@@ -467,36 +586,48 @@ window.fullWalk=(()=>{
  function native(f,pos,message){
   if(!ready||frameGuide.active())return
   const i=scenes.findIndex(s=>s.end===host&&flows[s.route]===(f===phoneOnly?onboarding:f))
+  if(i<0)return
   const blocked=!!message&&travel
   progress(i,pos,f.nodes.length,blocked)
+  showFeature(find('#flowTitle'),find('#chapters'))
+  find('#flowSteps').setAttribute('aria-label',scenes[i].name+'的操作步骤')
+  reveal(find('#flowSteps'))
  }
  function photo(lane,pos,size,detour){
   if(ready)progress(scenes.findIndex(s=>s.lane===lane),pos,size,false,detour)
  }
  function start(){
   picker=find('#flowPick');prev=find('#flowPrev');next=find('#flowNext')
+  document.body.classList.add('fullTour')
+  if(!find('#fullPosition')){
+   const count=document.createElement('small')
+   count.id='fullPosition'
+   find('#dock .featureLine').append(count)
+   const center=new ResizeObserver(entries=>{
+    if(!frameGuide.active())for(const {target} of entries)reveal(target)
+   })
+   center.observe(find('#chapters'))
+   center.observe(find('#flowSteps'))
+  }
   picker.onclick=open
   picker.setAttribute('aria-haspopup','dialog')
   picker.removeAttribute('aria-controls')
   picker.removeAttribute('aria-expanded')
-  find('.allEntry').onclick=e=>{e.preventDefault();open()}
-  if(!find('#allOverview')){
-   const summary=button('',open)
-   summary.id='allOverview'
-   summary.innerHTML='<b></b><progress aria-label="三端走查进度"></progress><span></span>'
-   summary.querySelector('progress').max=scenes.length
-   find('#catalog h2').after(summary)
-  }
   for(const scene of scenes)if(scene.end===host){
    const f=flows[scene.route]
    scene.key??=scene.name
    scene.name=f.displayName||f.name
    scene.keywords=f.nodes.map(n=>n.label).join(' ')
   }
+  setupSidebar()
   ready=true
   const q=new URLSearchParams(location.search)
   if(location.hash.split('/')[1])return false
-  const i=scenes.findIndex(s=>(s.end===host||host==='app'&&s.end==='photo')&&(s.name===q.get('scene')||s.key===q.get('scene')))
+  // Native and cross-device tours both have a 回看与新消息 scene. Cross-device
+  // links use the version hash once started, native links keep their query.
+  const name=q.get('scene')
+  let i=scenes.findIndex(s=>s.end===host&&(s.name===name||s.key===name))
+  if(i<0)i=scenes.findIndex(s=>s.end==='photo'&&s.name===name)
   go(i<0?scenes.findIndex(s=>s.end===host):i,q.get('step')==='last',Math.max(0,parseInt(q.get('step'))-1||0))
   return true
  }
@@ -511,7 +642,13 @@ window.fullWalk=(()=>{
    target.classList.add('allFocus')
    target.scrollIntoView({block:'center',inline:'nearest'})
   }
-  find('#allAdmin .allCaption').textContent=(cursor<0?'后台':scenes[cursor].name)+' · '+label+'　'+(pos+1)+' / '+actions.length
+  const steps=find('#adminSteps')
+  find('#adminCount').textContent='步骤 '+(pos+1)+' / '+actions.length
+  for(const [i,b] of Array.from(steps.children).entries()){
+   if(i===pos)b.setAttribute('aria-current','step')
+   else b.removeAttribute('aria-current')
+  }
+  reveal(steps)
   if(cursor>=0)progress(cursor,pos,actions.length)
  }
  function adminPage(){
@@ -526,13 +663,17 @@ window.fullWalk=(()=>{
    const u=new URL(s.href,location.href)
    return u.pathname===location.pathname&&u.searchParams.get('registry')===params.get('registry')&&u.hash===hash&&(!s.tab||s.tab===active)
   })
+  find('#allAdmin').classList.toggle('atHome',cursor<0)
   if(cursor<0){
    picker.textContent='全量目录'
    find('#allAdmin .allCaption').textContent='后台功能'
    prev.onclick=()=>go(scenes.findIndex(s=>s.end==='admin')-1,true)
    next.onclick=()=>go(scenes.findIndex(s=>s.end==='admin'))
+   prev.disabled=next.disabled=false
+   next.textContent='下一步'
    return
   }
+  showFeature(find('#allAdmin .allCaption'),find('#adminScenes'))
   actions=[{label:'概览'}]
   const seen=new Set()
   for(const target of document.querySelectorAll('input,select,button,.btn-text,[role="button"]')){
@@ -542,6 +683,7 @@ window.fullWalk=(()=>{
    seen.add(label)
    actions.push({target,label})
   }
+  find('#adminSteps').replaceChildren(...actions.map(({label},i)=>button((i+1)+'　'+label,()=>showAction(i))))
   showAction(params.get('step')==='last'?actions.length-1:Math.min(actions.length-1,Math.max(0,parseInt(params.get('step'))-1||0)))
  }
  if(host==='admin')addEventListener('DOMContentLoaded',()=>{
@@ -549,11 +691,10 @@ window.fullWalk=(()=>{
   dock.id='allAdmin'
   picker=button('全量目录',open)
   prev=button('上一步');next=button('下一步')
-  const caption=document.createElement('span')
-  caption.className='allCaption'
-  dock.append(picker,caption,prev,next)
+  dock.innerHTML='<div class="adminFeature"><strong class="allCaption"></strong><span id="fullPosition"></span></div><div class="adminChapters">场景<div id="adminScenes" role="group" aria-label="当前功能的场景"></div></div><div class="adminActions"><span id="adminCount"></span><div id="adminSteps" role="group" aria-label="操作步骤"></div></div>'
+  dock.firstElementChild.prepend(picker)
+  dock.lastElementChild.append(prev,next)
   document.body.append(dock)
-  find('.adminFull').onclick=e=>{e.preventDefault();open()}
   const refresh=()=>{
    const u=new URL(location.href)
    u.searchParams.delete('step')
@@ -569,18 +710,19 @@ window.fullWalk=(()=>{
   })
   adminPage()
  })
- return {start,suspend(){ready=false},native,photo}
+ return {start,open,suspend(){ready=false},native,photo,familyExamples:()=>frameGuide.familyExamples()}
 })()
 
  }
  if(bar.dataset.end!=='admin')return
  document.addEventListener('DOMContentLoaded',()=>{
   const entry=document.createElement('a')
-  entry.href='./?full=1'
+  entry.href=location.protocol==='file:'?'index.html?full=1':'./?full=1'
   entry.textContent='全量'
   entry.className='adminFull'
   document.querySelector('.archive-box').before(entry)
   if(!full)return
+  entry.onclick=e=>{e.preventDefault();window.fullWalk.open()}
   entry.setAttribute('aria-current','page')
   document.title='全量体验 · '+document.title.replace('页面示例','功能目录')
   document.querySelectorAll('.wrap .grid a.card').forEach(a=>{
@@ -591,7 +733,7 @@ window.fullWalk=(()=>{
   const archive=document.getElementById('archiveBtn')
   archive.querySelector('span:nth-child(2)').textContent='版本归档'
   document.querySelector('.archive-item').classList.remove('active')
-  document.querySelector('.archive-item').addEventListener('click',()=>location.assign('./'))
+  document.querySelector('.archive-item').addEventListener('click',()=>location.assign(location.protocol==='file:'?'index.html':'./'))
   if(document.querySelector('.wrap .grid a.card')){
    document.querySelector('.wrap h1').textContent='后台全量体验'
    document.querySelector('.wrap .sub').textContent='选择下方功能进入管理页面，点击「全量」可切换三端场景。'

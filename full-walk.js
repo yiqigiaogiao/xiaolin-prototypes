@@ -20,7 +20,7 @@ window.fullWalk=(()=>{
    document.body.append(dialog)
    find('#allScenes header button').onclick=()=>dialog.close()
    find('#allScenes input').oninput=list
-   find('#allScenes footer a').href=host==='admin'?'./':location.pathname+'#v'+latest.id
+   find('#allScenes footer a').href=host==='admin'?'index.html':location.pathname+'#v'+latest.id
    for(const [key,name] of Object.entries({'':'全部',...names})){
     const b=button(name+' '+scenes.filter(s=>!key||s.end===key).length,()=>{filter=key;list()})
     b.dataset.end=key
@@ -42,8 +42,8 @@ window.fullWalk=(()=>{
   let section,grid
   scenes.forEach((s,i)=>{
    if(filter&&s.end!==filter)return
-   const title=names[s.end]+' · '+s.group
-   if(![title,s.name,s.keywords].join(' ').toLowerCase().includes(query))return
+   const title=names[s.end]+' · '+groupName(s.group)
+   if(![title,s.group,s.name,s.keywords].join(' ').toLowerCase().includes(query))return
    if(section!==title){
     const h=document.createElement('h3')
     section=h.textContent=title
@@ -58,16 +58,88 @@ window.fullWalk=(()=>{
   target.scrollTop=0
   find('#allScenes footer span').textContent=cursor<0?'选择起始场景':'当前 '+(cursor+1)+' / '+scenes.length+' · '+scenes[cursor].name
  }
+ // The sidebar and the searchable walkthrough use the same generated routes.
+ // Keep the active client first, with the other clients accessible below.
+ let sideSearch,sideList,selected
+ function setupSidebar(){
+  sideList=find('#catalog nav')
+  sideList.className='featureIndex'
+  sideList.setAttribute('aria-label','全部功能')
+  if(!sideSearch){
+   const tools=document.createElement('div')
+   tools.id='featureTools'
+   tools.innerHTML='<input type="search" placeholder="搜索三端功能" aria-label="搜索三端功能"><button type="button" id="allOverview"><b></b><span></span></button>'
+   find('#catalog .catalogBar').append(tools)
+   sideSearch=tools.querySelector('input')
+   sideSearch.oninput=drawSidebar
+   tools.querySelector('button').onclick=open
+  }
+  drawSidebar()
+ }
+ const groupName=group=>group==='硬件绑定'?'添加设备':group
+ function drawSidebar(){
+  const query=sideSearch.value.trim().toLowerCase()
+  selected=null
+  sideList.replaceChildren()
+  const order=[host,'photo',host==='app'?'tablet':'app','admin']
+  for(const end of order){
+   const sections=new Map()
+   scenes.forEach((s,i)=>{
+    if(s.end!==end||![names[end],groupName(s.group),s.group,s.name,s.keywords].join(' ').toLowerCase().includes(query))return
+    if(!sections.has(s.group))sections.set(s.group,[])
+    sections.get(s.group).push(i)
+   })
+   if(!sections.size)continue
+   const heading=document.createElement('h3')
+   heading.textContent=names[end]
+   sideList.append(heading)
+   for(const [group,indices] of sections){
+    const part=document.createElement('details')
+    const title=document.createElement('summary')
+    title.textContent=groupName(group)
+    const count=document.createElement('span')
+    count.textContent=indices.length
+    title.append(count)
+    part.append(title)
+    part.open=!!query||indices.includes(cursor)
+    for(const i of indices){
+     const b=button(scenes[i].name,()=>{dismiss();go(i)})
+     b.dataset.scene=i
+     part.append(b)
+    }
+    sideList.append(part)
+   }
+  }
+  if(!sideList.childElementCount)sideList.textContent='没有匹配的功能'
+  find('#catalog').scrollTop=0
+  highlightScene()
+ }
+ function highlightScene(){
+  if(!sideList||cursor<0)return
+  const current=sideList.querySelector('[data-scene="'+cursor+'"]')
+  if(selected===current)return
+  selected?.removeAttribute('aria-current')
+  selected=current
+  if(!selected)return
+  selected.setAttribute('aria-current','step')
+  selected.parentElement.open=true
+  if(sideSearch.value)return
+  const menu=find('#catalog')
+  const pos=selected.getBoundingClientRect()
+  const top=find('#catalog .catalogBar').getBoundingClientRect().bottom
+  const bottom=menu.getBoundingClientRect().bottom
+  if(pos.top<top||pos.bottom>bottom)menu.scrollTop+=pos.top-top-48
+ }
  function go(i,back=false,at=0){
   const scene=scenes[i]
   if(!scene)return
-  const end=scene.end==='photo'?'app':scene.end
+  const end=scene.end==='photo'?(host==='admin'?'app':host):scene.end
   if(end!==host||host==='admin'){
    const root=end===host?new URL('./',location.href):new URL(bar.querySelector('[data-to="'+end+'"]').href)
-   const url=new URL(scene.href||'./',root)
+   const url=new URL(scene.href||'index.html',root)
    url.searchParams.set('full','1')
    if(scene.tab)url.searchParams.set('tab',scene.tab)
-   if(end!=='admin')url.searchParams.set('scene',scene.name)
+   if(end!=='admin')url.searchParams.set('scene',scene.key||scene.name)
    if(back)url.searchParams.set('step','last')
    location.assign(url.href)
    return
@@ -81,16 +153,36 @@ window.fullWalk=(()=>{
    navigateFlow(f,back?f.nodes.length-1:Math.min(at,f.nodes.length-1))
   }
  }
+ function reveal(row){
+  const active=row.querySelector('[aria-current]')
+  if(active)row.scrollLeft=active.offsetLeft-(row.clientWidth-active.offsetWidth)/2
+ }
+ function showFeature(title,row){
+  const current=scenes[cursor]
+  title.textContent=groupName(current.group)
+  row.hidden=false
+  row.replaceChildren()
+  scenes.forEach((scene,i)=>{
+   if(scene.end!==current.end||scene.group!==current.group)return
+   const b=button(scene.name,()=>{if(i!==cursor)go(i)})
+   if(i===cursor)b.setAttribute('aria-current','true')
+   b.setAttribute('aria-controls',host==='admin'?'adminSteps':'flowSteps')
+   row.append(b)
+  })
+  reveal(row)
+ }
  function progress(i,pos,size,blocked=false,detour=false){
   if(i>=0)cursor=i
   if(cursor<0)return
   const s=scenes[cursor]
-  picker.textContent='全量 '+(cursor+1)+'/'+scenes.length+' ⌃'
+  picker.textContent='选择功能 ⌃'
+  find('#fullPosition').textContent='全量 '+(cursor+1)+' / '+scenes.length
   const overview=find('#allOverview')
   if(overview){
-   overview.querySelector('b').textContent=names[s.end]+' · '+s.name
-   overview.querySelector('progress').value=cursor+1
-   overview.querySelector('span').textContent='场景 '+(cursor+1)+' / '+scenes.length+'　查看全部 ›'
+   overview.querySelector('b').textContent='全部功能'
+   overview.querySelector('span').textContent=(cursor+1)+' / '+scenes.length+' ›'
+   overview.title=names[s.end]+' · '+s.name+'，查看全部场景'
+   highlightScene()
   }
   picker.title=names[s.end]+' · '+s.group+' · '+s.name+'，打开全量目录'
   const first=pos===0&&!detour,last=pos===size-1&&!detour
@@ -108,7 +200,7 @@ window.fullWalk=(()=>{
     url.searchParams.delete('step')
    }else{
     url.hash=''
-    url.searchParams.set('scene',s.name)
+    url.searchParams.set('scene',s.key||s.name)
     url.searchParams.set('step',pos+1)
    }
   }else url.searchParams.set('step',pos+1)
@@ -122,36 +214,48 @@ window.fullWalk=(()=>{
  function native(f,pos,message){
   if(!ready||frameGuide.active())return
   const i=scenes.findIndex(s=>s.end===host&&flows[s.route]===(f===phoneOnly?onboarding:f))
+  if(i<0)return
   const blocked=!!message&&travel
   progress(i,pos,f.nodes.length,blocked)
+  showFeature(find('#flowTitle'),find('#chapters'))
+  find('#flowSteps').setAttribute('aria-label',scenes[i].name+'的操作步骤')
+  reveal(find('#flowSteps'))
  }
  function photo(lane,pos,size,detour){
   if(ready)progress(scenes.findIndex(s=>s.lane===lane),pos,size,false,detour)
  }
  function start(){
   picker=find('#flowPick');prev=find('#flowPrev');next=find('#flowNext')
+  document.body.classList.add('fullTour')
+  if(!find('#fullPosition')){
+   const count=document.createElement('small')
+   count.id='fullPosition'
+   find('#dock .featureLine').append(count)
+   const center=new ResizeObserver(entries=>{
+    if(!frameGuide.active())for(const {target} of entries)reveal(target)
+   })
+   center.observe(find('#chapters'))
+   center.observe(find('#flowSteps'))
+  }
   picker.onclick=open
   picker.setAttribute('aria-haspopup','dialog')
   picker.removeAttribute('aria-controls')
   picker.removeAttribute('aria-expanded')
-  find('.allEntry').onclick=e=>{e.preventDefault();open()}
-  if(!find('#allOverview')){
-   const summary=button('',open)
-   summary.id='allOverview'
-   summary.innerHTML='<b></b><progress aria-label="三端走查进度"></progress><span></span>'
-   summary.querySelector('progress').max=scenes.length
-   find('#catalog h2').after(summary)
-  }
   for(const scene of scenes)if(scene.end===host){
    const f=flows[scene.route]
    scene.key??=scene.name
    scene.name=f.displayName||f.name
    scene.keywords=f.nodes.map(n=>n.label).join(' ')
   }
+  setupSidebar()
   ready=true
   const q=new URLSearchParams(location.search)
   if(location.hash.split('/')[1])return false
-  const i=scenes.findIndex(s=>(s.end===host||host==='app'&&s.end==='photo')&&(s.name===q.get('scene')||s.key===q.get('scene')))
+  // Native and cross-device tours both have a 回看与新消息 scene. Cross-device
+  // links use the version hash once started, native links keep their query.
+  const name=q.get('scene')
+  let i=scenes.findIndex(s=>s.end===host&&(s.name===name||s.key===name))
+  if(i<0)i=scenes.findIndex(s=>s.end==='photo'&&s.name===name)
   go(i<0?scenes.findIndex(s=>s.end===host):i,q.get('step')==='last',Math.max(0,parseInt(q.get('step'))-1||0))
   return true
  }
@@ -166,7 +270,13 @@ window.fullWalk=(()=>{
    target.classList.add('allFocus')
    target.scrollIntoView({block:'center',inline:'nearest'})
   }
-  find('#allAdmin .allCaption').textContent=(cursor<0?'后台':scenes[cursor].name)+' · '+label+'　'+(pos+1)+' / '+actions.length
+  const steps=find('#adminSteps')
+  find('#adminCount').textContent='步骤 '+(pos+1)+' / '+actions.length
+  for(const [i,b] of Array.from(steps.children).entries()){
+   if(i===pos)b.setAttribute('aria-current','step')
+   else b.removeAttribute('aria-current')
+  }
+  reveal(steps)
   if(cursor>=0)progress(cursor,pos,actions.length)
  }
  function adminPage(){
@@ -181,13 +291,17 @@ window.fullWalk=(()=>{
    const u=new URL(s.href,location.href)
    return u.pathname===location.pathname&&u.searchParams.get('registry')===params.get('registry')&&u.hash===hash&&(!s.tab||s.tab===active)
   })
+  find('#allAdmin').classList.toggle('atHome',cursor<0)
   if(cursor<0){
    picker.textContent='全量目录'
    find('#allAdmin .allCaption').textContent='后台功能'
    prev.onclick=()=>go(scenes.findIndex(s=>s.end==='admin')-1,true)
    next.onclick=()=>go(scenes.findIndex(s=>s.end==='admin'))
+   prev.disabled=next.disabled=false
+   next.textContent='下一步'
    return
   }
+  showFeature(find('#allAdmin .allCaption'),find('#adminScenes'))
   actions=[{label:'概览'}]
   const seen=new Set()
   for(const target of document.querySelectorAll('input,select,button,.btn-text,[role="button"]')){
@@ -197,6 +311,7 @@ window.fullWalk=(()=>{
    seen.add(label)
    actions.push({target,label})
   }
+  find('#adminSteps').replaceChildren(...actions.map(({label},i)=>button((i+1)+'　'+label,()=>showAction(i))))
   showAction(params.get('step')==='last'?actions.length-1:Math.min(actions.length-1,Math.max(0,parseInt(params.get('step'))-1||0)))
  }
  if(host==='admin')addEventListener('DOMContentLoaded',()=>{
@@ -204,11 +319,10 @@ window.fullWalk=(()=>{
   dock.id='allAdmin'
   picker=button('全量目录',open)
   prev=button('上一步');next=button('下一步')
-  const caption=document.createElement('span')
-  caption.className='allCaption'
-  dock.append(picker,caption,prev,next)
+  dock.innerHTML='<div class="adminFeature"><strong class="allCaption"></strong><span id="fullPosition"></span></div><div class="adminChapters">场景<div id="adminScenes" role="group" aria-label="当前功能的场景"></div></div><div class="adminActions"><span id="adminCount"></span><div id="adminSteps" role="group" aria-label="操作步骤"></div></div>'
+  dock.firstElementChild.prepend(picker)
+  dock.lastElementChild.append(prev,next)
   document.body.append(dock)
-  find('.adminFull').onclick=e=>{e.preventDefault();open()}
   const refresh=()=>{
    const u=new URL(location.href)
    u.searchParams.delete('step')
@@ -224,5 +338,5 @@ window.fullWalk=(()=>{
   })
   adminPage()
  })
- return {start,suspend(){ready=false},native,photo}
+ return {start,open,suspend(){ready=false},native,photo,familyExamples:()=>frameGuide.familyExamples()}
 })()

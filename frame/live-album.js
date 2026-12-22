@@ -1,8 +1,9 @@
-// The paired demo uses the selected elder's records. Never mix in the walkthrough's sample family.
+// Paired sessions keep their own records. Only the full tour includes example shares.
 const deliveredAt=item=>item.receivedAt??item.at
 function canUseShare(item){
  if(item.received===false)return false
  if(item.sender==='admin')return true
+ if(exampleFor(item))return true
  const sender=Number(item.sender)
  return person()?.contacts.includes(sender)&&contact(sender)?.status==='已通过'
 }
@@ -51,7 +52,9 @@ function albumHighlights(i,items){
 function highlightGrid(rows,restore){
  const tiles=rows.map(({item,index,date,season},n)=>{
   if(!item)return '<span class="missingSeason">'+season+' · 暂无记录</span>'
-  const label=(season?season+' · ':'')+(date.getMonth()+1)+'月'+date.getDate()+'日'
+  const sameDay=rows.some(row=>row.item&&row.item.id!==item.id&&senderName(row.item)===senderName(item)&&row.date.toDateString()===date.toDateString())
+  const time=sameDay?' '+[date.getHours(),date.getMinutes()].map(v=>String(v).padStart(2,'0')).join(':'):''
+  const label=(season?season+' · ':'')+(date.getMonth()+1)+'月'+date.getDate()+'日'+time
   return button('查看'+label+senderTitle(item)+'的分享，第'+(n+1)+'组',()=>detail(item.id,index,restore),'memoryPhoto',
    img(item.images[index])+'<span>'+senderName(item)+'<br>'+label+'</span>')
  })
@@ -81,15 +84,18 @@ function familyAlbum(restore=()=>open()){
  body.innerHTML=albumPeriods.map(({name,when},i)=>{
   const groups=albumGroups(i,now)
   const latest=groups.find(g=>g.end<=now)||groups[0]
-  if(i!==0&&!latest)return ''
-  const label=latest?latest.label:'还没有照片'
+  const label=latest?latest.label:albumSources().some(item=>!item.excluded)?'待整理':'还没有照片'
   const first=latest&&albumHighlights(i,latest.items).find(row=>row.item)
   const cover=first?img(first.item.images[first.index]):''
-  return button(name,()=>openPeriod(i,home),'card line albumRow',cover+'<span>'+name+'<small>'+label+'</small><small>'+when+'</small></span>›')
+  const available=latest||i===0
+  return button(name,()=>available?openPeriod(i,home):note(label+'。'+when),'card line albumRow',cover+'<span>'+name+'<small>'+label+'</small><small>'+when+'</small></span>'+(available?'›':''))
  }).join('')
  const saved=albumSources().filter(v=>v.saved&&!v.excluded)
  if(saved.length)body.innerHTML+='<h3>我留下的对话</h3>'+saved.map(item=>tile(item,home)).join('')
- foot.innerHTML=button('看本周',()=>openPeriod(0,home,albumRange(0,Date.now()).start))
+ const thisWeek=albumRange(0,now).start
+ const recent=albumGroups(0,now)[0]
+ const latestExample=recent&&recent.start!==thisWeek&&recent.items.every(exampleFor)
+ foot.innerHTML=latestExample?button('看最近一周的分享',()=>openPeriod(0,home,recent.start)):button('看本周',()=>openPeriod(0,home,thisWeek))
  const midnight=new Date(now).setHours(24,0,0,0)
  rotate=setTimeout(home,midnight-now)
  refresh=home

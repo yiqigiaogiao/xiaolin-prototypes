@@ -65,7 +65,7 @@ body.guided:has(#flowActions .faceChoice){--dock:152px}
 #flowList button[aria-current]::after,#flowTitle[data-version]::after{background:#d52a3c;color:white}
 .flowHead strong::after{content:'红色角标仅标注当前版本更新';display:block;font-size:11px;font-weight:400;color:#536b89}
 
-/* Only the V1.6 walkthrough has a feature → scene → step hierarchy. */
+/* Shared feature → scene → step layout for guided tours. */
 .featureLine,.stepProgress{display:contents}
 .sceneLine{display:none}
 body.guided.walking{--featureH:48px;--sceneH:42px;--stepH:42px;--hintH:30px;--dock:calc(var(--featureH) + var(--sceneH) + var(--stepH) + var(--hintH))}

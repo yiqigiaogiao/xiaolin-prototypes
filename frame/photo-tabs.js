@@ -1,6 +1,17 @@
 // The walkthrough and the tablet use the same frame tabs and family-only filter.
 const photoViews={
  title:'家人时光',
+ // The toast belongs to this screen. An old timer cannot dismiss a later reply.
+ replySent(screen,recipient){
+  screen.querySelector('.replyToast')?.remove()
+  const toast=document.createElement('div')
+  toast.className='replyToast'
+  toast.setAttribute('role','status')
+  toast.setAttribute('aria-atomic','true')
+  screen.append(toast)
+  toast.textContent='已发给'+recipient
+  setTimeout(()=>toast.remove(),3000)
+ },
  // Keep the actual controls (listeners, accessibility labels and annotation anchors).
  navigation(header,back,heading,action){
   const icon=path=>{

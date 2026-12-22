@@ -36,7 +36,16 @@ window.PhotoFrame=(()=>{
  const name=()=>esc(recipient()?.name)
  const key=(p=recipient())=>prefix+who(p)+':'
  const received=item=>item.receivedAt??item.at
- const stamp=ms=>new Date(ms).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
+ // Full-tour fixtures belong to the original living-room profile only.
+ // Edits and withdrawal records always win, without writing on first view.
+ const examples=parent.fullWalk?.familyExamples?.()||[]
+ const exampleFor=item=>who()==='1:1'&&examples.find(row=>row.id===item.id&&row.sender===item.sender)
+ const exampleOrder=new Map(examples.map((item,i)=>[item.id,i]))
+ function stamp(ms){
+  const date=new Date(ms)
+  const year=date.getFullYear()===new Date().getFullYear()?undefined:'numeric'
+  return date.toLocaleString('zh-CN',{year,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
+ }
  // Each share is its own record. A reply or dismissal never changes a different recipient.
  function all(p=recipient()){
   const base=key(p),items=[]
@@ -50,7 +59,14 @@ window.PhotoFrame=(()=>{
     items.push(item)
    }catch{/* Ignore incomplete demo records without touching other stored data. */}
   }
-  return items.sort((a,b)=>b.at-a.at)
+  if(examples.length&&who(p)==='1:1'){
+   for(const sample of examples){
+    if(!pad&&sample.sender!==actor(p))continue
+    if(!items.some(item=>item.id===sample.id))items.push(structuredClone(sample))
+   }
+  }
+  // Three relatives sent photos in the same minute. Keep T09's order after edits.
+  return items.sort((a,b)=>b.at-a.at||(exampleOrder.get(a.id)??-1)-(exampleOrder.get(b.id)??-1))
  }
  const get=id=>all().find(v=>v.id===id)
  function put(item){
@@ -133,7 +149,7 @@ window.PhotoFrame=(()=>{
   root.querySelector('.frame-arrival')?.remove()
  }
  function note(s){if(screen)screen.querySelector('.status').textContent=s}
- function play(file,b,end){
+ function play(file,b,end,memory){
   if(playing===b&&player){
    if(player.paused){player.play().catch(e=>{if(e.name!=='AbortError'&&playing===b)note('请重新点播')});if(!b.bindVoice)b.textContent='Ⅱ　暂停'}
    else {player.pause();if(!b.bindVoice)b.textContent='▶　继续播放'}
@@ -143,7 +159,15 @@ window.PhotoFrame=(()=>{
   playing=b;b.classList.add('playing')
   if(!b.bindVoice){b.dataset.idle=b.innerHTML;b.textContent='Ⅱ　暂停'}
   const audio=player=new Audio(asset(file))
-  audio.onended=()=>{silence();end?.()}
+  if(memory){
+   if(memory.offset)audio.currentTime=memory.offset
+   audio.ontimeupdate=()=>{if(audio===player&&!audio.ended)memory.offset=audio.currentTime}
+  }
+  audio.onended=()=>{
+   if(memory){memory.heard=true;memory.offset=0}
+   silence()
+   end?.()
+  }
   b.bindVoice?.(audio)
   audio.play().catch(error=>{
    // A pause while the first buffer loads deliberately interrupts play().
@@ -191,7 +215,7 @@ window.PhotoFrame=(()=>{
   return true
  }
  const list=()=>all().filter(x=>!x.removed)
- const senderTitle=item=>item.sender==='admin'?'小敏':contact(Number(item.sender))?.name||'家人'
+ const senderTitle=item=>item.sender==='admin'?'小敏':exampleFor(item)?.author||contact(Number(item.sender))?.name||'家人'
  const senderName=item=>esc(senderTitle(item))
  const cover=item=>labels[item.images[0]]
  // Older replies only identify the group. Keep its cover as their fallback.
@@ -217,9 +241,10 @@ window.PhotoFrame=(()=>{
   const chatCount=hasPhotoTabs&&last?' · '+(1+item.messages.length)+' 条聊天记录':''
   const status=pad?(hasPhotoTabs?'':senderName(item)+'　')+(!item.seen?'新照片　':'')+(item.voice&&!item.heard?'新语音　':''):(item.received?'已送达':'已发送')
   const author=last&&(fromElder(last)===pad?'我':pad?senderName(item):name())
-  const summary=last?author+' · '+(last.voice?'语音':esc(last.text)):esc(item.text||'')
+  const demo=hasPhotoTabs&&exampleFor(item)
+  const summary=last&&!demo?author+' · '+(last.voice?'语音':esc(last.text)):esc(item.text||'')
   const mark=unread(item)?'<b class="replyFlag">新回复</b>':''
-  const title=hasPhotoTabs?senderName(item)+' · '+cover(item):cover(item)
+  const title=hasPhotoTabs?(demo?esc(demo.author):senderName(item))+' · '+cover(item):cover(item)
   const when=stamp(hasPhotoTabs?received(item):item.at)
   return button('打开'+cover(item),()=>detail(item.id,pad?0:replyPhoto(item),backTo),'card line',img(item.images[0])+
    '<span>'+title+mark+'<small>'+when+' · '+item.images.length+' 张'+chatCount+'</small>'+
@@ -403,10 +428,12 @@ window.PhotoFrame=(()=>{
   foot.innerHTML=button('取消',prev)+primary('完成录音',finish)
  }
  function original(item,done){
-  return listen(item.heard||!pad?'听原声 6 秒':'新语音 6 秒','kite.mp3',()=>{
+  const memory=pad&&hasPhotoTabs?playbackMemory(item):null
+  const label=memory?.offset?'继续听留言':item.heard||!pad?'听原声 6 秒':'新语音 6 秒'
+  return button(label,b=>play('kite.mp3',b,()=>{
    if(pad)change(item.id,x=>x.heard=true)
    done?.()
-  })
+  },memory),'',wave(label))
  }
  // Keep the standby choice on this tablet, separate from the shared group and its likes.
  const standbyKey=()=>'xl-frame-standby:'+who()
@@ -488,11 +515,9 @@ window.PhotoFrame=(()=>{
   }
   item.messages.push({...message,photoIndex:index,from:pad?'tablet':'app',at:Date.now()})
   put(item)
-  afterSend(id,index,backTo,status)
- }
- function afterSend(id,index,backTo,status){
   detail(id,index,backTo)
-  note(status)
+  if(hasPhotoTabs&&message.voice)photoViews.replySent(screen,senderName(item))
+  else note(status)
   body.scrollTop=body.scrollHeight
   guardSubmit()
  }
@@ -675,7 +700,7 @@ window.PhotoFrame=(()=>{
    if(!target.classList.contains('dailyFrame')&&index>0)add('上一张',()=>flip(index-1))
    if(!target.classList.contains('dailyFrame')&&index+1<item.images.length)add('下一张',()=>flip(index+1))
    if(item.voice)add('听家人的原声',()=>{
-    const b=body.querySelector('.voicePlay,[aria-label="新语音 6 秒"],[aria-label="听原声 6 秒"],[aria-label^="这张的留言"]')
+    const b=body.querySelector('.voicePlay,[aria-label="新语音 6 秒"],[aria-label="继续听留言"],[aria-label="听原声 6 秒"],[aria-label^="这张的留言"]')
     if(b)b.click()
     else play('kite.mp3',document.createElement('button'),()=>change(id,x=>x.heard=true))
    })
@@ -786,21 +811,42 @@ window.PhotoFrame=(()=>{
    note('家人发来了新内容，返回待机查看')
   }
  }
+ function liveInbox(){
+  // Number consecutive shares from the same family member within one minute.
+  // Count read shares too, so opening one row never renumbers the others.
+  const groups=albumSources().sort(albumOrder)
+  const counts=new Map()
+  const rows=groups.map(item=>{
+   const senderLabel=senderTitle(item),timeLabel=stamp(received(item))
+   const key=senderLabel+' '+timeLabel
+   const ordinal=(counts.get(key)||0)+1
+   counts.set(key,ordinal)
+   return {...item,senderLabel,timeLabel,key,ordinal,paused:!!standbyPlayback.get(identity()+':'+item.id)?.offset}
+  })
+  for(const row of rows)if(counts.get(row.key)>1)row.senderLabel+=' · 第 '+row.ordinal+' 组'
+  return standbyInbox(rows.reverse())
+ }
+ function pendingShares(back){
+  if(!page16('新消息','每组单独记录待看照片和未听语音。点一组从第一张没看的照片开始，原声由本人点播。',back))return
+  function update(){
+   const inbox=liveInbox()
+   if(!inbox.rows.length)return back()
+   body.replaceChildren()
+   inboxList(body,inbox,k=>asset(k+'.jpg'),(item,i)=>{
+    if(!albumSources().some(v=>v.id===item.id))return update()
+    detail(item.id,i,()=>pendingShares(back))
+   })
+  }
+  refresh=update
+  update()
+ }
  function standbyPhoto(item,index,reviewButton='',slide,fresh){
   const now=new Date()
   const clock=row('<div class="time">'+now.toTimeString().slice(0,5)+'</div>',
    '<small>'+now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'})+'</small>',reviewButton)
-  if(!item&&hasPhotoTabs){
-   const next=button('换一张',()=>{
-    const landscape=body.querySelector(':scope > img,.sunrise')
-    const mountains=landscape.matches('img')
-    landscape.outerHTML=mountains?'<div class="sunrise" role="img" aria-label="日出远山"></div>':img(3)
-    body.querySelector('.gold').textContent='内置风景 · '+(mountains?'日出远山':'绣球花开')
-   },'slideNext',standbyLabel('换一张'))
-   return clock+row('<div class="gold">内置风景 · 绣球花开</div>',next)+img(3)
-  }
+  if(!item&&hasPhotoTabs)return clock+button('内置风景',()=>exit(),'scenicPhoto',img(3))+'<div class="gold">内置风景 · 绣球花开</div>'
   if(!item)return clock+'<div class="gold">内置风景 · 等待家人分享</div>'+img(3)
-  if(fresh)return clock+row('<div class="gold"><span class="badge">新照片</span>　'+senderName(item)+'</div>',fresh.next)+img(item.images[index])+fresh.link
+  if(fresh)return clock+row('<div class="gold"><span class="badge">'+(item.seen?'已查看':'新照片')+'</span>　'+senderName(item)+'</div>',fresh.next)+img(item.images[index])+fresh.link
   if(slide)return clock+row('<div class="gold">'+esc(slide.label)+'</div>',slide.next)+img(item.images[index])+slide.link+
    row('<small>'+senderName(item)+' · '+stamp(received(item))+'</small>')
   const badge=seenAt(item,index)?(likedAt(item,index)?'♥ 红心收藏':'正在回看'):'<span class="badge">新照片</span>'
@@ -900,7 +946,10 @@ window.PhotoFrame=(()=>{
    if(fresh){
     const listen=b=>play('kite.mp3',b,()=>{
      change(item.id,x=>x.heard=true)
-     if(b.isConnected&&!pending)scheduleRotation()
+     if(b.isConnected){
+      syncInbox()
+      if(!pending)scheduleRotation()
+     }
     })
     const caption=item.text?'<small class="frameCaption">'+esc(item.text)+'</small>':''
     return (arrival?button('听新语音',listen,'arrivalMain voicePlay'):caption)+talk
@@ -922,9 +971,33 @@ window.PhotoFrame=(()=>{
   const arrivalPhoto=fresh&&{next:switchPhoto,link:link()}
   body.innerHTML=standbyPhoto(item,index,reviewButton,slide,arrivalPhoto)+'<div class="incoming col"></div>'+controls()
   if(hasPhotoTabs&&(!item||fresh||daily)){
-   const photos=item?button('回看照片',review,'arrivalAux',standbyLabel('回看照片')):''
-   foot.innerHTML=photos+button('回到主页',()=>exit(),'arrivalAux',standbyLabel('回到主页'))
+   const home=button('回到主页',()=>exit(),item?'arrivalAux':'arrivalMain',standbyLabel('回到主页'))
+   const changeScenery=()=>{
+    const landscape=body.querySelector('.scenicPhoto')
+    const mountains=!!landscape.querySelector('img')
+    landscape.innerHTML=mountains?'<div class="sunrise" role="img" aria-label="日出远山"></div>':img(3)
+    body.querySelector('.gold').textContent='内置风景 · '+(mountains?'日出远山':'绣球花开')
+   }
+   foot.innerHTML=(item?button('回看照片',review,'arrivalAux',standbyLabel('回看照片')):
+    button('换一张',changeScenery,'arrivalMain primaryPhoto',standbyLabel('换一张')))+home
   }
+  function syncInbox(){
+   if(!hasPhotoTabs||!item||!(fresh||daily))return
+   const inbox=liveInbox()
+   const show=inbox.rows.length>0&&(daily||inbox.rows.length>1||inbox.rows[0].item.id!==item.id||items.length>1)
+   let entry=foot.querySelector('.pendingEntry')
+   foot.classList.toggle('withInbox',show)
+   if(!show){entry?.remove();return}
+   if(!entry){
+    entry=document.createElement('button')
+    entry.className='pendingEntry'
+    entry.onclick=()=>pendingShares(backTo)
+    foot.prepend(entry)
+   }
+   entry.setAttribute('aria-label',inbox.label)
+   entry.textContent=inbox.label+' ›'
+  }
+  syncInbox()
   if(arrival){
    const control=body.querySelector('.voicePlay')
    const memory=playbackMemory(item)
@@ -965,7 +1038,7 @@ window.PhotoFrame=(()=>{
      listen.setAttribute('aria-label','听这张留言')
     }
    }
-   const previous=body.querySelector('[aria-label="新语音 6 秒"],[aria-label="听原声 6 秒"]')
+   const previous=body.querySelector('[aria-label="新语音 6 秒"],[aria-label="继续听留言"],[aria-label="听原声 6 秒"]')
    if(previous){
     const label='这张的留言 6 秒'
     previous.setAttribute('aria-label',label)
@@ -990,12 +1063,16 @@ window.PhotoFrame=(()=>{
    else readText('家人发来了'+item.images.length+'张照片'+(item.voice?'，还有一条语音。':'。'))
   }
   refresh=next=>{
+   syncInbox()
    if(next.removed){
     if(next.id===pending){pending=null;return backTo()}
     if(daily&&pool.some(entry=>entry.item.id===next.id))return backTo()
     return
    }
    if(hasPhotoTabs&&!albumSources().some(v=>v.id===next.id))return
+   // The inbox already lists new shares. Protect the current photo and playback.
+   if(hasPhotoTabs&&(fresh||daily)&&next.id!==item?.id&&!next.seen&&!next.messages.length&&
+      (paused||fixed||theme||player||body.querySelector('.talkOffer')))return
    const incoming=next.messages.at(-1)
    if(incoming?.voice&&!fromElder(incoming)){
     pending=next.id
@@ -1028,6 +1105,7 @@ window.PhotoFrame=(()=>{
    const bar=body.querySelector('.incoming')
    const listenNew=b=>play('kite.mp3',b,()=>{
     change(next.id,x=>x.heard=true)
+    syncInbox()
     b.textContent='再听一遍'
     b.setAttribute('aria-label','再听一遍')
     updateIncoming()
@@ -1085,13 +1163,18 @@ window.PhotoFrame=(()=>{
  function showArrival(){
   root.querySelector('.frame-arrival')?.remove()
   if(!who())return
-  const item=list().find(v=>!v.seen||(v.voice&&!v.heard))
+  const inbox=hasPhotoTabs?liveInbox():null
+  const item=hasPhotoTabs?inbox.rows[0]?.item:list().find(v=>!v.seen||(v.voice&&!v.heard))
   if(!item)return
   const banner=document.createElement('button')
   banner.className='frame-arrival'
   const unseen=item.images.filter((_,i)=>!seenAt(item,i)).length
   banner.innerHTML=img(item.images[0])+(unseen?'新照片 · '+unseen+' 张':'')+(item.voice&&!item.heard?'　▶ 新语音':'')+'　›'
   banner.onclick=()=>standby(item.id,false,Math.max(0,item.images.findIndex((_,i)=>!seenAt(item,i))))
+  if(inbox?.rows.length>1){
+   banner.innerHTML=img(item.images[0])+inbox.summary+'　›'
+   banner.onclick=()=>pendingShares(()=>exit())
+  }
   root.append(banner)
  }
  function mount(n,b){

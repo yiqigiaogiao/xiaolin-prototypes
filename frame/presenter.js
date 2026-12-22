@@ -47,10 +47,11 @@ const presenter=(()=>{
  const targets={
   A01:'首页确认收件人',AB2:'基本功能第二页',AB3:'电子相框',A02:'分享新鲜事',A04:'录制留言',A05:'完成录音',
   A06:'发给妈妈',A07:'送达回执',AN:'打开消息',A08:'妈妈 · 公园放风筝',AR:'撤回分享',
-  T03:'稍后再看',T19:'回看照片',T21:'设为待机图',T29:'6 月 20 日 · 一起放风筝',T36:'和小林保存的记忆',T37:'回复小敏',
+  T03:'稍后再看',T19:'回看照片',T21:'设为待机图',T29:kiteLink.label,T36:'和小林保存的记忆',T37:'回复小敏',
   '3-T09':'语音找照片','1-T09':'家人时光设置','2-T09':'我的喜欢',
-  T02:'听新语音','1-T02':'听新语音',T04:'回一句',T05:'喜欢',T06:'结束录音',T07:'发给小敏',T08:'查看聊天记录',
+  T02:'听新语音','1-T02':'听新语音',T04:'回一句',T05:'喜欢',T06:'结束录音',T07:'发给小敏',T08:'聊天记录','3-T08':'聊天记录',
   AM:'相框互动',A09:'发送回复',TF:'家人时光',T10:'全部播放',A10:'重试上传','4-A07':'同组照片',A11:'撤回',
+  T01:'换一张','4-T01':'内置风景',
   T35:'停在这张','2-T35':'回看照片','T35-fixed':'取消固定','T35-manual':'换一张','T35-single':'换个主题',
   TR:'阳台的绣球',T22:'听新留言',T39:'听新的',T41:'看新照片',T43:'听新语音',T44:'听未听语音',
   T12:'聊天语速',T28:'记忆范围',T13:'看全部照片',T30:'从春天听起',T31:'听这一年',T32:'听我的原声',T33:'不用于记忆'
@@ -72,7 +73,7 @@ const presenter=(()=>{
   body.hidden=!key
   screen.querySelector('.pmTarget')?.classList.remove('pmTarget')
   if(playing){
-   const label=targets[key]||(key===id?targets[id]:null)
+   const label=board.notes.find(n=>n.action==='openInbox')?.label||targets[key]||(key===id?targets[id]:null)
    const area=board.notes.findIndex(note=>label&&note.label===label)
    if(area>=0)screen.querySelector('.walkHit[data-area="'+area+'"]')?.classList.add('pmTarget')
   }
@@ -138,6 +139,7 @@ const presenter=(()=>{
    playing=false
    progress.value=1
    paint()
+   if(id==='T02')resumeStandby()
    return
   }
   move(1)
@@ -272,7 +274,10 @@ const presenter=(()=>{
   player.playbackRate=speeds[speed]
   part('Rate').textContent=speeds[speed]+'×'
  }
- part('End').onclick=reset
+ part('End').onclick=()=>{
+  reset()
+  if(id==='T02')resumeStandby()
+ }
  function choices(){
   const query=search.value.trim().toLowerCase()
   list.replaceChildren()
@@ -336,5 +341,5 @@ const presenter=(()=>{
  window.addEventListener('pagehide',pause)
  new ResizeObserver(()=>document.body.style.setProperty('--pmHeight',root.offsetHeight+'px')).observe(root)
  paint()
- return {sync,pause,reset,get playing(){return playing}}
+ return {sync,pause,reset,catalog,get playing(){return playing}}
 })()

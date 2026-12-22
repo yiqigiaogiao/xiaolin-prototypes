@@ -11,6 +11,16 @@
 #frameMap header span{color:#526a89;border-left:1px solid #cedbeb;padding-left:14px}
 #frameMap .mapClose{margin-left:auto;width:36px;height:36px;font:24px/1 sans-serif;border-radius:50%;background:#eff4fc;color:#405b7f}
 #frameMap .mapClose:hover{background:#e1edff;color:#075acc}
+#frameMap .mapReview{display:flex;align-items:center;gap:3px;margin-left:auto;padding:3px;border-radius:11px;background:#eff4fb;font-size:13px;line-height:1.5;white-space:nowrap}
+#frameMap .mapReview label{position:relative;display:grid;place-items:center;min-height:32px;padding:0 13px;border-radius:8px;color:#405b7f;font-weight:600}
+#frameMap .mapReview input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#frameMap .mapReview label:hover{background:#dfeafb}
+#frameMap .mapReview label:has(:checked){color:white;background:#1769d9;box-shadow:0 1px 3px #1458b526}
+#frameMap .mapReview label:has(:focus-visible){outline:2px solid #123f82;outline-offset:1px}
+#frameMap .mapReview+.mapClose{margin-left:0;flex:none}
+#frameMap:has(.versionMap) .mapScene h4{line-height:24px}
+#frameMap:has(.versionMap) .mapScene h4 span{line-height:20px}
+@media(pointer:coarse){#frameMap .mapReview label{min-height:40px}}
 #frameMap :focus-visible{outline:2px solid #176ee4;outline-offset:-2px}
 #frameMap select{display:none}
 #frameMap .mapIndex,#frameMap .mapPanel{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
@@ -26,6 +36,8 @@
 #frameMap .mapTip{display:flex;gap:18px;align-items:center;color:#506988;font-size:13px;padding:12px 25px 0}
 #frameMap .mapTip span+span{display:flex;gap:6px;align-items:center}
 #frameMap .mapTip span+span::before{content:"";width:10px;height:10px;border:2px solid #2878f0;border-radius:4px}
+#frameMap:has(.versionMap) .mapTip{align-self:flex-start;flex:none;flex-wrap:wrap;row-gap:4px;margin:12px 24px 0;padding:7px 13px;border:1px solid #f1d355;border-radius:9px;background:#ffed86;color:#473905;font-weight:600}
+#frameMap:has(.versionMap) .mapTip span+span::before{background:white;flex:none}
 #frameMap .mapPanel{position:relative;padding:0 24px 24px}
 #frameMap .mapScene{padding-top:12px}
 #frameMap .mapScene h3{display:flex;gap:12px;align-items:center;font-size:20px;margin:0 0 12px}
@@ -65,6 +77,12 @@
  #frameMap select{display:block;margin:6px 15px;font:inherit;border:1px solid #bed4f3;border-radius:8px;color:#0a59b7;background:white;padding:0 8px}
  #frameMap .mapPanel{padding:0 14px 14px}
  #frameMap .mapTip{padding-left:15px}
+ #frameMap:has(.versionMap) .mapTip{margin:10px 14px 0;padding:6px 10px}
+}
+@media(max-width:900px){
+ #frameMap:has(.versionMap) header{padding:0 12px;gap:9px}
+ #frameMap:has(.versionMap) h2{font-size:17px;white-space:nowrap}
+ #frameMap:has(.versionMap) header span{font-size:12px;padding-left:9px}
 }
 @media(max-width:760px){
  #frameMap{height:94dvh;--gap:24px}
@@ -88,4 +106,55 @@
  #frameMap .mapCondition{position:static;width:auto;text-align:left;border:0}
  #frameMap .mapCondition::before{content:"";position:absolute;left:0;top:22px;width:16px;border-top:1.5px solid var(--edge)}
  #frameMap .mapCondition span{transform:none}
+ #frameMap .mapWindow:has(.mapReview){grid-template-rows:auto 50px minmax(0,1fr)}
+ #frameMap header:has(.mapReview){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px 9px;padding:8px 12px 10px}
+ #frameMap .mapReview{grid-column:1/-1;grid-row:2;margin:0}
+ #frameMap .mapReview label{flex:1;padding:0 4px}
+}
+
+/* Delivery feeds three independent uses. Only the trigger in each column
+   leads to the state immediately below it. */
+#frameMap .mapIndex .mapOverviewLink{display:flex;align-items:center;padding:10px 11px;margin-bottom:18px;text-decoration:none;color:#16487e;border-radius:9px;font-size:15px;font-weight:650}
+#frameMap .mapOverviewLink::before{content:"";width:14px;height:14px;margin-right:9px;background:linear-gradient(currentColor 0 0) 0 0/100% 4px,linear-gradient(currentColor 0 0) 0 100%/6px 6px,linear-gradient(currentColor 0 0) 100% 100%/6px 6px;background-repeat:no-repeat}
+#frameMap .mapIndex .mapOverviewLink:is(:hover,[aria-current]){color:#095bc9;background:#e6f0ff}
+#frameMap .versionMap{padding-top:12px;--gap:20px;--gutter:15px;--edge:#789bc7}
+#frameMap .versionMap h3{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:20px}
+#frameMap .versionMap h3 span,#frameMap .versionMap h4 small{font-size:13px;font-weight:400;color:#526a89}
+#frameMap .mapSending{position:relative;align-items:stretch;margin-top:12px}
+#frameMap .mapSending::after{content:"";position:absolute;top:100%;right:calc(10% - var(--gap) * .4);height:17px;border-right:2px solid var(--edge)}
+#frameMap .mapOutcomes{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gutter);padding-top:36px}
+#frameMap .mapOutcomes::before{content:"";position:absolute;top:16px;left:calc((100% - 2 * var(--gutter)) / 6);right:calc(10% - var(--gap) * .4);border-top:2px solid var(--edge)}
+#frameMap .mapOutcome{position:relative;display:flex;flex-direction:column;gap:10px;padding:13px;background:#f7faff;border-radius:12px;border:1px solid #dfebfa}
+#frameMap .mapOutcome::before,#frameMap .mapTransition::before{content:"";position:absolute;left:calc(50% - 1px);top:-21px;height:20px;border-left:2px solid var(--edge)}
+#frameMap .mapOutcome::after,#frameMap .mapTransition::after{content:"";position:absolute;left:calc(50% - 5px);top:-8px;border:5px solid transparent;border-top:7px solid var(--edge);border-bottom:none}
+#frameMap .mapOutcome h4{justify-content:center}
+#frameMap .mapOutcome .mapChain{flex-direction:column;align-items:stretch;gap:0;flex:none}
+#frameMap .mapTransition{position:relative;text-align:center;font-size:12px;line-height:18px;color:#426386;padding:6px 0 16px}
+#frameMap .mapTransition::before{top:auto;bottom:3px;height:11px}
+#frameMap .mapTransition::after{top:auto;bottom:1px}
+#frameMap .versionMap p{line-height:1.65}
+#frameMap .mapJumps{margin-top:auto;display:flex;gap:3px 12px;flex-wrap:wrap}
+#frameMap .mapJump{color:#105fbe;font-weight:600;font-size:13px;line-height:24px}
+#frameMap .mapJump::after{content:" ›"}
+#frameMap .mapJump:hover{text-decoration:underline}
+#frameMap .mapExceptions{margin-top:16px;border-top:1px solid #dbe6f4;padding-top:12px}
+#frameMap .mapExceptions h4{justify-content:space-between}
+#frameMap .mapException{display:grid;grid-template-columns:130px 1fr;gap:16px;align-items:center;margin-top:9px}
+#frameMap .mapException .mapPage{padding:4px}
+@media(max-width:760px){
+ #frameMap .versionMap h3{font-size:17px}
+ #frameMap .versionMap h4{flex-wrap:wrap;gap:3px 8px}
+ #frameMap .versionMap .mapSending{gap:24px}
+ #frameMap .mapSending::after{right:50%}
+ #frameMap .mapOutcomes{grid-template-columns:1fr;padding:34px 0 0 18px}
+ #frameMap .mapOutcomes::before{left:0;right:50%}
+ #frameMap .mapOutcome::before{left:-19px;top:-16px;height:calc(100% + 18px)}
+ #frameMap .mapOutcome:first-child::before{top:-19px;height:calc(100% + 21px)}
+ #frameMap .mapOutcome:last-child::before{height:39px}
+ #frameMap .mapOutcome::after{left:-19px;top:22px;width:17px;border:none;border-top:2px solid var(--edge)}
+ #frameMap .mapOutcome h4{justify-content:start}
+ #frameMap .mapException{grid-template-columns:1fr;gap:6px;margin-top:12px}
+ #frameMap .mapException .mapPage{padding:8px 12px}
+ #frameMap:has(.versionMap) .mapPage{flex:none;flex-wrap:wrap;gap:2px 8px}
+ #frameMap:has(.versionMap) .mapScene h3{flex-wrap:wrap;gap:2px 8px}
 }

@@ -24,7 +24,15 @@ function drawFlow(message){
  nodes.forEach(({label,step},i)=>{
   const button=document.createElement('button')
   button.innerHTML='<i>'+(i+1)+'</i>'
-  button.append(label==='本人记录'?'更多记录':label)
+  const text=label==='本人记录'?'更多记录':label
+  if(fullMode){
+   const client=document.createElement('span'),stepName=document.createElement('span')
+   client.className=tabletFlow?'elder':'family'
+   client.textContent=tabletFlow?'平板':'App'
+   stepName.className='stepLabel'
+   stepName.textContent=text
+   button.append(client,stepName)
+  }else button.append(text)
   if(activeFlow.contextOnly)button.disabled=true
   if(i===position)button.setAttribute('aria-current','step')
   if(i<position)button.className='past'
@@ -33,7 +41,9 @@ function drawFlow(message){
  })
  const focus=row.children[position]
  row.scrollLeft=focus.offsetLeft-row.offsetLeft-(row.clientWidth-focus.clientWidth)/2
- $('#flowHint').textContent=message||hint||(nodes[position].tip?nodes[position].tip:'点击步骤可预览页面，具体操作在设备内完成。')
+ const atShares=fullMode&&tabletFlow&&nodes[position]?.key==='电子相框'
+ const shareHint=atShares?'点照片看原图和聊天，或切换到「我的喜欢」「时光相册」。':''
+ $('#flowHint').textContent=message||shareHint||hint||nodes[position]?.tip||'点击步骤可预览页面，具体操作在设备内完成。'
  if(fullMode)fullWalk.native(activeFlow,position,message)
 }
 function followFlow(step,title){
@@ -49,6 +59,8 @@ function followFlow(step,title){
  if(title===pages[homeKey])activeFlow=homeFlow
  const exact=flows.filter(f=>f.nodes.some(n=>n.label===title))
  const choices=exact.length?exact:flows.filter(f=>f.nodes.some(match))
+ // Stay on the parent step while previewing a photo, a chat or a period.
+ if(fullMode&&activeFlow?.group==='电子相框'&&!choices.length&&$('iframe').contentDocument.querySelector('#frame16'))return
  if(!choices.includes(activeFlow)){
   activeFlow=choices.find(f=>f.name===title)||choices.find(f=>match(f.nodes.at(-1)))||choices[0]
  }
@@ -89,7 +101,9 @@ function navigateFlow(flow,index){
   return
  }
  const prior=activeFlow
- const start=prior===flow&&index===position+1?index:0
+ // A detail or chat may have replaced the controls on the current frame step.
+ const inFrame=fullMode&&flow.group==='电子相框'&&win.document.querySelector('#frame16')
+ const start=prior===flow&&index===position+1&&!inFrame?index:0
  travel=true
  try{
   // Leave the simulated contact preview when switching tasks. Real permissions still apply.
@@ -148,7 +162,7 @@ function navigateFlow(flow,index){
    position=i
    if(fullMode&&tabletFlow&&key==='待机相框'&&flow.name==='回看与新消息'){
     // The live standby screen offers review only after a real delivery.
-    const original=flow.originalNodes
+    const original=flow.frameNodes
     const available=doc.querySelector('button[aria-label="回看照片"]')||[...doc.querySelectorAll('main button')].some(b=>b.textContent.trim()==='回看照片')
     flow.nodes=available?original:original.slice(0,-1)
     flow.hint=available?flow.originalHint:'当前没有可回看的照片。可在「全量 → 跨端相框 → 回看与新消息」体验已有照片的操作。'
@@ -193,6 +207,7 @@ function selectReleaseFlows(){
    const label=current.id==='1.6'?photoViews.title:'电子相框'
    if(f.name==='电子相框')f.displayName=label
    f.nodes=f.nodes.map(n=>n.key==='电子相框'?{...n,label}:n)
+   if(fullMode)f.frameNodes=f.nodes
   }
   if(tabletFlow&&f.nodes.at(-1)?.key==='167')f.name=current.id==='1.6'?'我的照片':'照片'
   if(tabletFlow&&current.id==='1.6'&&f.nodes.some(n=>n.key==='167')){
