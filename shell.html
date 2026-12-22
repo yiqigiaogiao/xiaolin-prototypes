@@ -134,6 +134,10 @@ function catalogItem(v){
  const href=name=>'#v'+v.id+'/'+encodeURIComponent(name)
  const date=v.updated?'更新于 '+v.updated:v.date
  const heading=(v===latest?'<em>最新</em>':'')+'<strong>V'+v.id+'</strong>'+v.title+'<br><time>'+date+'</time>'
+ if(current===v&&!v.overview){
+  const changes=(k,label)=>'<details '+(data.product===k?'open':'')+'><summary>'+label+'</summary><ul>'+v[k].map(t=>'<li>'+t+'</li>').join('')+'</ul></details>'
+  return '<section class="currentRelease"><div class="releaseName"><button id="openFrameMap">流程图</button>'+heading+'</div><section><h3>本次更新</h3><p>'+v[data.product][0]+'</p></section><section><h3>各端变化</h3>'+changes('app','家人 App')+changes('tablet','小林平板')+'</section><section><h3>特色功能</h3><div class="changes">'+names.map(t=>'<a href="'+href(t)+'">'+t+'</a>').join('')+'</div></section></section>'
+ }
  if(current===v&&v.overview){
   const changes=(key,label)=>'<details><summary><b>'+label+'</b>'+v.scope[key]+'</summary><ul>'+
    v[key].map(text=>'<li>'+text+'</li>').join('')+'</ul></details>'
@@ -168,6 +172,7 @@ function showEntry(win){
 }
 async function render(){
  $('#frameMap').close()
+ historyGuide.stop()
  frameGuide.leave()
  const token=++generation
  dismiss()
@@ -176,18 +181,19 @@ async function render(){
   history.replaceState(null,'',location.hash.replace('#v1.7','#v1.5'))
  }
  current=data.versions.find(v=>location.hash.split('/')[0]==='#v'+v.id)||latest
- pageMarkers.reset(current.id)
+ historyGuide.reset()
+ pageMarkers.reset('1.6')
  selectReleaseFlows()
- $('#flowPick').textContent=current.id==='1.6'?'选择功能 ⌃':'操作流程 ⌃'
- $('.flowHead strong').textContent=current.id==='1.6'?'功能目录':'操作流程'
- $('#dock').classList.toggle('frameRelease',current.id==='1.6')
+ $('#flowPick').textContent='选择功能 ⌃'
+ $('.flowHead strong').textContent='功能目录'
+ $('#dock').classList.add('frameRelease')
  document.title=nameOfProduct+' · V'+current.id
  for(const link of document.querySelectorAll('#xl-switch a[href]:not([data-to="admin"])'))link.hash='v'+current.id
  $('#badge').textContent=document.title
- hideMenu();$('#dock').hidden=!hasGuide();document.body.classList.toggle('guided',hasGuide())
+ hideMenu();$('#dock').hidden=false;document.body.classList.add('guided')
  $('#product').textContent=nameOfProduct+' · 共 '+data.versions.length+' 个版本'
  $('nav').innerHTML=data.versions.map(catalogItem).join('')
- if($('#openFrameMap'))$('#openFrameMap').onclick=frameGuide.openMap
+ if($('#openFrameMap'))$('#openFrameMap').onclick=current.id==='1.6'?frameGuide.openMap:historyGuide.map
  describe(0,current.title,'选择页面中的功能继续，底部可查看可点区域。')
  const id=current.id
  let screen=data.screens[id]
@@ -207,8 +213,9 @@ async function render(){
  frame.onload=()=>{
   if(token!==generation||frame.contentDocument.querySelector('main')?.dataset.render!==String(token))return
   frame.onload=null
-  showEntry(frame.contentWindow)
+  if(!historyGuide.start(frame.contentWindow))showEntry(frame.contentWindow)
  }
+ if(!hasGuide())screen=screen.replace('page=n;', 'page=n;document.querySelector("main").dataset.board=n;')
  screen=screen.replace('<main','<main data-render="'+token+'"')
  $('iframe').srcdoc=screen.replace('ASSETS',()=>JSON.stringify(data.pics)).replace('<main','<style>body{background:transparent}</style><main')
 }
@@ -222,6 +229,7 @@ function describe(step,title,tip){
  if(frameGuide.active())return
  const box=$('#details')
 
+ if(current.id!=='1.6')historyGuide.note(title)
  box.replaceChildren()
  $('#flowActions').replaceChildren()
  const heading=document.createElement('strong')

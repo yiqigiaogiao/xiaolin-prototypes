@@ -199,6 +199,7 @@ if(tabletFlow)flow('首页分页','73>74>273')
 else flow('首页服务','10>11')
 const homeFlow=flows.find(f=>f.name===pages[homeKey])
 function drawFlow(message){
+ historyGuide.refresh()
  if(!activeFlow)return
  $('#flowHint').hidden=tabletFlow&&activeFlow.nodes[0]?.step===0
  const {nodes,name,hint}=activeFlow
@@ -266,6 +267,7 @@ function navigateFlow(flow,index){
  if(!flow?.nodes[index]||flow.contextOnly)return
  const win=$('iframe').contentWindow
  hideMenu();dismiss()
+ if(!hasGuide())return historyGuide.jump(flow,index)
  if(typeof win.visitStep!=='function')return
  if(flow===onboarding||flow===faceLogin||flow===phoneOnly){
   activeFlow=flow;position=index;drawFlow()
@@ -276,6 +278,7 @@ function navigateFlow(flow,index){
  travel=true
  try{
   activeFlow=flow
+  if(current.id!=='1.6'&&!start)position=0
   for(let i=start;i<=index;i++){
    const from=flow.nodes[i-1]?.key
    const {key,label,control=key==='100'&&from==='117'?'照片优化':key==='12'&&from==='17'?'查看监控':entries[key]||label}=flow.nodes[i]
@@ -390,6 +393,7 @@ function tagVersion(el,f){
  }
 }
 function menuItems(){
+ if(!hasGuide())return historyGuide.menu()
  const list=$('#flowList'),query=$('.flowHead input').value.trim().toLowerCase()
  list.replaceChildren()
  // Use the selected release's catalogue order for both walkthroughs and live entries.
