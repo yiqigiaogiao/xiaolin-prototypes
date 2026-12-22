@@ -232,7 +232,7 @@ function drawFlow(message){
  $('#flowHint').textContent=message||hint||(nodes[position].tip?nodes[position].tip:'点击步骤可预览页面，具体操作在设备内完成。')
 }
 function followFlow(step,title){
- if(travel||!hasGuide())return
+ if(travel||!hasGuide()||activeFlow?.walk)return
  if(step||title==='扫码绑定小林'){
   activeFlow=step===8||step===9?faceLogin:onboarding;position=Math.max(0,activeFlow.nodes.findIndex(n=>n.step===step))
   drawFlow()
@@ -268,6 +268,7 @@ function parentHardwareNote(type){
  describe(0,'添加'+type,tabletFlow?'核对设备类型和编号，点击添加并连接。':'核对设备编号完成绑定，再到平板连接硬件。')
 }
 function navigateFlow(flow,index){
+ if(flow?.walk)return historyGuide.walk(flow,index)
  if(frameGuide.active())frameGuide.leave()
  if(!flow?.nodes[index]||flow.contextOnly)return
  const win=$('iframe').contentWindow
@@ -410,7 +411,7 @@ function selectReleaseFlows(){
 }
 function tagVersion(el,f){
  delete el.dataset.version
- if(current.features[data.product].includes(f.name)){
+ if(f.walk||current.features[data.product].includes(f.name)){
   el.dataset.version='V'+current.id
   if(el.tagName==='BUTTON')el.setAttribute('aria-label',el.textContent)
  }
@@ -437,6 +438,7 @@ function watchWalkthrough(){
  box.scrollIntoView({block:'nearest'})
 }
 function menuItems(){
+ if(current.id==='1.5'&&!fullMode)return historyGuide.menu()
  if(!hasGuide())return historyGuide.menu()
  const list=$('#flowList'),query=$('.flowHead input').value.trim().toLowerCase()
  list.replaceChildren()

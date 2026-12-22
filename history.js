@@ -14,13 +14,18 @@ const historyGuide=(()=>{
  const speak=button('开始讲解',play),pick=button('选讲 ›',()=>map(true))
  pm.append(avatar,who,speak,pick)
  $('#notes').prepend(pm)
+ // WALK_CONTROLS
  function stop(){
+  scope15.selectedIndex=0
+  scope15.remove()
+  admin15.remove()
   doc=null
   observer?.disconnect()
   cancelAnimationFrame(tick)
   silence()
  }
  function silence(){
+  voice15=null
   if(talking)window.speechSynthesis?.cancel()
   talking=false
   speak.textContent='开始讲解'
@@ -82,6 +87,7 @@ const historyGuide=(()=>{
   doc=win.document
   list=hasGuide()?flows.filter(f=>releaseOrder.indexOf(f.version)>=releaseOrder.indexOf(current.id)||current.id==='1.5'&&f.group==='电子相框'):boards()
   const [,encoded,index]=location.hash.split('/')
+  if(current.id==='1.5'&&!fullMode&&init15(win,encoded,index))return true
   const f=list.find(x=>encodeURIComponent(x.name)===encoded)
   if(!hasGuide()){
    observer=new MutationObserver(sync)
@@ -123,12 +129,14 @@ const historyGuide=(()=>{
   drawFlow()
  }
  function releaseItems(){
+  if(current.id==='1.5'&&!fullMode)return list.filter(f=>f.walk)
   const names=Object.keys(current.entries[data.product])
   return list.filter(f=>current.features[data.product].includes(f.name)||names.includes(f.name))
  }
  function menu(){
   const q=$('.flowHead input').value.trim().toLowerCase(),box=$('#flowList')
   box.replaceChildren()
+  if(current.id==='1.5'&&!fullMode)return menu15(q,box)
   for(const g of new Set(releaseItems().map(f=>f.group))){
    const row=make('div')
    for(const f of releaseItems().filter(f=>f.group===g)){
@@ -149,7 +157,7 @@ const historyGuide=(()=>{
  function update(){
   const f=activeFlow,n=f?.nodes[position]
   if(!doc||!n)return
-  silence()
+  if(!f.walk)silence()
   const scenes=$('#chapters')
   scenes.hidden=false
   const siblings=releaseItems().filter(x=>x.group===f.group)
@@ -157,13 +165,13 @@ const historyGuide=(()=>{
   scenes.replaceChildren(...siblings.map(x=>button(x.name,()=>navigateFlow(x,0),x===f)))
   scenes.scrollLeft=Math.max(0,scenes.querySelector('[aria-current]').offsetLeft-80)
   $('#flowTitle').textContent=f.group||f.name
-  if(list.includes(f)&&!f.contextOnly)history.replaceState(null,'','#v'+current.id+'/'+encodeURIComponent(f.name)+'/'+position)
+  if(list.includes(f)&&!f.contextOnly)history.replaceState(null,'','#v'+current.id+'/'+encodeURIComponent(f.name)+'/'+position+(f.walk?'/walk':''))
   const detail=$('#details')
   detail.querySelectorAll('.historyMeta,.historyRoute').forEach(x=>x.remove())
   const root=doc.querySelector('main'),img=root.querySelector('#sheet>img,main>img')
   if(img&&!img.complete)img.addEventListener('load',refresh,{once:true})
   const meta=make('small','','historyMeta')
-  meta.textContent=(tabletFlow?'平板':'家人 App')+' · V'+current.id+' · '+(/^\d+$/.test(n.key)?'画板 '+n.key:n.label)
+  meta.textContent=(n.client||(tabletFlow?'平板':'家人 App'))+' · V'+current.id+' · '+(/^\d+$/.test(n.key)?'画板 '+n.key:n.label)
   if(img&&img.naturalWidth&&img.getBoundingClientRect().width&&/^\d+$/.test(n.key))meta.textContent+=' · '+img.naturalWidth+' × '+img.naturalHeight+' px'
   detail.prepend(meta)
   const options=decisions(f).find(([i])=>i===position)?.[1]
@@ -172,10 +180,12 @@ const historyGuide=(()=>{
   route.append(make('b','入口　'),f.nodes[position-1]?.label||n.label,make('br'),make('b','去向　'),next||'本场景结束')
   const panel=[...root.querySelectorAll('[role=dialog],#panel,[data-login-step],.artboard')].filter(x=>x.getBoundingClientRect().width).at(-1)||root
   const rows=[]
-  for(const anchor of panel.querySelectorAll('button:not([disabled]),input')){
+  const focus15=f.walk&&target15(f.nodes[position+1]?.control)
+  if(focus15)rows.push({anchor:focus15,label:f.nodes[position+1].label,rule:$('#flowHint').textContent})
+  if(n.client!=='后台')for(const anchor of panel.querySelectorAll('button:not([disabled]),input')){
    const label=(anchor.getAttribute('aria-label')||anchor.title||anchor.placeholder||anchor.textContent).trim()
    const rect=anchor.getBoundingClientRect()
-   if(!label||label.length>24||!rect.width||!rect.height||rows.some(r=>r.label===label))continue
+   if(!label||label.length>24||!rect.width||!rect.height||rows.some(r=>r.label===label||r.anchor===anchor))continue
    if(rect.top>=0&&rect.bottom<=doc.documentElement.clientHeight&&!anchor.contains(doc.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)))continue
    const rule=({
     '全屏':'切换通话画面的显示大小。','麦克风':'关闭后对方听不到本端声音，再次点击恢复。','扬声器':'切换声音外放状态。','摄像头':'开启或关闭本端视频。','挂断':'结束当前通话，返回通话前的页面。','邀请成员':'选择其他家人并发送邀请，当前通话保持连接。',
@@ -190,21 +200,44 @@ const historyGuide=(()=>{
  function play(){
   if(talking)return silence()
   const fallback=()=>{silence();speak.textContent='朗读失败 · 重试'}
-  if(!window.speechSynthesis)return fallback()
-  const text=[$('#details strong')?.textContent,$('#details p')?.textContent,$('.historyRoute')?.innerText].filter(Boolean).join('。')
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return fallback()
+  const text=[activeFlow?.walk?activeFlow.name:'',$('#details strong')?.textContent,$('#details p')?.textContent,$('.historyRoute')?.innerText].filter(Boolean).join('。')
   const voice=new SpeechSynthesisUtterance(text)
   voice.lang='zh-CN'
-  voice.onend=silence
-  voice.onerror=e=>{if(e.error!=='canceled'&&e.error!=='interrupted')fallback()}
+  voice15=voice
+  voice.onend=()=>{
+   if(voice15!==voice)return
+   const scope=scope15.selectedIndex
+   if(!scope||!activeFlow?.walk)return silence()
+   let f=activeFlow,i=position+1
+   if(i>=f.nodes.length){
+    f=list[list.findIndex(x=>x.name===f.name)+1];i=0
+    if(!f||scope===1||scope===2&&f.group!==activeFlow.group)return silence()
+   }
+   playing15=true
+   try{walk(f,i)}finally{playing15=false}
+   if(activeFlow!==f||position!==i)return fallback()
+   talking=false
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(voice15===voice)play()}))
+  }
+  voice.onerror=e=>{if(voice15===voice&&e.error!=='canceled'&&e.error!=='interrupted')fallback()}
   talking=true
   speak.textContent='停止朗读'
-  speechSynthesis.speak(voice)
+  try{speechSynthesis.speak(voice)}catch{fallback()}
  }
  speak.title='浏览器朗读当前页说明'
  // Decision edges come from the versioned handlers. A string target is an
  // outcome, never a shortcut that confirms a destructive action or grants access.
  function decisions(f){
   const sets=[]
+  if(f.walk){
+   const fork={'多人视频通话':'视频通话','多人语音通话':'语音通话','取消呼叫':'语音通话','呼叫中邀请':'视频通话','取消绑定':'添加智能手表','取消解绑':'解绑智能硬件'}
+   for(const x of list.filter(x=>fork[x.name]===f.name)){
+    const i=x.nodes.findIndex((n,j)=>n.control!==f.nodes[j]?.control)
+    if(i>0)sets.push([i-1,[[f.nodes[i].label,{flow:f,i}],[x.name,{flow:x,i}]]])
+   }
+   return sets
+  }
   const at=(key,...paths)=>{
    const i=f.nodes.findIndex(n=>n.key===key||n.step===key)
    if(i>=0)sets.push([i,paths])
@@ -287,7 +320,7 @@ const historyGuide=(()=>{
    const n=flow.nodes[i]
    const b=button(n.label,()=>open(flow,i),(flow===activeFlow||flow===onboarding&&activeFlow===phoneOnly)&&i===position)
    b.className='mapPage'
-   b.dataset.client=tabletFlow?'平板':'App'
+   b.dataset.client=n.client||(tabletFlow?'平板':'App')
    b.prepend(make('span',b.dataset.client+' · '+(i+1)))
    return b
   }
@@ -365,5 +398,5 @@ const historyGuide=(()=>{
   dialog.showModal()
   if(items.length)show(items.includes(focus)?focus:items[0])
  }
- return {reset,start,stop,jump,menu,refresh,note,map}
+ return {walk,reset,start,stop,jump,menu,refresh,note,map}
 })()
