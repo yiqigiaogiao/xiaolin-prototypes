@@ -146,7 +146,7 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
   ['舌诊检查',tongue+' 次',nums[1]+' 次待复核']
  ]
  const readings=stats.map(([name,value,note])=>name+' '+value+' '+note).join('，')
- const summary=sourceLabels.map((t,i)=>t+(items.some(e=>e.kind===i)?' '+nums[i]+[' 次越界',' 条待复核',' 条线索',' 条未确认'][i]:'暂无记录')).join('，')
+ const summary=sourceLabels.map((t,i)=>t+(items.some(e=>e.kind===i)?' '+nums[i]+[' 次需关注',' 条待复核',' 条线索',' 条未确认'][i]:'暂无记录')).join('，')
  const evidence=['收缩压','舒张压','心率','血氧'].map(t=>{
   const n=items.filter(e=>e.kind===0&&e.flag&&e.title.includes(t)).length
   return n?t+'超出设定范围 '+n+' 次':''
@@ -160,12 +160,12 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
  ]
  page.dataset.period=days+':'+offset
  const intro=k>=0?[
-  '核对越界记录的时间、设备和实测值。同一次测量多项越界只计一次。',
+  '查看测量时间、设备和具体读数。',
   '统计本期舌诊次数，逐条区分采集完成、需要复核和建议重拍。',
   '了解被看护人主动提到的变化。沟通线索不计入体征异常。',
   '只统计到期后仍未确认的提醒，未确认不代表没有完成。'
- ][k]:view==='健康报表'?'切换 7 天或 30 天，点击日期两侧的箭头切换周期。趋势图按天展示末次读数，环形图按来源统计待关注记录。点击图例查看详情。':view==='正在解读'?'系统正在汇总当前周期的健康记录，完成后自动展示报告。返回可取消本次解读。':'先看异常出现的天数和同次测量，再结合活动场景核对。手表数据和沟通线索不能直接确定病因。'
- parent.describe(0,view,intro+'|统计周期|'+periodText+'。'+readings+'。|数据范围|原型使用示例数据，同一次测量多项越界只计一次。|解读|点击健康解读后自动展示完整报告。按个人阈值统计涉及天数和测量次数。展开各项查看原理及复测方法。可用的本地模型仅根据汇总选择跟进问题。'+(pad?'':'App 可将完整报告下载为 PNG 图片。'))
+ ][k]:view==='健康报表'?'切换 7 天或 30 天，点击日期两侧的箭头切换周期。趋势图按天展示末次读数，环形图按来源统计待关注记录。点击图例查看详情。':view==='正在解读'?'系统正在汇总当前周期的健康记录，完成后自动展示报告。返回可取消本次解读。':'查看本期体征变化、复测建议和日常生活建议。手表数据和沟通线索不能直接确定病因。'
+ parent.describe(0,view,intro+'|统计周期|'+periodText+'。'+readings+'。|数据范围|原型使用示例数据。|解读|点击健康解读后自动展示完整报告。展开各项查看原理及复测方法。可用的本地模型仅根据汇总选择跟进问题。'+(pad?'':'App 可将完整报告下载为 PNG 图片。'))
  const palette=['#2879fa','#8b68ed','#12b99a','#ff9951']
  function trend(){
   const hero=node(page,'section','','reportHero')
@@ -248,7 +248,7 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
    node(row,'b','›')
   })
   const base=count(prev,0),delta=nums[0]-base
-  node(card,'small',items.some(e=>e.kind===0)&&prev.some(e=>e.kind===0)?'手表越界 '+nums[0]+' 次，较上期'+(delta?(delta>0?'增加 ':'减少 ')+Math.abs(delta)+' 次':'持平'):'暂无可对比的手表记录','comparison')
+  if(delta&&items.some(e=>e.kind===0)&&prev.some(e=>e.kind===0))node(card,'small','需要关注的手表读数比上期'+(delta>0?'多 ':'少 ')+Math.abs(delta)+' 次','comparison')
  }
  function overview(){
   const row=node(page,'div','','reportStats')
@@ -298,8 +298,8 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
   if(k>=0){
    const records=items.filter(e=>e.kind===k&&(k!==0||e.flag))
    const detail=view.endsWith('详情')
-   const card=section(['超出个人阈值','采集与复核','本人反馈','任务确认情况'][k])
-   if(!records.length)node(card,'p',items.some(e=>e.kind===k)?'本期未发现越界记录':'本期暂无记录')
+   const card=section(['需要关注的读数','采集与复核','本人反馈','任务确认情况'][k])
+   if(!records.length)node(card,'p',items.some(e=>e.kind===k)?'本期没有需要关注的读数':'本期暂无记录')
    for(const [i,e] of records.entries()){
     if(detail&&i!==index)continue
     const entry=node(card,'div','','reportEntry')
@@ -354,9 +354,6 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
    const ranges=watchRanges(p)
    const measured=items.filter(e=>e.kind===0)
    const dayCount=rows=>new Set(rows.map(e=>e.date)).size
-   const flagged=measured.filter(e=>e.flag)
-   const prior=prev.filter(e=>e.kind===0)
-   const covered=dayCount(measured),affected=dayCount(flagged)
    const metrics=[
     {name:'血氧',key:0,unit:'%',fields:[3],
      why:'血氧饱和度反映携带氧气的血红蛋白占比。手表通过手腕反射的光估算这个比例。手腕移动、皮肤较冷或表带松动都可能干扰读数。',
@@ -372,7 +369,7 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
    for(const m of metrics){
     const rows=measured.filter(e=>e.values[m.key]!=null&&e.values[m.key]!=='')
     if(!rows.length)continue
-    const outside=new Set(),counts=[],extremes=[]
+    const outside=new Set(),counts=[],extremes=[],changes=[]
     for(const [j,id] of m.fields.entries()){
      const lohi=ranges[id],label=m.key===1?['收缩压','舒张压'][j]:''
      const values=[]
@@ -387,29 +384,23 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
      if(!values.length)continue
      const min=Math.min(...values),max=Math.max(...values)
      extremes.push(label+(min===max?min:min+'–'+max)+m.unit)
+     if(low)changes.push((label||m.name)+'偏低 '+low+' 次，最低为 '+min+m.unit)
+     if(high)changes.push((label||m.name)+'偏高 '+high+' 次，最高为 '+max+m.unit)
      if(low)counts.push(label+'低于 '+lohi[0]+m.unit+' 共 '+low+' 次')
      if(high)counts.push(label+'高于 '+lohi[1]+m.unit+' 共 '+high+' 次')
     }
     if(!extremes.length)continue
-    details.push({...m,range:extremes.join('，'),outside,rows,
+    details.push({...m,changes,range:extremes.join('，'),outside,rows,
      caption:counts.length?counts.join('，')+'，涉及 '+dayCount([...outside])+' 天。':'已记录的读数均在个人设定范围内。'})
    }
-   const keyFinding=details.find(d=>d.outside.has(flagged[0]))
-   const lead=!measured.length?'本期缺少手表测量，无法判断体征变化。':
-    '有记录的 '+covered+' 天中，'+(affected?affected+' 天出现过超出个人范围的读数，共 '+flagged.length+' 次。':'未发现超出个人范围的读数。')
-   const findings=[lead]
+   const keyFinding=details.find(d=>d.changes.length)
+   const findings=[]
    if(keyFinding){
-    const latest=[...keyFinding.outside][0]
-    const also=details.filter(d=>d!==keyFinding&&d.outside.has(latest)).map(d=>d.name)
-    const when=latest.time.toTimeString().slice(0,5)
-    const low=latest.values[0]!=null&&latest.values[0]<ranges[3][0]
-    const direction=low?'偏低':'超出设定范围'
-    findings.push(latest.date.slice(5).replace('-','月')+'日 '+when+'，'+keyFinding.name+'为 '+latest.values[keyFinding.key]+keyFinding.unit+'，'+direction+'。'+(also.length?also.join('、')+'也在同次测量中超出范围。':'')+(low?'请及时联系医生复测血氧。':'复测后仍有异常，请及时就医。'))
-   }
-   if(measured.length){
-    const priorDays=dayCount(prior)
-    const compare=priorDays?'上一周期有 '+dayCount(prior.filter(e=>e.flag))+' 天出现越界（共记录 '+priorDays+' 天）。':'上一周期缺少可比记录。'
-    findings.push(compare+'按当前个人范围统计，同一次测量只计一次。')
+    findings.push('本期'+keyFinding.changes.join('。')+'。',keyFinding.check)
+   }else if(details.length){
+    findings.push('本期测得的'+details.map(d=>d.name).join('、')+'都在设定范围内。建议继续在相近时段测量，方便观察变化。')
+   }else{
+    findings.push('本期暂无手表体征数据。请检查手表与小林的蓝牙连接，完成测量后再查看。')
    }
    addCard('本期健康解读',...findings).classList.add('reportConclusion')
    const urgent='如现在出现严重呼吸困难、胸部紧痛或口唇发青，请立即拨打当地急救电话，不要等待手表复测。'
@@ -421,12 +412,12 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
     if(keyFinding){
      const slots=Array.from({length:6},(_,i)=>{
       const inSlot=e=>Math.floor(e.time.getHours()/4)===i
-      return {hour:i*4,n:dayCount([...keyFinding.outside].filter(inSlot)),base:dayCount(keyFinding.rows.filter(inSlot))}
+      return {hour:i*4,n:dayCount([...keyFinding.outside].filter(inSlot))}
      }).sort((a,b)=>b.n-a.n)
      const slot=slots[0]
      if(slot.n>=2){
       const clock=h=>String(h).padStart(2,'0')+':00'
-      addCard('重复出现的时段',clock(slot.hour)+'–'+clock(slot.hour+4)+' 有 '+slot.base+' 天测过'+keyFinding.name+'，其中 '+slot.n+' 天出现超出范围的读数。','固定的采样时间也会形成重复记录。下次请记下测量前是否刚活动、佩戴是否贴合，以及休息后的复测结果。')
+      addCard('值得留意的时段','本期有 '+slot.n+' 天在 '+clock(slot.hour)+'–'+clock(slot.hour+4)+' 测到'+keyFinding.name+'异常。','下次在这个时段测量时，记下刚才做过的活动和休息后的复测结果。')
      }
     }
     const panel=section('读懂体征变化')
@@ -436,12 +427,12 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
      const head=node(item,'summary')
      node(head,'strong',m.name)
      node(head,'span',m.rows.length+' 次测量')
-     node(head,'small',m.outside.size?m.outside.size+' 次越界':'范围内',m.outside.size?'attention':'')
+     node(head,'small',m.outside.size?m.outside.size+' 次需关注':'范围内',m.outside.size?'attention':'')
      node(item,'b',m.range)
      node(item,'p',m.caption)
      node(item,'p',m.why)
-     node(item,'p',m.check,'recheck')
-     sections.push([m.name+' · '+m.rows.length+' 次测量',m.range+'。'+m.caption,m.why,'复核方法　'+m.check])
+     if(m!==keyFinding)node(item,'p',m.check,'recheck')
+     sections.push([m.name+' · '+m.rows.length+' 次测量',m.range+'。'+m.caption,m.why,...(m===keyFinding?[]:['复测建议　'+m.check])])
     }
    }
    const focus=[]
