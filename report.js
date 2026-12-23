@@ -165,7 +165,7 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
   '了解被看护人主动提到的变化。沟通线索不计入体征异常。',
   '只统计到期后仍未确认的提醒，未确认不代表没有完成。'
  ][k]:view==='健康报表'?'切换 7 天或 30 天，点击日期两侧的箭头切换周期。趋势图按天展示末次读数，环形图按来源统计待关注记录。点击图例查看详情。':view==='正在解读'?'系统正在汇总当前周期的健康记录，完成后自动展示报告。返回可取消本次解读。':'查看本期体征变化、复测建议和日常生活建议。手表数据和沟通线索不能直接确定病因。'
- parent.describe(0,view,intro+'|统计周期|'+periodText+'。'+readings+'。|数据范围|原型使用示例数据。|解读|点击健康解读后自动展示完整报告。展开各项查看原理及复测方法。可用的本地模型仅根据汇总选择跟进问题。'+(pad?'':'App 可将完整报告下载为 PNG 图片。'))
+ if(view!=='完整报告')parent.describe(0,view,intro+'|统计周期|'+periodText+'。'+readings+'。|数据范围|原型使用示例数据。|解读|点击健康解读后自动展示完整报告。展开各项查看原理及复测方法。可用的本地模型仅根据汇总选择跟进问题。'+(pad?'':'App 可将完整报告下载为 PNG 图片。'))
  const palette=['#2879fa','#8b68ed','#12b99a','#ff9951']
  function trend(){
   const hero=node(page,'section','','reportHero')
@@ -410,6 +410,7 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
     node(page,'p',urgent,'reportUrgent')
     sections.push(['',urgent])
    }
+   let slotResult='没有选中异常指标，本期不显示时段卡。'
    if(details.length){
     if(keyFinding){
      const slots=Array.from({length:6},(_,i)=>{
@@ -417,8 +418,10 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
       return {hour:i*4,n:dayCount([...keyFinding.outside].filter(inSlot))}
      }).sort((a,b)=>b.n-a.n)
      const slot=slots[0]
+     slotResult='本期最多只有 '+slot.n+' 天，未达到展示条件。'
      if(slot.n>=2){
       const clock=h=>String(h).padStart(2,'0')+':00'
+      slotResult=keyFinding.name+'在 '+clock(slot.hour)+'–'+clock(slot.hour+4)+' 有 '+slot.n+' 天出现异常。'
       addCard('值得留意的时段','本期有 '+slot.n+' 天在 '+clock(slot.hour)+'–'+clock(slot.hour+4)+' 测到'+keyFinding.name+'异常。','下次在这个时段测量时，记下刚才做过的活动和休息后的复测结果。')
      }
     }
@@ -469,6 +472,31 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
    const note='仅供健康管理参考，不能替代医生诊疗，请勿据此自行调整用药。'
    node(page,'small',note)
    sections.push(['',note])
+
+   // Keep calculation notes in the prototype sidebar, outside the report and PNG.
+   const thresholds=['收缩压','舒张压','心率','血氧'].map((name,i)=>
+    name+' '+ranges[i].join('–')+[' mmHg',' mmHg',' 次/分','%'][i]).join('，')
+   const rules=[
+    '当前周期 · '+periodText,
+    '仅汇总当前被看护人在所选日期内的记录，含首尾两天。手表通过蓝牙传给小林平板，App 同步小林的数据。原型含示例记录。',
+    '本期健康解读 · 蓝色卡片',
+    (keyFinding?findings[0]:'本期未选中异常指标。')+'按血氧、血压、心率的顺序，取首个有异常的指标。偏低和偏高分别计次，取对应最低值和最高值。收缩压、舒张压分开判断。复测建议来自该指标的预设文案。',
+    '判断范围',
+    thresholds+'。优先用个人设置，未设置时用后台默认值，配置无效时用内置值。等于上下限算范围内，缺失值不计。全部正常时提示继续观察，无体征数据时提示检查连接。',
+    '急救提示 · 橙色卡片',
+    '本期有 '+measured.length+' 条手表记录，'+(measured.length?'显示':'隐藏')+'此提示。这是固定的安全提醒，不根据血氧数值或异常次数触发，也不表示系统已识别出急症。',
+    '值得留意的时段',
+    slotResult+'只看蓝卡选中的指标。按本地时间从零点起每 4 小时分段，含起点、不含终点。同一天同一时段出现多次只算 1 天。取天数最多的时段，并列取最早的，至少 2 天才展示。下方记录建议为固定文案。',
+    '顶部三项统计',
+    '心率取 '+heart.length+' 次读数的算术平均值，保留一位小数，范围取最小值和最大值。血压按有读数的记录计次，下方显示最近一次。舌诊按本期报告计次，待复核数取带复核标记的记录。',
+    '读懂体征变化',
+    '逐项显示实测范围、偏高或偏低次数及涉及的日期数。同次血压测量两项均异常，血压只计一次。默认展开蓝卡指标，无异常时展开首个有数据的指标。',
+    '日常健康观察',
+    '汇总需复核的舌诊、日常沟通线索和到期未确认的提醒。每类按时间从近到远取最多 3 个不同标题，配对应建议。未确认不等于未完成。',
+    '下次跟进与生活建议',
+    '原型仅用本地模型从候选问题中选一条，不生成体征结论。模型不可用或超时时取首条。饮食建议根据食欲变化调整，活动建议根据有无心率记录切换。饮水和居家建议使用固定文案。'+(pad?'':'保存到手机时包含全部指标详情，不含右侧说明。')
+   ]
+   parent.describe(0,view,[intro,...rules].join('|'))
    if(!pad){
     button(page,'保存到手机',()=>{
      try{downloadHealthReport(p.name,periodText,stats,sections);status.textContent='已发起下载，请在浏览器下载记录中查看图片。'}
