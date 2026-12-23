@@ -127,7 +127,7 @@ function healthDevices(){
   photo.className='devicePhoto'
   const y={'智能手表':243,'血氧仪':372,'血压计':503}[kind]
   if(y){
-   photo.style.backgroundImage='url("'+pics.healthDevices+'")'
+   queueMicrotask(()=>{if(photo.isConnected)photo.style.backgroundImage='url("'+pics.healthDevices+'")'})
    photo.style.backgroundPosition='-'+(29/3.75)+'cqw -'+y/3.75+'cqw'
   }else photo.textContent=kind==='体温计'?'°C':'血糖'
   const text=document.createElement('span')
@@ -271,7 +271,8 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
   el.classList.add('watchPaper')
   const paper=block('div','paperBoard')
   const img=document.createElement('img')
-  img.src=pics['watch'+k]
+  // Intermediate scenes can be removed within the same navigation task.
+  queueMicrotask(()=>{if(img.isConnected)img.src=pics['watch'+k]})
   img.alt=name+' · 最近测量 '+latest+' '+unit
   paper.append(img)
   function place(node,x,y,w,h){

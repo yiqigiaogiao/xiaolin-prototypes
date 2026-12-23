@@ -801,6 +801,23 @@ window.previewBoard=(n,first)=>{
   first?home(n):go(n)
  }else go(n,first?2:0)
 }
-return {careSwitch,quietHours,tabletReminders,startSetup,diagram,scopeId:()=>person()?.id||0,mount,close,back:()=>{if(route){route();return true}return false},tongueScreen,users,health,devices}
+// Guided health routes click home controls before showing the selected scene.
+function boardImage(img,src,isHome){
+ if(!isHome||!parent.opensHealthScene?.()){img.src=src;return}
+ function afterRoute(){
+  if(!img.isConnected)return
+  const observer=new MutationObserver(reveal)
+  function reveal(){
+   if(img.isConnected&&root.querySelector('.artboard,#care'))return
+   observer.disconnect()
+   if(img.isConnected)img.src=src
+  }
+  observer.observe(root,{childList:true})
+  reveal()
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(afterRoute),{once:true})
+ else requestAnimationFrame(afterRoute)
+}
+return {boardImage,careSwitch,quietHours,tabletReminders,startSetup,diagram,scopeId:()=>person()?.id||0,mount,close,back:()=>{if(route){route();return true}return false},tongueScreen,users,health,devices}
 })()
 </script>

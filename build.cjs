@@ -150,13 +150,16 @@ for(const product of ['app','tablet']){
    }
    const version=full?'1.6':Object.hasOwn(screens,id)?id:latest
    preload(screens[version],'fetch','high')
-   const images=new Set([${serialize(home)}])
+   // Only predict the health art for the default route. Deep links may open a report.
+   const images=new Set()
+   if(version!=='1.7')images.add(${serialize(home)})
+   else if(!location.hash.includes('/'))images.add(${serialize(product==='app'?online.pics.watch0:online.pics.healthDevices)})
    if(!full&&version==='1.6'&&!location.hash.includes('/')){
     images.add(${serialize(online.guide.home1)})
     images.add(${serialize(online.guide.home2)})
     images.add(${serialize(online.guide.A02)})
    }
-   for(const img of images)preload(img,'image',img===${serialize(online.guide.home1)}||full?'high':'auto')
+   for(const img of images)preload(img,'image',version==='1.7'||img===${serialize(online.guide.home1)}||full?'high':'auto')
    preload(${serialize(online.guide.presenter)},'image','low')
   })()
   </script>`

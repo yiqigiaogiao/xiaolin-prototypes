@@ -238,7 +238,8 @@ Care.close()
  clearTimeout(delay);closePanel();$('#toast').textContent=''
  if(page&&!replace)stack.push([page,view.scrollTop])
  page=n;const [height,src]=pics[({73:'family67',74:'family68',273:'family69',61:'family67',62:'family68',63:261,86:285,87:286,88:287,89:288})[n]||n]
- sheet.style.height=height/2+'cqw';sheet.innerHTML='<img alt="小林机器人平板" src="'+src+'">';view.scrollTop=0
+ sheet.style.height=height/2+'cqw';sheet.innerHTML='<img alt="小林机器人平板" >';view.scrollTop=0
+ Care.boardImage(sheet.firstElementChild,src,n===73)
  $('#flip').textContent=n===273?'第一屏 ›':'下一屏 ›'
  function b(x,y,w,h,name,k,swap=false){
  let el=document.createElement('button');el.title=name;el.setAttribute('aria-label',name);el.style.cssText='left:'+x/2+'%;top:'+y/2+'cqw;width:'+w/2+'%;height:'+h/2+'cqw'

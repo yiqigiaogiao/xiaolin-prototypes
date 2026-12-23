@@ -1,4 +1,5 @@
-function currentHealthRelease(){return current.id==='1.7'||fullMode}
+function opensHealthScene(){return current.id==='1.7'}
+function currentHealthRelease(){return opensHealthScene()||fullMode}
 const tabletFlow=data.product==='tablet',pages=tabletFlow?tabletPages:appPages
 const {flows,homeKey,homeFlow,onboarding,faceLogin,phoneOnly}=makeFlows(data,pages)
 let activeFlow,position=0,travel=false

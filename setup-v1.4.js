@@ -117,6 +117,8 @@ if(pad&&hash==='#codes')return codes()
  if(!pad&&hash==='#download'){adminLogin();return window.visitStep(2)}
  if(!pad&&requested)return D.demoInstalled?scanRobot():adminLogin()
  if(hash==='#login')return startSetup()
+ // The health guide selects its scene on DOMContentLoaded. Keep explicit setup links above.
+ if(parent.opensHealthScene?.())return
  if(pad)return codes(!!D.setup?.completed)
  adminLogin()
 })
