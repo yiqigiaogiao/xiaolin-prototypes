@@ -1,3 +1,45 @@
+// Render the same report content locally, independent of viewport or scroll position.
+function downloadHealthReport(name,period,stats,sections){
+ const canvas=document.createElement('canvas')
+ const ctx=canvas.getContext('2d')
+ const font=(size,weight)=>weight+' '+size+'px "Microsoft YaHei","PingFang SC",sans-serif'
+ const lines=[]
+ let y=438
+ function paragraph(text,heading=false){
+  ctx.font=font(heading?42:35,heading?700:400)
+  let line=''
+  for(const ch of text){
+   if(ctx.measureText(line+ch).width>930){lines.push([line,y,heading]);y+=56;line=''}
+   line+=ch
+  }
+  lines.push([line,y,heading]);y+=heading?70:76
+ }
+ for(const [title,...parts] of sections){
+  if(title)paragraph(title,true)
+  for(const text of parts)paragraph(text)
+  y+=20
+ }
+ canvas.width=1080;canvas.height=y+30
+ ctx.fillStyle='#f3f8ff';ctx.fillRect(0,0,1080,canvas.height)
+ ctx.fillStyle='#176cec';ctx.fillRect(0,0,1080,210)
+ function draw(text,x,y,size,color,weight=400,max=930){
+  ctx.font=font(size,weight);ctx.fillStyle=color;ctx.fillText(text,x,y,max)
+ }
+ draw('健康报告',70,84,56,'white',700)
+ draw(name+'    ·    '+period,70,150,35,'white')
+ ctx.fillStyle='white';ctx.fillRect(48,190,984,194)
+ stats.forEach(([label,value,note],i)=>{
+  draw(label,75+i*325,240,31,'#546881')
+  draw(value,75+i*325,300,42,'#176cec',700,295)
+  draw(note,75+i*325,353,29,'#546881',400,295)
+ })
+ for(const [text,top,heading] of lines)draw(text,75,top,heading?42:35,heading?'#1459b6':'#263e5e',heading?700:400)
+ const a=document.createElement('a')
+ a.href=canvas.toDataURL('image/png')
+ if(!a.href.startsWith('data:image/png'))throw Error()
+ a.download='健康报告-'+period.replace(' 至 ','_')+'.png'
+ document.body.append(a);a.click();a.remove()
+}
 // Calendar periods are local to the tablet and include both endpoints.
 const reportEnabled=parent.currentHealthRelease?.()===true
 const sourceLabels=['手表异常','舌诊记录','日常沟通','提醒任务']
@@ -61,7 +103,7 @@ function reportData(p,dateAt,days,offset){
  ])add(k,dateAt(-n),title,body,flag)
  return events.sort((a,b)=>b.time-a.time)
 }
-function openReport(back,days=7,offset=0,view='健康报表',index=0){
+function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretation=''){
  const p=person()
  if(!p||!allowed('health',p))return denied()
  const now=new Date(),dateAt=n=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+n,9)
@@ -74,13 +116,14 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0){
  const prev=period(offset+1)
  const go=(v='健康报表',i=0)=>openReport(back,days,offset,v,i)
  const k=sourceLabels.findIndex(t=>view.startsWith(t))
- const up=view==='健康报表'?back:view.endsWith('详情')?()=>go(sourceLabels[k]):view==='健康解读'?()=>go('综合解读'):()=>go()
+ const up=view==='健康报表'?back:view.endsWith('详情')?()=>go(sourceLabels[k]):()=>go()
  close();route=up
  const page=document.createElement('section')
  page.className='artboard watchView report17'
  page.onpointerdown=page.onpointerup=e=>e.stopPropagation()
  page.overview=(latest=false)=>latest?openReport(back,days):go()
  page.onrefresh=()=>go(view,index)
+ page.restartReport=()=>go('正在解读')
  root.append(page)
  function node(host,tag,text='',cls=''){
   const el=document.createElement(tag);el.className=cls;el.textContent=text;host.append(el);return el
@@ -115,8 +158,8 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0){
   '统计本期舌诊次数，逐条区分采集完成、需要复核和建议重拍。',
   '核实被看护人主动提到的变化。沟通线索不计入体征异常。',
   '只统计到期后仍未确认的提醒，未确认不代表没有完成。'
- ][k]:view==='健康报表'?'切换 7 天或 30 天，点击日期两侧的箭头切换周期。趋势图按天展示末次读数，环形图按来源统计待关注记录。点击图例查看详情。':view==='健康解读'?'结合饮食、饮水、居住环境和活动安排查看建议。已有医嘱时以医嘱为准。':'先看本期记录，再核对超出范围的指标。读数与沟通线索不能直接确定病因。'
- parent.describe(0,view,intro+'|统计周期|'+periodText+'。'+readings+'。|数据范围|原型使用示例数据，同一次测量多项越界只计一次。|解读|默认显示规则摘要和预置解读示例。点击生成时仅向本地中文模型提供汇总。')
+ ][k]:view==='健康报表'?'切换 7 天或 30 天，点击日期两侧的箭头切换周期。趋势图按天展示末次读数，环形图按来源统计待关注记录。点击图例查看详情。':view==='正在解读'?'系统正在汇总当前周期的健康记录，完成后自动展示报告。返回可取消本次解读。':'先看本期记录，再核对超出范围的指标。读数与沟通线索不能直接确定病因。'
+ parent.describe(0,view,intro+'|统计周期|'+periodText+'。'+readings+'。|数据范围|原型使用示例数据，同一次测量多项越界只计一次。|解读|点击健康解读后自动展示完整报告。支持本地中文模型时仅处理汇总，其他情况使用规则摘要。'+(pad?'':'App 可将完整报告下载为 PNG 图片。'))
  const palette=['#2879fa','#8b68ed','#12b99a','#ff9951']
  function trend(){
   const hero=node(page,'section','','reportHero')
@@ -224,7 +267,7 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0){
   trend()
   overview()
   breakdown()
-  button(page,'综合解读',()=>go('综合解读'),'reportCTA')
+  button(page,'健康解读',()=>go('正在解读'),'reportCTA')
   const activity=section('每日步数')
   const buckets=Array.from({length:days},(_,i)=>{
    const date=stamp(dateAt(i+1-(offset+1)*days))
@@ -260,11 +303,64 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0){
     else button(entry,'查看详情',()=>go(view+'详情',i))
    }
    if(detail||!records.length)button(page,'返回健康报表',()=>go(),'reportCTA')
+  }else if(view==='正在解读'){
+   const loading=node(page,'div','','reportLoading')
+   loading.setAttribute('role','status')
+   const orb=node(loading,'div','','reportOrb')
+   orb.innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 54C5 36 3 20 14 13Q24 7 32 18Q40 7 50 13C61 20 59 36 32 54Z"/><path d="M6 32H22L27 24L34 41L39 32H58"/></svg>'
+   node(loading,'h2','正在解读健康数据')
+   node(loading,'p','汇总本期记录，整理健康建议')
+   node(loading,'div','','reportProgress')
+   let model,interpretation='',ready=false
+   function finish(){
+    if(!page.isConnected||person()?.id!==p.id)return
+    openReport(back,days,offset,'完整报告',0,interpretation)
+   }
+   page.finishReport=finish
+   let modelPending=!!window.LanguageModel&&nums.some(Boolean)
+   const minimum=setTimeout(()=>{ready=true;if(!modelPending)finish()},1600)
+   const deadline=setTimeout(finish,4500)
+   const observer=new MutationObserver(()=>{
+    if(page.isConnected)return
+    observer.disconnect();clearTimeout(minimum);clearTimeout(deadline);model?.destroy()
+   })
+   observer.observe(root,{childList:true})
+   if(modelPending)(async()=>{
+    try{
+     const options={expectedInputs:[{type:'text',languages:['zh']}],expectedOutputs:[{type:'text',languages:['zh']}]}
+     if(await LanguageModel.availability(options)!=='available'||!page.isConnected)return
+     model=await LanguageModel.create(options)
+     if(!page.isConnected){model.destroy();return}
+     const result=await model.prompt('用中文向家人解释本期记录，限100字。区分测量和待核实线索。不推断病因、睡眠，不做诊断，不开药，不打分。仅依据以下信息。'+readings+'。'+summary+'。'+evidence+'。'+guidance.filter((_,i)=>nums[i]).join(''))
+     interpretation=result.trim().slice(0,240)
+    }catch{/* Use the local summary when the optional model is unavailable. */}
+    finally{modelPending=false;if(ready)finish()}
+   })()
   }else{
-   if(view==='综合解读')overview()
-   const card=section(view==='综合解读'?'本期健康解读':'日常生活建议')
-   if(view==='健康解读'&&items.length){
+   overview()
+   const sections=[]
+   function addCard(title,...parts){
+    const card=section(title)
+    for(const text of parts)node(card,'p',text)
+    sections.push([title,...parts])
+    return card
+   }
+   const lowOxygen=items.filter(e=>e.kind===0&&e.body.includes('血氧 92%')).length
+   const conclusion=!items.length?'本期暂无记录，无法进行健康解读。':
+    lowOxygen?'本期有 '+lowOxygen+' 次血氧读数为 92%，低于个人设定范围。请核对表带贴合度，保持手腕平稳再复测。若复测仍偏低，请及时联系医生。':
+    nums[0]?guidance[0]:heart.length?'本期手表测量未发现超出个人设定范围的记录。':'本期缺少手表数据，请结合已有记录核实近况。'
+   addCard('本期健康解读',interpretation||conclusion).classList.add('reportConclusion')
+   const focus=[summary+'。']
+   if(evidence)focus.push(evidence+'。同一次测量可涉及多项指标。')
+   for(const i of [1,2,3])if(nums[i]){
+    const titles=[...new Set(items.filter(e=>e.kind===i&&e.flag).map(e=>e.title))]
+    focus.push(sourceLabels[i]+' · '+titles.slice(0,3).join('、')+'。'+guidance[i])
+   }
+   addCard('记录与跟进',...focus)
+   if(items.length){
+    const card=section('日常生活建议')
     const appetite=items.some(e=>e.title==='食欲变化')
+    const life=['日常生活建议']
     for(const [label,body] of [
      ['吃 · 饮食',appetite?'本期提到胃口一般。试试少量多餐，选择易咀嚼的鱼、蛋或豆腐，记录食量变化。':'三餐搭配蔬菜、主食和鱼蛋豆类，少用高盐酱料。'],
      ['喝 · 饮水','白天分次喝白水，少喝含糖饮料。已有医嘱限制饮水量时按医嘱执行。'],
@@ -274,38 +370,21 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0){
      const title=node(card,'strong',label.slice(4),'lifeTitle')
      title.dataset.icon=label[0]
      node(card,'p',body)
+     life.push(label.slice(4)+' · '+body)
     }
+    sections.push(life)
    }
-   if(view==='综合解读'){
-    node(card,'p',summary)
-    if(evidence)node(card,'p',evidence+'。同一次测量可涉及多项指标。')
+   const note='仅供健康管理参考，不能替代医生诊疗，请勿据此自行调整用药。'
+   node(page,'small',note)
+   sections.push(['',note])
+   if(!pad){
+    button(page,'保存到手机',()=>{
+     try{downloadHealthReport(p.name,periodText,stats,sections);status.textContent='已发起下载，请在浏览器下载记录中查看图片。'}
+     catch{status.textContent='图片生成失败，请重试。'}
+    },'reportCTA saveReport')
+    const status=node(page,'small','','reportStatus')
+    status.setAttribute('role','status')
    }
-   if(!items.length)node(card,'p','缺少记录，无法解读。')
-   if(view==='综合解读'&&p.id===1&&offset===0&&items.some(e=>e.title==='活动后疲倦')&&
-      items.filter(e=>e.kind===0&&e.title.includes('血氧')&&e.body.includes('血氧 92%')).length>=2){
-    const example=node(card,'div','','reportExample')
-    node(example,'strong','AI 解读示例')
-    node(example,'p','多次记录到血氧 92%，低于本人的设定范围。先核对表带贴合度，保持手腕平稳再复测。沟通中提到的疲倦需单独核实，无法据此推断病因。若复测仍偏低，请及时联系医生。')
-   }
-   if(view==='综合解读'&&!card.querySelector('.reportExample'))guidance.forEach((t,i)=>{if(nums[i])node(card,'p',sourceLabels[i]+' · '+t)})
-   if(view==='综合解读'){
-    if(nums.some(Boolean))button(card,'生成 AI 解读',async e=>{
-     const b=e.currentTarget;b.disabled=true
-     const result=card.querySelector('.reportResult')||node(card,'p','','reportResult')
-     result.textContent='正在检查本地模型…'
-     let model
-     try{
-      const options={expectedInputs:[{type:'text',languages:['zh']}],expectedOutputs:[{type:'text',languages:['zh']}]}
-      if(!window.LanguageModel||await LanguageModel.availability(options)!=='available')throw Error()
-      model=await LanguageModel.create(options)
-      result.textContent=await model.prompt('请用中文向家人解释本周期汇总，按吃、喝、住、行分别给出生活建议，限180字。不推断睡眠或未采集的指标。只能基于以下事实和建议，区分超阈值测量与待核实事项，不能诊断、推断病因、开药或给出风险分数。'+readings+'。'+summary+'。'+evidence+'。'+guidance.filter((_,i)=>nums[i]).join(''))
-      b.textContent='本地 AI 解读'
-     }catch{result.textContent='本机暂无法使用中文模型，未生成新解读。';b.disabled=false;b.textContent='重试'}
-     finally{model?.destroy()}
-    })
-    button(page,'查看健康解读',()=>go('健康解读'),'reportCTA')
-   }else button(page,'返回健康报表',()=>go(),'reportCTA')
-   node(page,'small','不能替代医生诊疗，请勿据此自行调整用药。')
   }
  }
 }

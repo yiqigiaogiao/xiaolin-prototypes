@@ -58,7 +58,7 @@ function followFlow(step,title){
   let f,i
   if(report){
    const [days,offset]=report.dataset.period.split(':').map(Number)
-   const name=title==='健康报表'?(offset?'历史对比':'周期概览'):title.replace(/详情$/,'').replace('健康解读','综合解读')
+   const name=title==='健康报表'?(offset?'历史对比':'周期概览'):title.replace(/详情$/,'').replace(/^(正在解读|完整报告)$/,'综合解读')
    f=items.find(x=>x.name===name)
    if(f)i=title==='健康报表'?(offset||days===30?3:2):f.nodes.findIndex(n=>n.label===title)
   }else if(title.startsWith('健康监测 · ')){
@@ -128,7 +128,8 @@ function navigateFlow(flow,index){
     (index===2&&flow!==activeFlow||flow===activeFlow&&index===position-1&&!['周期概览','历史对比'].includes(flow.name))){
   travel=true
   try{
-   if(flow===activeFlow)panel.querySelector('header button').click()
+   if(flow===activeFlow&&flow.name==='综合解读'&&index===3)panel.restartReport()
+   else if(flow===activeFlow)panel.querySelector('header button').click()
    else panel.overview()
    activeFlow=flow;position=index;drawFlow()
   }finally{travel=false}
@@ -154,7 +155,7 @@ function navigateFlow(flow,index){
     const options=[...doc.querySelectorAll('.pick17[aria-pressed=false]')]
     if(!doc.querySelector('.pick17[aria-pressed=true]'))options.slice(0,2).forEach(b=>b.click())
    }
-   if(control==='btResult'){doc.querySelector('#care')?.onfound?.()}else if(pages[key]&&(!i||tabletFlow&&(timedBoards.has(key)||['106','107','108'].includes(key)))){
+   if(control==='reportReady'){doc.querySelector('.report17')?.finishReport?.()}else if(control==='btResult'){doc.querySelector('#care')?.onfound?.()}else if(pages[key]&&(!i||tabletFlow&&(timedBoards.has(key)||['106','107','108'].includes(key)))){
     win.previewBoard(Number(key),i===0)
    }else if(control==='pickHardware'&&(fullMode||current.id==='1.5')&&!tabletFlow){
     const item=doc.querySelector('button[aria-label="'+key+'"]')
