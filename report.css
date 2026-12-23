@@ -81,6 +81,9 @@ main .watchView header button.reportEntryButton{font-weight:bold;color:#1165cb;b
 @media(prefers-reduced-motion:reduce){.reportOrb:after,.reportOrb svg,.reportProgress:after{animation:none}}
 .reportConclusion{background:linear-gradient(120deg,#1562dc,#248bf8);color:white}
 .reportConclusion p{color:white;margin-bottom:0}
+main .artboard.report17.reportOverview{padding-bottom:0;scroll-padding-bottom:19cqw}
+.report17 .reportDock{position:sticky;bottom:0;z-index:5;padding:2cqw 4.25cqw 3cqw;margin:0 -4.25cqw;background:#f3f7fc;box-shadow:0 -1cqw 3cqw #183e7710}
+main .report17 .reportDock button.reportCTA{margin:0}
 main .report17 button.saveReport{position:sticky;bottom:2cqw;box-shadow:0 0 0 1cqw #f3f7fc,0 2cqw 5cqw #1451ad25}
 .reportStatus:empty{display:none}
 

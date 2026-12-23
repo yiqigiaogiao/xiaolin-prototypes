@@ -273,7 +273,6 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
   trend()
   overview()
   breakdown()
-  button(page,'健康解读',()=>go('正在解读'),'reportCTA')
   const activity=section('每日步数')
   const buckets=Array.from({length:days},(_,i)=>{
    const date=stamp(dateAt(i+1-(offset+1)*days))
@@ -293,6 +292,9 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
    for(const d of [from,to])node(axis,'small',d.slice(5).replace('-','/'))
   }else node(activity,'small','本期暂无步数记录')
   node(page,'small','仅供健康管理参考，不用于诊断。')
+  page.classList.add('reportOverview')
+  const dock=node(page,'div','','reportDock')
+  button(dock,'健康解读',()=>go('正在解读'),'reportCTA')
  }else{
   node(page,'small',periodText)
   if(k>=0){

@@ -506,16 +506,31 @@ const historyGuide=(()=>{
   dialog.classList.toggle('historyPick',narrate===true)
   dialog.addEventListener('close',()=>dialog.classList.remove('historyPick'),{once:true})
   $('#frameMap header span').textContent='V'+current.id+' · '+nameOfProduct+(narrate===true?' · 选择节点朗读':'')
+  const overview=current.id==='1.7'&&narrate!==true
+  const title='本次迭代的完整流程'
+  if(overview){
+   index.append(button(title,()=>show(null)))
+   select.append(new Option(title,-1))
+  }
   function show(f){
    panel.replaceChildren()
    select.value=items.indexOf(f)
    for(const b of index.querySelectorAll('button'))b.removeAttribute('aria-current')
-   const selected=index.querySelectorAll('button')[items.indexOf(f)]
+   const selected=index.querySelectorAll('button')[items.indexOf(f)+Number(overview)]
    selected.setAttribute('aria-current','true')
    selected.scrollIntoView({block:'nearest'})
-   const related=items.filter(a=>a!==f&&(a.group===f.group||
-    tabletFlow&&f.name==='视频代入'&&['原视频播放','视频播放'].includes(a.name)))
-   for(const x of [f,...related]){
+   if(!f){
+    index.scrollTop=0
+    const intro=make('section','','mapCard')
+    intro.append(make('h4',title),make('p','手表通过蓝牙向小林平板传输数据，家属 App 从小林同步记录。'),
+     make('p',tabletFlow?'连接手表 → 查看指标趋势 → 选择报表周期 → 查看健康解读':'同步记录 → 查看指标趋势 → 选择报表周期 → 查看健康解读 → 保存到手机'))
+    panel.append(intro)
+   }
+   const related=f?items.filter(a=>a!==f&&(a.group===f.group||
+    tabletFlow&&f.name==='视频代入'&&['原视频播放','视频播放'].includes(a.name))):[]
+   let heading
+   for(const x of f?[f,...related]:items){
+    if(!f&&heading!==x.group)panel.append(make('h3',heading=x.group))
     panel.append(drawScene(x,(flow,i)=>{
      dialog.close()
      navigateFlow(flow,i)
@@ -536,7 +551,7 @@ const historyGuide=(()=>{
   function change(e){e.stopImmediatePropagation();show(items[select.value])}
   dialog.addEventListener('close',()=>select.removeEventListener('change',change,true),{once:true})
   dialog.showModal()
-  if(items.length)show(items.includes(focus)?focus:items[0])
+  if(items.length)show(overview?null:items.includes(focus)?focus:items[0])
  }
  return {start17,advance17,walk,reset,start,stop,jump,menu,refresh,note,map}
 })()
