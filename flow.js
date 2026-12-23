@@ -1,3 +1,4 @@
+function currentHealthRelease(){return current.id==='1.7'||fullMode}
 const tabletFlow=data.product==='tablet',pages=tabletFlow?tabletPages:appPages
 const {flows,homeKey,homeFlow,onboarding,faceLogin,phoneOnly}=makeFlows(data,pages)
 let activeFlow,position=0,travel=false
@@ -48,6 +49,25 @@ function drawFlow(message){
 }
 function followFlow(step,title){
  if(travel||!hasGuide()||(current.id==='1.5'&&activeFlow?.walk))return
+ if(current.id==='1.7'){
+  const items=current.features[data.product].map(name=>flows.find(f=>f.name===name))
+  const report=$('iframe').contentDocument.querySelector('.report17')
+  let f,i
+  if(report){
+   const [days,offset]=report.dataset.period.split(':').map(Number)
+   const name=title==='健康报表'?(offset?'历史对比':'周期概览'):title.replace(/详情$/,'').replace('跟进建议','综合解读')
+   f=items.find(x=>x.name===name)
+   if(f)i=title==='健康报表'?(offset||days===30?3:2):f.nodes.findIndex(n=>n.label===title)
+  }else if(title.startsWith('健康监测 · ')){
+   f=items.find(x=>x.name==='指标趋势')
+   i=Math.max(tabletFlow?2:1,f.nodes.findIndex(n=>n.label===title.split(' · ')[1]))
+  }else{
+   f=items.find(x=>x.name===title)||items.find(x=>x.nodes.some(n=>n.label===title))
+   if(f)i=f.nodes.findIndex(n=>n.label===title)
+  }
+  if(f&&i>=0){activeFlow=f;position=i;drawFlow()}
+  return
+ }
  if(step||title==='扫码绑定小林'){
   activeFlow=step===8||step===9?faceLogin:onboarding;position=Math.max(0,activeFlow.nodes.findIndex(n=>n.step===step))
   drawFlow()
@@ -100,6 +120,17 @@ function navigateFlow(flow,index){
   try{win.visitStep(flow.nodes[index].step)}finally{travel=false}
   return
  }
+ const panel=win.document.querySelector('.report17')
+ if(current.id==='1.7'&&panel&&flow.group==='健康报表'&&index>=2&&
+    (index===2&&flow!==activeFlow||flow===activeFlow&&index===position-1&&!['周期概览','历史对比'].includes(flow.name))){
+  travel=true
+  try{
+   if(flow===activeFlow)panel.querySelector('header button').click()
+   else panel.overview()
+   activeFlow=flow;position=index;drawFlow()
+  }finally{travel=false}
+  return
+ }
  const prior=activeFlow
  // A detail or chat may have replaced the controls on the current frame step.
  const inFrame=fullMode&&flow.group==='电子相框'&&win.document.querySelector('#frame16')
@@ -149,6 +180,7 @@ function navigateFlow(flow,index){
     else if(control==='frameVoice')target=[...$('#flowActions').querySelectorAll('button')].find(b=>b.textContent==='模拟语音指令')
     else if(control==='触发紧急来电')target=$('#flowActions .action')
     else if(control.startsWith('.'))target=doc.querySelector(control)
+    else if(control==='查看详情'&&doc.querySelector('.report17'))target=buttons.find(named)
     else target=buttons.reverse().find(named)||[...document.querySelectorAll('#details .frameCommands button')].find(named)
     if(!target||target.getAttribute('aria-disabled')==='true'){
      drawFlow('请在当前页面操作「'+label+'」，部分步骤需要相应权限或已有记录。')
@@ -200,6 +232,8 @@ function selectReleaseFlows(){
  for(const f of flows){
   const releases=data.versions.slice(releaseOrder.indexOf(current.id))
   f.version=releases.find(v=>v.features[data.product].includes(f.name))?.id||updated.get(f.name)||latest.id
+  f.originalGroup??=f.group
+  f.group=current.id==='1.7'&&current.features[data.product].includes(f.name)&&f.originalGroup!=='健康报表'?'健康管理':f.originalGroup
   f.originalNodes??=f.nodes
   f.nodes=f.originalNodes
   // Keep the original flow key for old links and the family App.
@@ -216,7 +250,7 @@ function selectReleaseFlows(){
   f.originalHint??=f.hint
   f.hint=f.originalHint
   if(tabletFlow&&f.group==='硬件绑定')f.hint='在平板搜索附近的设备，核对编号后确认配对。'
-  if(['1.4','1.6'].includes(current.id)&&tabletFlow&&f.name==='添加并连接硬件'){
+  if(['1.4','1.6','1.7'].includes(current.id)&&tabletFlow&&f.name==='添加并连接硬件'){
    f.nodes=[...flows.find(x=>x.name==='健康管理').nodes,
     {key:'蓝牙添加',label:'蓝牙添加',control:'＋ 添加设备'},
     {key:'正在搜索',label:'正在搜索',control:'搜索附近设备'},
@@ -226,7 +260,7 @@ function selectReleaseFlows(){
     {key:'连接成功',label:'连接成功',control:'btResult'}]
    f.hint='在平板搜索附近设备，核对被看护人后配对。底部步骤仅预览，实际添加请在设备内操作。'
   }
-  if(['1.4','1.6'].includes(current.id)&&tabletFlow&&['健康监测','健康数据与同步','设备管理'].includes(f.name)){
+  if(['1.4','1.6','1.7'].includes(current.id)&&tabletFlow&&['健康监测','健康数据与同步','设备管理'].includes(f.name)){
    f.nodes=flows.find(item=>item.name==='健康管理').nodes.slice()
    if(f.name!=='设备管理')f.nodes.push({key:'健康监测',label:'健康监测',control:'查看数据'})
    if(f.name==='设备管理')f.nodes.push({key:'设备管理',label:'设备管理'})
@@ -269,7 +303,7 @@ function watchWalkthrough(){
  const box=document.createElement('section')
  box.className='watchGuide'
  const peer=tabletFlow?'app':'tablet'
- const target=tabletFlow?'健康监测':'健康管理'
+ const target='健康管理'
  const steps=['平板 · 健康管理 → 添加设备 → 搜索附近设备','核对设备和被看护人 → 确认配对','手表通过蓝牙传输测量记录 → 小林平板接收','App · 数据同步 → 同步数据 → 查看记录']
  for(const [i,text] of steps.entries()){
   const row=document.createElement('p')
@@ -277,7 +311,7 @@ function watchWalkthrough(){
   box.append(row)
  }
  const link=document.createElement('a')
- link.href='../'+peer+'/#v1.4/'+encodeURIComponent(target)
+ link.href='../'+peer+'/#v1.7/'+encodeURIComponent(target)
  link.target='_blank';link.rel='noopener'
  link.textContent='打开'+(tabletFlow?' App ':'平板')+target+' ↗'
  box.append(link)
@@ -287,6 +321,7 @@ function watchWalkthrough(){
  box.scrollIntoView({block:'nearest'})
 }
 function menuItems(){
+ if(current.id==='1.7')return historyGuide.menu()
  if(current.id==='1.5'&&!fullMode)return historyGuide.menu()
  if(!hasGuide())return historyGuide.menu()
  const list=$('#flowList'),query=$('.flowHead input').value.trim().toLowerCase()

@@ -89,6 +89,15 @@ const historyGuide=(()=>{
   doc=win.document
   list=hasGuide()?flows.filter(f=>releaseOrder.indexOf(f.version)>=releaseOrder.indexOf(current.id)||current.id==='1.5'&&f.group==='电子相框'):boards()
   const [,encoded,index]=location.hash.split('/')
+  if(current.id==='1.7'){
+   pm.append(scope15)
+   scope15.onchange=silence
+   list=current.features[data.product].map(name=>flows.find(f=>f.name===name))
+   const f=list.find(x=>encodeURIComponent(x.name)===encoded)||list.find(x=>encodeURIComponent(x.group)===encoded)||list[0]
+   navigateFlow(f,f.nodes[index]?Number(index):start17(f))
+   refresh()
+   return true
+  }
   if(current.id==='1.5'&&!fullMode&&init15(win,encoded,index))return true
   const f=list.find(x=>encodeURIComponent(x.name)===encoded)
   if(!hasGuide()){
@@ -135,9 +144,24 @@ const historyGuide=(()=>{
   const names=Object.keys(current.entries[data.product])
   return list.filter(f=>current.features[data.product].includes(f.name)||names.includes(f.name))
  }
+ function start17(f){return f.group==='健康报表'?2:1}
  function menu(){
   const q=$('.flowHead input').value.trim().toLowerCase(),box=$('#flowList')
   box.replaceChildren()
+  if(current.id==='1.7'){
+   const grid=make('div','','releaseFeatures')
+   for(const g of ['健康管理','健康报表']){
+    const options=list.filter(f=>f.group===g)
+    const match=options.find(f=>[g,f.name,'v1.7',...f.nodes.map(n=>n.label)].join(' ').toLowerCase().includes(q))
+    if(!match)continue
+    const b=button(g,()=>navigateFlow(match,start17(match)),activeFlow?.group===g)
+    tagVersion(b,match)
+    grid.append(b)
+   }
+   if(grid.childElementCount)box.append(make('h3','V1.7 本次更新 · '+grid.childElementCount+' 个功能'),grid)
+   else box.textContent='没有匹配的功能'
+   return
+  }
   if(current.id==='1.5'&&!fullMode)return menu15(q,box)
   for(const g of new Set(releaseItems().map(f=>f.group))){
    const row=make('div')
@@ -159,12 +183,12 @@ const historyGuide=(()=>{
  function update(){
   const f=activeFlow,n=f?.nodes[position]
   if(!doc||!n)return
-  if(!f.walk)silence()
+  if(!f.walk&&current.id!=='1.7')silence()
   const scenes=$('#chapters')
   scenes.hidden=false
   const siblings=releaseItems().filter(x=>x.group===f.group)
   if(!siblings.includes(f))siblings.unshift(f)
-  scenes.replaceChildren(...siblings.map(x=>button(x.name,()=>navigateFlow(x,0),x===f)))
+  scenes.replaceChildren(...siblings.map(x=>button(x.name,()=>navigateFlow(x,current.id==='1.7'?start17(x):0),x===f)))
   scenes.scrollLeft=Math.max(0,scenes.querySelector('[aria-current]').offsetLeft-80)
   $('#flowTitle').textContent=f.group||f.name
   if(list.includes(f)&&!f.contextOnly)history.replaceState(null,'','#v'+current.id+'/'+encodeURIComponent(f.name)+'/'+position+(f.walk?'/walk':''))
@@ -210,14 +234,14 @@ const historyGuide=(()=>{
   voice.onend=()=>{
    if(voice15!==voice)return
    const scope=scope15.selectedIndex
-   if(!scope||!activeFlow?.walk)return silence()
+   if(!scope||!activeFlow?.walk&&current.id!=='1.7')return silence()
    let f=activeFlow,i=position+1
    if(i>=f.nodes.length){
     f=list[list.findIndex(x=>x.name===f.name)+1];i=0
     if(!f||scope===1||scope===2&&f.group!==activeFlow.group)return silence()
    }
    playing15=true
-   try{walk(f,i)}finally{playing15=false}
+   try{current.id==='1.7'?navigateFlow(f,i):walk(f,i)}finally{playing15=false}
    if(activeFlow!==f||position!==i)return fallback()
    talking=false
    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(voice15===voice)play()}))

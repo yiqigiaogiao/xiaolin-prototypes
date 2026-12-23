@@ -31,15 +31,15 @@ for(const product of ['app','tablet']){
   // Preserve the original frame embedded in the V1.5 call and health screens.
   const frameRoot=revised?'frame/v1.5/':'frame/'
   const photoTabs=product==='tablet'&&v.id==='1.6'
-  const css=read('zhl-v1.4.css')+(['1.4','1.6'].includes(v.id)?read('watch.css'):'')+(frame?read(frameRoot+'frame.css'):'')+(photoTabs?photoStyle:'')+(revised?read('ui17.css'):'')+(v.id==='1.6'&&product==='app'?basicStyle:'')
+  const css=(['1.7','1.6'].includes(v.id)?read('report.css'):'')+read('zhl-v1.4.css')+(['1.4','1.6','1.7'].includes(v.id)?read('watch.css'):'')+(frame?read(frameRoot+'frame.css'):'')+(photoTabs?photoStyle:'')+(revised?read('ui17.css'):'')+(v.id==='1.6'&&product==='app'?basicStyle:'')
   let setup=read('setup-v1.4.js').replace('#v1.4','#v'+v.id)
    .replace('// TABLET_LOGIN',()=>product==='tablet'?read('tablet/login.js'):'').replace('FLOW_SVG',()=>svg)
   // Run the default V1.6 setup before the shell opens its deep link. A later
   // window load must not reset a full tour's selected screen to onboarding.
-  if(v.id==='1.6')setup=setup.replace("window.addEventListener('load',","document.addEventListener('DOMContentLoaded',")
+  if(['1.6','1.7'].includes(v.id))setup=setup.replace("window.addEventListener('load',","document.addEventListener('DOMContentLoaded',")
   const code=['/*'+read('vendor/qrcode.LICENSE.txt')+'*/',read('vendor/qrcode.js'),
    read('access-v1.4.js'),read('reference-v1.4.js'),read('health-monitor.js'),
-   product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'',['1.4','1.6'].includes(v.id)?read('watch.js'):'',product==='tablet'?read('bluetooth.js'):'',setup,...(revised?[read('walk-device15.js'),read('calls17.js')
+   product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'',['1.4','1.6','1.7'].includes(v.id)?read('watch.js'):'',product==='tablet'?read('bluetooth.js'):'',setup,...(['1.6','1.7'].includes(v.id)?[read('report.js')]:[]),...(revised?[read('walk-device15.js'),read('calls17.js')
     .replace('function renderCall17(x){','function renderCall17(x){if(window.walk15.active)call15=x;')
     .replace('}else callTimer=setTimeout','}else if(!window.walk15.active||window.walk15.free)callTimer=setTimeout'),product==='app'?read('devices17.js'):'']:[])].join('\n')
   // Combine the latest interactive modules without changing archived release behavior.
@@ -51,7 +51,7 @@ for(const product of ['app','tablet']){
   const care=read('care-v1.4.html').replace('</style>',()=>css+'</style>')
    .replace('function save(){',revised?'function save(){if(window.walk15?.active&&!window.walk15.bindingClick)return;':'function save(){')
    .replace('// SETUP_CODE',()=>frame?code+'\n'+combined+'\n'+(photoTabs?photoViews+'\n':'')+read(frameRoot+'frame.js').replace(' // LIVE_ALBUM',()=>photoTabs?read('frame/live-album.js'):'').replace('STORY_DATA',()=>read(frameRoot+'stories.json').trim()):code)
-  const html=read(product+'/v'+v.id+'.html').replace('<!--CARE14-->',()=>care)
+  const html=read(product+'/v'+(v.id==='1.7'?'1.4':v.id)+'.html').replace('<!--CARE14-->',()=>care)
   if(!html.includes('ASSETS')||!v[product]?.length)throw Error('检查模板和版本说明')
   data.screens[v.id]=frame?html.replace(/\r\n/g,'\n'):html
  }
@@ -147,7 +147,7 @@ for(const product of ['app','tablet']){
     if(as==='fetch')link.crossOrigin='anonymous'
     document.head.append(link)
    }
-   const version=Object.hasOwn(screens,id)?id:latest
+   const version=full?'1.6':Object.hasOwn(screens,id)?id:latest
    preload(screens[version],'fetch','high')
    const images=new Set([${serialize(home)}])
    if(!full&&version==='1.6'&&!location.hash.includes('/')){

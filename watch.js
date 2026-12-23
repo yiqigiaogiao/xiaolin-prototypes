@@ -30,6 +30,21 @@ function watchRows(p,s){
  if(saved.some(r=>r.time.startsWith('今天')||new Date(r.time).toDateString()===today))return saved
  return [...watchExample.map(([time,values])=>({time:'今天 '+time,values,example:true})),...saved]
 }
+function dailyWatchRows(p,s,day,date,k,iso,source){
+ const rows=s?(source||watchRows(p,s)).filter(r=>(k==null||r.values[k]!=null)&&(r.time.startsWith('今天')?day===0:iso(new Date(r.time))===date)):[]
+ if(s&&p.hw.includes(s)&&!rows.length&&s==='智能手表 S'+p.id){
+  for(const [time,values] of watchExample){
+   rows.push({time:date+' '+time,values:[...values,'36.5','5.2'],example:true})
+  }
+ }
+ // Vary the latest example by calendar day, consistently on both clients.
+ if(day&&rows[0]?.example){
+  const i=Math.abs(Math.round(Date.parse(date)/86400000))%7
+  const steps=4630+178*i
+  rows[0].values=[96+i%4,(118+i)+'/'+(74+i),71+i,steps,154+7*i,(steps*.0007).toFixed(2),(36.3+i*.1).toFixed(1),(5.1+i*.1).toFixed(1)]
+ }
+ return rows
+}
 function watchHome(b,n){
  if(n===273){
   const tile=b(6,235,59,57,'可信知识',136)
@@ -71,6 +86,7 @@ function healthDevices(){
  row.className='healthOwner'
  row.append(p.name+'的健康设备',button('＋ 添加设备',add))
  list.append(header,row)
+ if(typeof reportEnabled!=='undefined'&&reportEnabled&&allowed('health',p))list.append(button('健康报表',()=>openReport(healthDevices),'reportCTA'))
  for(const s of devices){
   const kind=s.split(' ')[0],h=instrument(p,s),connected=online(p,s)
   const card=document.createElement('article')
@@ -144,18 +160,7 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  const dateAt=i=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+i)
  const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
  const date=iso(dateAt(day))
- const rows=s?watchRows(p,s).filter(r=>r.values[k]!=null&&(r.time.startsWith('今天')?day===0:iso(new Date(r.time))===date)):[]
- if(bound&&!rows.length&&s==='智能手表 S'+p.id){
-  for(const [time,values] of watchExample){
-   rows.push({time:date+' '+time,values:[...values,'36.5','5.2'],example:true})
-  }
- }
- // Vary the latest example by calendar day, consistently on both clients.
- if(day&&rows[0]?.example){
-  const i=Math.abs(Math.round(Date.parse(date)/86400000))%7
-  const steps=4630+178*i
-  rows[0].values=[96+i%4,(118+i)+'/'+(74+i),71+i,steps,154+7*i,(steps*.0007).toFixed(2),(36.3+i*.1).toFixed(1),(5.1+i*.1).toFixed(1)]
- }
+ const rows=dailyWatchRows(p,s,day,date,k,iso)
  const back=expanded?()=>refresh():prev
  close()
  route=back
@@ -178,6 +183,7 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  const arrow=button('‹',back)
  arrow.setAttribute('aria-label','返回上级')
  header.append(arrow,expanded?name+'记录':title,pad?button('设备管理',manage):document.createElement('span'))
+ if(!pad&&typeof reportEnabled!=='undefined'&&reportEnabled)header.lastElementChild.replaceWith(button('健康报表',()=>openReport(()=>refresh()),'reportEntryButton'))
  const source=block('section','watchSource','<strong>'+short(p)+'</strong>')
  if(s){
   const select=document.createElement('select')
@@ -248,6 +254,7 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
    place(b,x,y,w,h)
   }
   place(arrow,0,38,44,62)
+  if(header.lastElementChild.matches('.reportEntryButton'))place(header.lastElementChild,284,48,84,38)
   arrow.textContent='';arrow.className='paperHit'
   if(pad){
    place(header.lastElementChild,296,48,76,38)
@@ -293,7 +300,8 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
      stamp.textContent=time(r)
      result.textContent=r.values[k]+(k===0?'%':'')
      status.textContent=r.example?['未触发',['血氧偏低','收缩压偏低','心率偏低'][k],k===2?'脉搏偏低':'未触发'][rows.indexOf(r)]||'—':'—'
-     if(status.textContent.includes('偏低'))status.className='low'
+     if(typeof reportEnabled!=='undefined'&&reportEnabled)status.textContent=watchFlags(p,r.values).find(f=>f.metric===k)?.label||'未触发'
+     if(/偏低|偏高/.test(status.textContent))status.className='low'
      line.append(stamp,result,status)
      table.append(line)
     }

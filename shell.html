@@ -197,7 +197,7 @@ function catalogItem(v){
   return '<section class="currentRelease">'+card+
    '<section><h3>本次更新</h3><p>'+v.overview+'</p></section>'+
    '<section><h3>各端变化</h3>'+changes('app','家人 App')+changes('tablet','小林平板')+'</section>'+
-   '<section><h3>特色功能</h3>'+highlights+'</section></section>'
+   '<section><h3>特色功能</h3>'+(v.id==='1.7'?shortcuts:highlights)+'</section></section>'
  }
 }
 function showEntry(win){
@@ -261,7 +261,7 @@ async function render(){
  if(/^#v1[.]7(?:\/|$)/.test(location.hash)&&!data.versions.some(v=>v.id==='1.7')){
   history.replaceState(null,'',location.hash.replace('#v1.7','#v1.5'))
  }
- current=fullMode?latest:data.versions.find(v=>location.hash.split('/')[0]==='#v'+v.id)||latest
+ current=fullMode?data.versions.find(v=>v.id==='1.6'):data.versions.find(v=>location.hash.split('/')[0]==='#v'+v.id)||latest
  historyGuide.reset()
  pageMarkers.reset('1.6')
  selectReleaseFlows()
