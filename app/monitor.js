@@ -21,10 +21,10 @@ function hardwareList(prev=repaint){
   say('已从小林同步')
  }
  const devices=p.hw.filter(s=>measures(s).length)
- show('数据同步',()=>box(info(current().name,p.name)+line('健康数据由小林平板同步。请在平板上添加和连接设备。'))+
+ show('小林外设设备管理',()=>box(info(current().name,p.name)+line('健康数据由小林平板同步。请在平板上添加和连接设备。'))+
   (devices.map(s=>{
    const rows=instrument(p,s).rows
    return box(info(s,rows.length?'最近记录 · '+rows[0].time:'暂无测量记录')+line(btn('查看记录',()=>monitor(p,s,()=>hardwareList(prev),measures(s)[0]),'wide')))
   }).join('')||box('暂无健康设备'))+wide('同步数据',reload),prev)
- parent.describe(0,'数据同步','从当前小林获取被看护人的健康记录。手表通过蓝牙连接平板，App 不直接连接手表。')
+ parent.describe(0,'小林外设设备管理','从当前小林获取被看护人的健康记录。手表通过蓝牙连接平板，App 不直接连接手表。')
 }

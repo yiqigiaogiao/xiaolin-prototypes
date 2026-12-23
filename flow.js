@@ -311,7 +311,7 @@ function watchWalkthrough(){
  box.className='watchGuide'
  const peer=tabletFlow?'app':'tablet'
  const target='健康管理'
- const steps=['平板 · 健康管理 → 添加设备 → 搜索附近设备','核对设备和被看护人 → 确认配对','手表通过蓝牙传输测量记录 → 小林平板接收','App · 数据同步 → 同步数据 → 查看记录']
+ const steps=['平板 · 健康管理 → 添加设备 → 搜索附近设备','核对设备和被看护人 → 确认配对','手表通过蓝牙传输测量记录 → 小林平板接收','App · 小林外设设备管理 → 同步数据 → 查看记录']
  for(const [i,text] of steps.entries()){
   const row=document.createElement('p')
   row.textContent=(i+1)+'　'+text

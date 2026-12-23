@@ -175,7 +175,6 @@ main .artboard button.threshold-save:disabled{opacity:1;background:#e9eef8;color
 main button.wardPicker span{overflow:hidden;text-overflow:ellipsis}
 main button.wardPicker{display:flex;align-items:center;justify-content:center;gap:1.6cqw;background:white;font:500 var(--body)/1.7 "Noto Sans SC","Microsoft YaHei",sans-serif;color:var(--title);white-space:nowrap}
 main button.wardPicker:after{content:"";width:1.45cqw;height:1.45cqw;border:solid currentColor;border-width:0 .45cqw .45cqw 0;transform:translateY(-15%) rotate(45deg)}
-main button.hardwareCard span{position:absolute;left:35%;top:23%;height:54%;width:52%;background:#f8f8ff;color:#152d50;display:grid;place-items:center;white-space:nowrap;font:600 3.35cqw "Microsoft YaHei",sans-serif}
 #care.reference header.hardwareHeader span:first-of-type{visibility:visible!important;position:absolute;inset:44% 21% 6%;display:grid;place-items:center;background:linear-gradient(#cfe5fc,#deedfd);font-size:4.55cqw}
 .artboard .deviceTitle{background:linear-gradient(#d3e7fd,#deedfd);justify-content:center;font-size:5.25cqw;font-weight:bold}
 .artboard.hardwareList input{padding:0;font-size:3.6cqw}

@@ -705,9 +705,9 @@ function mount(n,b){
  if(card){
   card.classList.add('hardwareCard')
   const text=document.createElement('span')
-  card.title='数据同步'
-  card.setAttribute('aria-label','数据同步')
-  text.textContent='数据同步'
+  card.title='小林外设设备管理'
+  card.setAttribute('aria-label','小林外设设备管理')
+  text.textContent='小林外设设备管理'
   card.append(text)
  }
  link('通话聊天',homeCall)
@@ -725,7 +725,7 @@ function mount(n,b){
  if(n===12){chip(b,38,171,124,21,label+' · '+(d?.name||'')+' · 画面',users)
  if(p&&p.id!==1){const im=host.querySelector('#cam img');if(im)im.style.transform='scale(1.45) translateX('+(p.id%2?3:-3)+'%)'}}
  if(n>=41&&n<=54){chip(b,119,22,74,22,label+' ⌄',users);link('智能手表',hardware)}
- if(n===77){link('系统消息',()=>show('系统消息',()=>scope()+box(info('设备状态',p?.hw.length?'小林已添加 '+p.hw.length+' 台智能硬件':'暂无智能硬件'))+wide(pad?'设备管理':'数据同步',hardware)));link('紧急消息',alarms);link('消息记录',()=>records());chip(b,118,17,77,22,label+' ⌄',users)}
+ if(n===77){link('系统消息',()=>show('系统消息',()=>scope()+box(info('设备状态',p?.hw.length?'小林已添加 '+p.hw.length+' 台智能硬件':'暂无智能硬件'))+wide(pad?'设备管理':'小林外设设备管理',hardware)));link('紧急消息',alarms);link('消息记录',()=>records());chip(b,118,17,77,22,label+' ⌄',users)}
  enforceView(n,host)
 }
 let shot=0
@@ -784,7 +784,7 @@ function sync(){
  }
  D=next
  if(old.signal&&!next.signal)return repaint()
- if(!pad&&root.querySelector('[data-screen=数据同步]'))return hardwareList()
+ if(!pad&&root.querySelector('[data-screen=小林外设设备管理]'))return hardwareList()
  const watch=root.querySelector('.watchView')
  if(watch)return watch.onrefresh()
  if(root.querySelector('.monitorPage'))return monitor(person(),selectedDevice)

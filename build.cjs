@@ -51,7 +51,8 @@ for(const product of ['app','tablet']){
   const care=read('care-v1.4.html').replace('</style>',()=>css+'</style>')
    .replace('function save(){',revised?'function save(){if(window.walk15?.active&&!window.walk15.bindingClick)return;':'function save(){')
    .replace('// SETUP_CODE',()=>frame?code+'\n'+combined+'\n'+(photoTabs?photoViews+'\n':'')+read(frameRoot+'frame.js').replace(' // LIVE_ALBUM',()=>photoTabs?read('frame/live-album.js'):'').replace('STORY_DATA',()=>read(frameRoot+'stories.json').trim()):code)
-  const html=read(product+'/v'+(v.id==='1.7'?'1.4':v.id)+'.html').replace('<!--CARE14-->',()=>care)
+  let html=read(product+'/v'+(v.id==='1.7'?'1.4':v.id)+'.html').replace('<!--CARE14-->',()=>care)
+  if(product==='app')html=html.replace('</style>',()=>read('app/peripherals.css')+'</style>')
   if(!html.includes('ASSETS')||!v[product]?.length)throw Error('检查模板和版本说明')
   data.screens[v.id]=frame?html.replace(/\r\n/g,'\n'):html
  }

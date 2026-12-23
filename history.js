@@ -88,7 +88,16 @@ const historyGuide=(()=>{
   if(current.id==='1.6')return false
   doc=win.document
   list=hasGuide()?flows.filter(f=>releaseOrder.indexOf(f.version)>=releaseOrder.indexOf(current.id)||current.id==='1.5'&&f.group==='电子相框'):boards()
-  const [,encoded,index]=location.hash.split('/')
+  let [,encoded,index]=location.hash.split('/')
+  const peripheral='小林外设设备管理'
+  if(!tabletFlow&&[peripheral,'数据同步','智能硬件管理'].some(label=>encodeURIComponent(label)===encoded)){
+   encoded=encodeURIComponent(current.id==='1.7'?'同步记录':peripheral)
+   if(current.id==='1.7'&&(!index||index==='0'))index='1'
+   if(current.id==='1.4'&&!list.some(f=>f.name===peripheral)){
+    const entry=flows.find(f=>f.name===peripheral)
+    if(entry)list.push(entry)
+   }
+  }
   if(current.id==='1.7'){
    pm.append(scope15)
    scope15.onchange=silence
@@ -385,7 +394,7 @@ const historyGuide=(()=>{
    if(name==='紧急来电')return [[[at('紧急呼叫')],['接听','进入通话'],['拒绝','结束本次来电']]]
    if(name==='移除联系人')return [[[at('紧急联系人'),'左滑目标联系人，点删除'],['确认删除','移除所选联系人'],['取消','保留联系人']]]
    if(name==='编辑与删除提醒')return [[[at('编辑提醒')],['保存修改','按新设置提醒'],['确认删除','移除这条提醒'],['取消','保留原提醒']]]
-   if(name==='数据同步')return [[[at('数据同步')],['同步数据',at('同步完成')],['暂无设备','在平板上添加设备']]]
+   if(name==='小林外设设备管理')return [[[at('小林外设设备管理')],['同步数据',at('同步完成')],['暂无设备','在平板上添加设备']]]
    return
   }
   if(f.group==='健康监测'){
@@ -401,7 +410,7 @@ const historyGuide=(()=>{
   if(name==='后台核查')return [[['管理员按核查目的选择视图'],['查设备',at('@admin-list')],['按机器人查',at('@admin-robot')],['查看配置',at('@admin-config')],['追溯操作',at('@admin-logs')]]]
   if(name==='日常与呼救通话')return [[[first],['日常通话',at('呼叫记录')],['呼救通话',at('呼救通话')]]]
   if(name==='智能硬件管理')return [[[at(name)],['已有硬件',at('.hwName')],['尚未绑定','选择添加智能硬件']]]
-  if(name==='数据同步')return [[[at('数据同步')],['从小林同步',at('同步数据')],['暂无设备','在平板上添加设备']]]
+  if(name==='小林外设设备管理')return [[[at('小林外设设备管理')],['从小林同步',at('同步数据')],['暂无设备','在平板上添加设备']]]
   if(name==='解绑智能硬件'||name==='取消解绑')return [[[at('.hwName'),at('解绑设备')],
    ['确认解绑','断开设备，保留历史记录'],['取消',name==='取消解绑'?at('取消'):'保留现有连接']]]
   if(f.group==='音视频通话'){

@@ -11,7 +11,7 @@ module.exports=function fullIndex(read,versions,tour){
    if(!names.has(feature))throw Error(end+' V'+version.id+' 缺少全量操作路径 '+feature)
   }
   const native=flows.map((f,route)=>({end,route,group:f.group,name:f.name,
-   keywords:f.nodes.map(n=>n.label).filter(l=>l&&!/^\d+$/.test(l)).join(' ')}))
+   keywords:(f.name==='小林外设设备管理'?'数据同步 智能硬件管理 ':'')+f.nodes.map(n=>n.label).filter(l=>l&&!/^\d+$/.test(l)).join(' ')}))
   // Keep each feature together even when new actions are declared further down.
   for(const group of new Set(['页面浏览',...native.map(f=>f.group)])){
    index.push(...native.filter(f=>f.group===group))

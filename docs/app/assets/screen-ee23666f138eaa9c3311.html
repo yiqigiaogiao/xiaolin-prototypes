@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>智慧林机器人 · App 体验</title>
+<style>
+body{margin:0;height:100dvh;display:grid;place-content:center;justify-items:center;background:radial-gradient(ellipse at top,#d6eaff,#f6f8fc);font:14px "Microsoft YaHei",sans-serif;color:#29405d}
+main{container-type:inline-size;width:min(100vw,430px,calc((100dvh - 90px)*.463));aspect-ratio:200/432;position:relative;overflow:hidden;border-radius:34px;box-shadow:0 0 0 6px #162236,0 20px 60px #21446d40;touch-action:pan-y;background:white}
+img{width:100%;height:100%;display:block;pointer-events:none}button{cursor:pointer;color:inherit;border:none;background:none;font:inherit}main button{position:absolute;border-radius:10px}main button:hover,main button:active,.show main button{background:#2680ff18;outline:1px dashed #2984ff99}
+footer{margin-top:20px;display:flex;align-items:center;gap:8px}footer button{padding:7px 12px;border-radius:20px;background:white}footer button:hover,.show #tip{background:#267cff;color:white}
+#msg{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);background:#162541ec;color:white;border-radius:16px;padding:10px 16px;white-space:nowrap;pointer-events:none;z-index:4}#msg:empty{display:none}
+#cam{position:absolute;overflow:hidden;left:5%;top:13.4%;width:90%;height:26.6%;border-radius:6%}#cam img{position:absolute;width:111.111%;height:375.94%;left:-5.55%;top:-50.38%;transition:transform .25s;transform-origin:50% 26.7%}
+main .toggle{background:#2681ff;border-radius:50px}main .off{background:#d7e0ef}.toggle:after{content:"";position:absolute;top:9%;height:82%;aspect-ratio:1;background:white;border-radius:50%;right:5%}.off:after{left:5%}
+@media(max-width:540px){main{width:min(100vw,calc((100dvh - 52px)*.463));border-radius:0;box-shadow:none}footer{margin-top:6px;font-size:12px}footer button{padding:6px 10px}}
+main button.hardwareCard span{position:absolute;left:35%;top:12%;height:76%;width:52%;background:#f8f8ff;color:#152d50;display:grid;place-items:center;text-align:center;white-space:normal;text-wrap:balance;font:600 3.35cqw/1.25 "Microsoft YaHei",sans-serif;pointer-events:none}
+main .peripheralTitle{position:absolute;left:25%;width:50%;top:6.5%;height:4.2%;display:grid;place-items:center;background:linear-gradient(#cfe6fc,#dcecfb);color:#142849;font:700 5cqw "Microsoft YaHei",sans-serif;pointer-events:none}
+</style>
+<main id="app"></main><footer><button onclick="back()">‹ 返回</button><button onclick="go(10,2)">首页</button><button id="tip" onclick="document.body.classList.toggle('show')">可点区域</button><span>模拟体验</span></footer>
+<script>
+const pics=ASSETS,stack=[],state={}
+let page,timer,start
+function say(s){let m=document.querySelector('#msg');m.textContent=s;clearTimeout(timer);timer=setTimeout(()=>m.textContent='',1900)}
+function back(){go(stack.pop()||10,1)}
+function go(n,mode=0){
+if(mode===2)stack.length=0;else if(!mode&&page&&page!==n)stack.push(page)
+page=n;app.innerHTML='<img alt="智慧林 App 模拟界面" src="'+pics[n]+'"><div id="msg"></div>'
+function b(l,t,w,h,label,k,r=0){
+let el=document.createElement('button');el.title=label;el.setAttribute('aria-label',label);el.style.cssText='left:'+l/2+'%;top:'+t/4.32+'%;width:'+w/2+'%;height:'+h/4.32+'%'
+if(n===10&&k===55&&t===230){el.className='hardwareCard';el.append(document.createElement('span'));el.firstChild.textContent=label}
+el.onclick=()=>typeof k==='function'?k():go(k,r);app.append(el);return el}
+function toggle(t,init=true){let key=n+'-'+t;state[key]??=init;let el=b(160,t-6,23,13,'切换开关',()=>{state[key]=!state[key];paint()});function paint(){el.className='toggle'+(state[key]?'':' off');el.setAttribute('aria-pressed',state[key])}paint()}
+if([10,11,77,83].includes(n)){[10,77,83].forEach((k,i)=>b(i*66,383,66,40,['首页','消息','我的'][i],k,2))}
+else b(0,18,32,34,'返回',back)
+if(n===10||n===11){
+let second=n===11
+;(second?[60,61,26,75]:[15,25,41,55]).forEach((k,i)=>b(9+i%2*92,192+Math.floor(i/2)*38,90,37,(second?['互联网医院','智能提醒','用户管理','呼叫记录']:['告警记录','紧急联系人','健康监测','小林外设设备管理'])[i],k))
+b(43,269,114,16,'切换功能',second?10:11,1);b(9,300,182,80,'实时监控',12);b(161,20,36,36,'呼叫记录',75);b(25,57,136,109,'小林外设设备管理',55)}
+if(n===77)[79,80,81].forEach((k,i)=>b(8,59+i*57,184,51,['系统消息','紧急消息','消息记录'][i],k))
+if(n===80)b(5,150,190,44,'查看详情',17)
+if(n===83){b(7,80,186,109,'小林外设设备管理',55);[90,96,110,102,84,()=>say('已是最新版本')].forEach((k,i)=>b(10,216+i*25.5,180,25,['主动关怀','系统设置','意见反馈','关于我们','语言切换','检查更新'][i],k))}
+if(n===96){b(8,207,184,24,'关于我们',102);b(8,252,184,22,'隐私设置',105);toggle(347)}
+if(n===105)[124,163,202].forEach(t=>toggle(t,false))
+if(n===90){toggle(78);[91,92,94].forEach((k,i)=>b(8,104+i*36,184,34,['分场景开关','免打扰时段','关怀记录'][i],k))}
+if(n===91)for(let i=0;i<8;i++)toggle(74+32*i)
+if(n===92){toggle(71);toggle(162)}
+if(n===15){b(7,92,186,48,'摔倒监测',17);b(7,145,186,49,'体征异常',18)}
+if(n===17)b(39,214,149,85,'查看监控',12)
+if(n===18)b(7,186,186,41,'血氧记录',42)
+if(n===25||n===26){b(8,91,92,25,'已通过',26,1);b(100,91,92,25,'其它状态',25,1)}
+if(n===75||n===76){b(8,91,92,25,'日常通话',75,1);b(100,91,92,25,'呼救通话',76,1)}
+if(n===55){const title=document.createElement('span');title.className='peripheralTitle';title.textContent='小林外设设备管理';app.append(title);b(6,119,188,70,'智能手表',56);b(163,52,32,35,'添加设备',57)}
+if(n===56){[44,45,41,50,53,54].forEach((k,i)=>b(9+i%3*61,154+Math.floor(i/3)*89,60,54,'查看指标',k));b(140,83,54,23,'同步',()=>say('模拟同步完成'))}
+if(n>=41&&n<=54){
+;[41,44,45,50,53,54].forEach((k,i)=>b(5+i*23,82,23,24,['血氧','血压','心率','步数','热量','距离'][i],k,1))
+b(145,82,52,24,'智能手表',56)
+let pair={41:42,42:41,50:51,51:50}[n]
+if(pair)b(8,244,184,28,'展开或收起记录',pair,1)
+if(n===44||n===45)b(9,246,182,43,'测量记录',()=>say(n===44?'11:42　124/84　 ·　15:23　128/88':'共 8 次测量，平均心率 76 次/分'))}
+if(n===12){
+let z=1,x=0,y=0;app.insertAdjacentHTML('afterbegin','<div id="cam"><img src="'+pics[12]+'"></div>')
+function move(dx,dy,v){z=Math.max(1,Math.min(2.5,v));let lim=(z-1)*50;x=Math.max(-lim,Math.min(lim,x+dx));y=Math.max(-lim,Math.min(lim,y+dy));document.querySelector('#cam img').style.transform='translate('+x*.9+'%,'+y*.266+'%) scale('+z+')'}
+;[[82,223,0,8],[45,260,8,0],[118,260,-8,0],[82,296,0,-8],[82,260,0,0]].forEach(([l,t,a,c],i)=>b(l,t,36,36,['上','左','右','下','复位'][i],()=>i===4?move(0,0,1):move(a,c,Math.max(1.4,z))))
+b(12,348,52,59,'放大',()=>move(0,0,z+.25));b(74,348,52,59,'缩小',()=>move(0,0,z-.25))
+b(133,348,54,59,'截图',()=>{let cv=document.createElement('canvas');cv.width=720;cv.height=460;cv.getContext('2d').drawImage(app.querySelector('#cam img'),400-(360+x*7.2)/z,461-(230+y*4.6)/z,720/z,460/z,0,0,720,460);let a=document.createElement('a');a.href=cv.toDataURL();a.download='模拟监控.png';a.click()})}
+}
+app.onpointerdown=e=>start=e.clientX
+app.onpointerup=e=>{let dx=e.clientX-start;if(Math.abs(dx)>45&&[10,11].includes(page))go(dx<0?11:10,1)}
+app.onclick=e=>{if(e.target===app)say('点击下方「可点区域」查看演示入口')}
+document.onkeydown=e=>{if(e.key==='Escape')back()}
+go(10)
+</script></html>

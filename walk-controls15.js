@@ -37,7 +37,7 @@
   list=scenarios15()
   let name=''
   try{name=decodeURIComponent(encoded||'')}catch{}
-  let f=list.find(x=>x.name===name)||list.find(x=>x.group===name)||list.find(x=>x.name==='数据同步'&&/硬件|手表|设备管理/.test(name))
+  let f=list.find(x=>x.name===name)||list.find(x=>x.group===name)||list.find(x=>x.name==='小林外设设备管理'&&/硬件|手表|设备管理|数据同步/.test(name))
   const archived=!f&&legacy.find(x=>x.name===name&&!['首页','平板首页'].includes(name))
   f??=list[0]
   pm.append(scope15)
@@ -97,7 +97,7 @@
    api.active=true
    api.free=false
    if(!forward){
-    api.reset(['数据同步','健康监测'].includes(f.group))
+    api.reset(['小林外设设备管理','健康监测'].includes(f.group))
     w.previewBoard(Number(f.nodes[0].key),true)
    }
    for(let j=forward?i:1;j<=i;j++){
