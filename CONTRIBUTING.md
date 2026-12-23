@@ -6,7 +6,7 @@
 
 | GitHub 账号 | 交付方式 |
 |---|---|
-| `yiqigiaogiao`（负责人）、`fuxiaopanda`（已授权协作者） | 可直接推送原仓库 `main` 并发布，无需 PR 或逐次审批。需要讨论时也可主动开 PR。 |
+| `yiqigiaogiao`（负责人）、`fuxiaopanda`、`kwalin038-ui`（已授权协作者） | 可直接推送原仓库 `main` 并发布，无需 PR 或逐次审批。需要讨论时也可主动开 PR。 |
 | 其他受邀成员 | 推送任务分支，提交 PR 由负责人审核。 |
 | 外部贡献者 | 从个人 Fork 提交 PR，由负责人审核。 |
 
