@@ -36,7 +36,9 @@ function sampleDay(date,day,saved){
  const seed=Math.abs(Math.round(Date.parse(date)/86400000))%7
  if(day){
   const steps=4630+178*seed
-  rows[0].values=[96+seed%4,(118+seed)+'/'+(74+seed),71+seed,steps,154+7*seed,(steps*.0007).toFixed(2)]
+  const n=Math.round(Date.parse(date)/86400000)
+  const variation=(phase,span)=>Math.round(span*Math.sin(n*phase))
+  rows[0].values=[97+variation(1.71,1), (121+variation(2.35,7))+'/'+(77+variation(1.34,5)),77+variation(1.88,6),steps,154+7*seed,(steps*.0007).toFixed(2)]
  }
  const series=(n,total,span)=>{
   const base=Math.floor(total/n),rest=total-base*n

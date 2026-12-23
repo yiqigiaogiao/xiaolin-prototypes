@@ -9,12 +9,33 @@ main .report17 .reportTabs [aria-pressed=true]{color:white;background:#1976ff;fo
 main .report17 nav button{font-size:6cqw;width:12cqw;line-height:1.5}
 .report17 nav button:disabled{opacity:.25}
 .reportHero,.reportBox{background:white;border-radius:4cqw;padding:4cqw;margin-bottom:3cqw;box-shadow:0 1cqw 4cqw #16427108}
-.reportHero{background:radial-gradient(circle at 88% 17%,transparent 13cqw,#ffffff24 13.2cqw 16cqw,transparent 16.2cqw 21cqw,#ffffff17 21.2cqw 24cqw,transparent 24.2cqw),linear-gradient(110deg,#105dd7,#2186fb);color:white}
+.reportHero{background:radial-gradient(ellipse at 100% 0%,#4db8ff 0%,transparent 60%),linear-gradient(125deg,#197eff,#1757d8);color:white;box-shadow:0 2cqw 5cqw #135ccc28;padding:3.5cqw 4cqw}
+.trendHead,.metricTabs,.trendFoot,.trendValue,.sourceBreakdown{display:flex;align-items:center}
+.trendHead,.trendFoot{justify-content:space-between}
+.trendHead strong{font-size:4.3cqw}
+.metricTabs{background:#0b50b74a;border-radius:6cqw;padding:.65cqw}
+main .report17 .metricTabs button{color:white;font-size:3.35cqw;padding:.85cqw 2.8cqw;border-radius:5cqw}
+main .report17 .metricTabs [aria-pressed=true]{background:white;color:#1466db;font-weight:bold}
+.trendValue{gap:1.5cqw;margin:1.8cqw 0 1cqw}
+.trendValue b{font:700 8cqw/1.1 Arial}
+.trendValue span,.trendFoot{font-size:3.2cqw}
+.trendValue span{margin-left:auto}
 .reportHero small{color:white}
-.reportHero h2{margin:1cqw 0;font-size:5.8cqw}
+.trendGraph svg{display:block;width:100%;fill:white;font:12px Arial}
+.trendFoot{margin-top:2cqw;border-top:1px solid #ffffff38;padding-top:2cqw}
 .reportBox h3{margin:0 0 1cqw;font-size:4.25cqw}
-main .report17 button.reportRow{display:flex;align-items:center;gap:2cqw;color:#163259;width:100%;padding:2.7cqw 0;font-weight:bold}
-.reportRow+.reportRow,.reportEntry+.reportEntry{border-top:1px solid #e7eff8!important}
+.sourceBreakdown{gap:6cqw}
+.sourceRing{width:30cqw;height:30cqw;margin-left:1cqw;border-radius:50%;background:#eaf1fb;display:grid;place-items:center}
+.sourceRing div{width:74%;height:74%;border-radius:50%;background:white;display:grid;place-content:center;text-align:center}
+.sourceRing strong{font:700 6.2cqw/1.1 Arial}
+.sourceList{flex:1}
+main .report17 button.reportRow{display:flex;align-items:center;gap:2cqw;color:#203855;width:100%;padding:1.4cqw 0;font-size:3.6cqw}
+.reportRow:before{content:'';width:2.3cqw;height:2.3cqw;border-radius:50%;background:var(--dot)}
+.reportRow span{margin-left:auto;font:700 4cqw Arial}
+.reportRow b{color:#93a6bf;font-size:4.3cqw}
+.report17 .comparison{display:block;margin-top:2cqw;background:#f1f7ff;padding:2cqw 3cqw;border-radius:2cqw;color:#396091}
+.reportEntry+.reportEntry{border-top:1px solid #e7eff8}
+.reportEntry{border-top:1px solid #e7eff8!important}
 .reportRow:before{content:'';width:2cqw;height:2cqw;border-radius:50%;background:#f68b43}
 .reportRow:nth-of-type(2):before{background:#937afa}
 .reportRow:nth-of-type(3):before{background:#1db69c}
@@ -31,9 +52,21 @@ main .watchView header button.reportEntryButton{font-weight:bold;color:#1165cb;b
 .reportExample strong{color:#1766cf}
 .reportExample p{margin:1cqw 0}
 
-.reportStats{display:grid;grid-template-columns:1.15fr 1.15fr 1fr;gap:1.2cqw;margin-bottom:3cqw}
-.reportStats div{background:white;border-radius:3cqw;padding:2.5cqw 1cqw;text-align:center}
-.reportStats strong{display:block;font-size:4cqw;color:#1165cf;margin:1cqw 0}
-.reportStats small{display:block;font-size:3cqw}
-.reportBox .lifeTitle{display:block;color:#1465cf;margin-top:3cqw}
-.lifeTitle+p{margin:1cqw 0 3cqw}
+.reportStats{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:1.5cqw;margin-bottom:3cqw}
+.reportStats div{background:white;border-radius:3.5cqw;padding:3cqw .6cqw;text-align:center;box-shadow:0 1cqw 4cqw #16427108}
+.reportStats strong{display:block;font:700 5.8cqw/1 Arial;margin:2cqw 0}
+.reportStats small{font-size:3.1cqw;white-space:nowrap}
+.reportStats strong small{margin-left:.7cqw;font-weight:400}
+.reportStats svg{width:4cqw;height:4cqw;margin-right:1cqw;vertical-align:middle}
+.reportBox .lifeTitle{display:flex;align-items:center;gap:2cqw;margin:4cqw 0 1cqw;font-size:4cqw}
+.lifeTitle:before{content:attr(data-icon);border-radius:2.5cqw;background:#e4f7f1;color:#038c71;display:grid;place-items:center;width:8cqw;height:8cqw}
+.lifeTitle:nth-of-type(2):before{background:#e8f4ff;color:#2067d8}
+.lifeTitle:nth-of-type(3):before{background:#f1edff;color:#7754db}
+.lifeTitle:nth-of-type(4):before{background:#fff2e1;color:#bb6714}
+.lifeTitle+p{margin:0 0 3cqw 10cqw}
+.reportBox p{line-height:1.75;color:#405a78}
+main .reportBox button[aria-label="生成 AI 解读"]{background:#eaf3ff;border-radius:3cqw;width:100%;padding:2.5cqw;margin-top:3cqw;font-weight:bold}
+
+.activityBars{display:flex;align-items:flex-end;gap:1cqw;height:21cqw;margin-top:3cqw;border-bottom:1px solid #deebfa}
+.activityBars i{flex:1;max-width:7cqw;margin:auto auto 0;border-radius:1cqw 1cqw 0 0;background:linear-gradient(#22bfa9,#b2f0e4)}
+.activityAxis{display:flex;justify-content:space-between;margin-top:1cqw}

@@ -52,12 +52,12 @@ function reportData(p,dateAt,days,offset){
   [1,5,'舌诊初查','采集完成，留作后续对比。',false],
   [1,21,'舌诊记录','采集完成，未标记需复核的舌象变化。',false],
   [1,2,'舌苔变化','舌诊报告提示苔厚，建议在相同光线下复拍核对。'],
-  [2,1,'夜间醒来','本人提到昨晚醒了几次，白天有些困。可询问是否影响日常活动。'],
+  [2,1,'活动后疲倦','本人提到散步后有些累，可询问持续时间与活动量。'],
   [2,4,'食欲变化','本人提到最近胃口一般。可继续了解进食情况。'],
   [3,3,'午间散步','提醒到期后未确认，不等于未完成。'],
   [1,13,'舌象复查','拍摄光线不足，待重新采集。'],
-  [2,17,'睡眠变化','本人提到近期入睡较慢。'],
-  [3,10,'早餐提醒','未收到确认。'],[3,19,'睡前提醒','未收到确认。']
+  [2,17,'饮水情况','本人提到白天常忘记喝水。'],
+  [3,10,'早餐提醒','未收到确认。'],[3,19,'晚间提醒','未收到确认。']
  ])add(k,dateAt(-n),title,body,flag)
  return events.sort((a,b)=>b.time-a.time)
 }
@@ -98,7 +98,7 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0){
  const pressure=items.filter(e=>e.values?.[1])
  const tongue=items.filter(e=>e.kind===1).length
  const stats=[
-  ['手表心率',heart.length?heart[0]+' 次/分':'暂无记录',heart.length?'范围 '+Math.min(...heart)+'–'+Math.max(...heart):''],
+  ['平均心率',heart.length?(heart.reduce((a,b)=>a+b,0)/heart.length).toFixed(1)+' 次/分':'暂无记录',heart.length?'范围 '+Math.min(...heart)+'–'+Math.max(...heart):''],
   ['血压检测',pressure.length+' 次',pressure.length?'最近 '+pressure[0].values[1]+' mmHg':'暂无记录'],
   ['舌诊检查',tongue+' 次',nums[1]+' 次待复核']
  ]
@@ -115,8 +115,104 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0){
   '统计本期舌诊次数，逐条区分采集完成、需要复核和建议重拍。',
   '核实被看护人主动提到的变化。沟通线索不计入体征异常。',
   '只统计到期后仍未确认的提醒，未确认不代表没有完成。'
- ][k]:view==='健康报表'?'切换 7 天或 30 天，点击日期两侧的箭头对比相邻周期。下方可查看各来源明细。':view==='健康解读'?'结合饮食、饮水、居住环境和活动安排查看建议。已有医嘱时以医嘱为准。':'先看本期记录，再核对超出范围的指标。读数与沟通线索不能直接确定病因。'
+ ][k]:view==='健康报表'?'切换 7 天或 30 天，点击日期两侧的箭头切换周期。趋势图按天展示末次读数，环形图按来源统计待关注记录。点击图例查看详情。':view==='健康解读'?'结合饮食、饮水、居住环境和活动安排查看建议。已有医嘱时以医嘱为准。':'先看本期记录，再核对超出范围的指标。读数与沟通线索不能直接确定病因。'
  parent.describe(0,view,intro+'|统计周期|'+periodText+'。'+readings+'。|数据范围|原型使用示例数据，同一次测量多项越界只计一次。|解读|默认显示规则摘要和预置解读示例。点击生成时仅向本地中文模型提供汇总。')
+ const palette=['#2879fa','#8b68ed','#12b99a','#ff9951']
+ function trend(){
+  const hero=node(page,'section','','reportHero')
+  const top=node(hero,'div','','trendHead')
+  node(top,'strong','手表趋势')
+  const tabs=node(top,'div','','metricTabs')
+  const plot=node(hero,'div')
+  const dates=Array.from({length:days},(_,i)=>stamp(dateAt(i+1-(offset+1)*days)))
+  const byDate=new Map(dates.map(d=>[d,[]]))
+  for(const e of items)if(e.values)byDate.get(e.date)?.push(e.values)
+  const labels=['心率','血压','血氧']
+  function draw(m){
+   plot.replaceChildren()
+   ;[...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===m))
+   const key=[2,1,0][m],unit=['次/分','mmHg','%'][m]
+   const daily=dates.map(d=>{
+    const raw=byDate.get(d).find(v=>v[key]!=null)?.[key]
+    return raw==null?[]:String(raw).split('/').map(Number).filter(Number.isFinite)
+   })
+   const numbers=daily.flat()
+   if(!numbers.length){node(plot,'p','本期暂无'+labels[m]+'记录');return}
+   const headline=node(plot,'div','','trendValue')
+   const latest=daily.findLast(v=>v.length)
+   node(headline,'b',latest.join('/'))
+   node(headline,'small',unit)
+   node(headline,'span',m===1?'每日末次 · 高压 / 低压':'每日末次读数')
+   const low=Math.min(...numbers)-2,high=m===2?Math.min(100,Math.max(...numbers)+1):Math.max(...numbers)+1
+   const x=i=>10+i*271/(days-1),y=n=>78-(n-low)*68/(high-low)
+   let svg='<defs><linearGradient id="trendFill" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".36"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'
+   for(const v of [low,Math.round((low+high)/2),high])svg+='<path d="M10 '+y(v)+'H281" stroke="white" stroke-opacity=".26" stroke-dasharray="3 4"/><text x="318" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>'
+   for(const j of m===1?[0,1]:[0]){
+    const color=j?'#91ffe3':'white'
+    let segment=[]
+    for(let i=0;i<=days;i++){
+     const n=daily[i]?.[j]
+     if(n!=null){segment.push([x(i),y(n)]);continue}
+     if(!segment.length)continue
+     const path='M'+segment.join(' L')
+     if(m!==1)svg+='<path d="'+path+' V86 H'+segment[0][0]+' Z" fill="url(#trendFill)"/>'
+     svg+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'
+     for(const [a,b] of segment)if(days===7||a===segment.at(-1)[0])svg+='<circle cx="'+a+'" cy="'+b+'" r="3.5" fill="#2271ef" stroke="'+color+'" stroke-width="2"/>'
+     segment=[]
+    }
+   }
+   dates.forEach((d,i)=>{if(days===7||[0,6,12,18,24,29].includes(i))svg+='<text x="'+x(i)+'" y="104" text-anchor="middle">'+d.slice(5).replace('-','/')+'</text>'})
+   const chart=node(plot,'div','','trendGraph')
+   chart.innerHTML='<svg viewBox="-7 0 330 110" role="img" aria-label="'+labels[m]+'每日末次读数">'+svg+'</svg>'
+   chart.title=dates.map((d,i)=>d+' '+(daily[i].join('/')||'—')).join('\n')
+   const foot=node(plot,'div','','trendFoot')
+   const values=items.filter(e=>e.values?.[key]!=null)
+   node(foot,'span','本期测量 '+values.length+' 次')
+   const range=j=>{const ns=values.map(e=>Number(String(e.values[key]).split('/')[j])).filter(Number.isFinite);return Math.min(...ns)+'–'+Math.max(...ns)}
+   node(foot,'span',m===1?'高压 '+range(0)+' · 低压 '+range(1):'范围 '+range(0)+' '+unit)
+  }
+  labels.forEach((name,i)=>button(tabs,name,()=>draw(i)))
+  draw(0)
+ }
+ function breakdown(){
+  const card=section('本期待关注')
+  const total=nums.reduce((a,b)=>a+b,0)
+  const body=node(card,'div','','sourceBreakdown')
+  const ring=node(body,'div','','sourceRing')
+  const slices=[]
+  let start=0
+  nums.forEach((n,i)=>{
+   if(!n)return
+   const end=start+360*n/total
+   slices.push(palette[i]+' '+start+'deg '+(end-Math.min(2,(end-start)/4))+'deg','white 0 '+end+'deg')
+   start=end
+  })
+  if(total)ring.style.background='conic-gradient('+slices.join(',')+')'
+  const center=node(ring,'div')
+  node(center,'strong',String(total))
+  node(center,'small','条记录')
+  const list=node(body,'div','','sourceList')
+  sourceLabels.forEach((t,i)=>{
+   const row=button(list,t,()=>go(t),'reportRow')
+   row.style.setProperty('--dot',palette[i])
+   node(row,'span',items.some(e=>e.kind===i)?String(nums[i]):'—')
+   node(row,'b','›')
+  })
+  const base=count(prev,0),delta=nums[0]-base
+  node(card,'small',items.some(e=>e.kind===0)&&prev.some(e=>e.kind===0)?'手表越界 '+nums[0]+' 次，较上期'+(delta?(delta>0?'增加 ':'减少 ')+Math.abs(delta)+' 次':'持平'):'暂无可对比的手表记录','comparison')
+ }
+ function overview(){
+  const row=node(page,'div','','reportStats')
+  const marks=['M12 21C8 18 2 14 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 6-6 10-10 13ZM4 12h5l2-3 2 6 2-3h5','M3 15a9 9 0 1 1 18 0M12 13l5-5M5 19h14M10 13a2 2 0 1 0 4 0 2 2 0 1 0-4 0','M6 4H4v17h16V4h-2M8 2h8v5H8zM8 12h8M8 16h5']
+  stats.forEach(([name,value,note],i)=>{
+   const cell=node(row,'div')
+   const title=node(cell,'small',name)
+   title.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="'+['#fb6575','#2279f6','#9066eb'][i]+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+marks[i]+'"/></svg>')
+   const val=node(cell,'strong',value.split(' ')[0])
+   node(val,'small',value.split(' ')[1]||'')
+   node(cell,'small',note.replace('最近 ',''))
+  })
+ }
  if(view==='健康报表'){
   const tabs=node(page,'div','','reportTabs')
   for(const d of [7,30])button(tabs,'近'+d+'天',()=>openReport(back,d)).setAttribute('aria-pressed',d===days)
@@ -125,26 +221,28 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0){
   node(nav,'small',periodText)
   button(nav,'下一周期',()=>openReport(back,days,offset-1)).disabled=!offset
   nav.lastChild.textContent='›'
-  const hero=node(page,'div','','reportHero')
-  const watches=items.filter(e=>!e.kind).length
-  node(hero,'small','手表记录 · 超出个人阈值')
-  node(hero,'h2',watches?nums[0]+' 次 / '+watches+' 次测量':'暂无测量记录')
-  const prior=count(prev,0),delta=nums[0]-prior
-  node(hero,'small',watches&&prev.some(e=>!e.kind)?'较上期'+(delta? (delta>0?'增加 ':'减少 ')+Math.abs(delta)+' 次':'持平'):'缺少可对比记录')
-  const grid=node(page,'div','','reportStats')
-  for(const [name,value,note] of stats){
-   const cell=node(grid,'div')
-   node(cell,'small',name)
-   node(cell,'strong',value)
-   node(cell,'small',note)
-  }
-  const card=section('分来源查看')
-  sourceLabels.forEach((t,i)=>{
-   const row=button(card,t,()=>go(t),'reportRow')
-   node(row,'span',!items.some(e=>e.kind===i)?'暂无记录':nums[i]+[' 次越界',' 条待复核',' 条线索',' 条未确认'][i])
-   node(row,'b','›')
-  })
+  trend()
+  overview()
+  breakdown()
   button(page,'综合解读',()=>go('综合解读'),'reportCTA')
+  const activity=section('每日步数')
+  const buckets=Array.from({length:days},(_,i)=>{
+   const date=stamp(dateAt(i+1-(offset+1)*days))
+   return {date,steps:items.find(e=>e.date===date&&e.values?.[3]!=null)?.values[3]}
+  })
+  const valid=buckets.filter(b=>b.steps!=null)
+  if(valid.length){
+   const peak=Math.max(...valid.map(b=>b.steps),1)
+   node(activity,'small','日均 '+Math.round(valid.reduce((n,b)=>n+Number(b.steps),0)/valid.length).toLocaleString('zh-CN')+' 步 · 有记录 '+valid.length+' 天')
+   const bars=node(activity,'div','','activityBars')
+   for(const {date,steps} of buckets){
+    const bar=node(bars,'i')
+    bar.style.height=100*(steps||0)/peak+'%'
+    bar.title=date+' · '+(steps==null?'无记录':steps+' 步')
+   }
+   const axis=node(activity,'div','','activityAxis')
+   for(const d of [from,to])node(axis,'small',d.slice(5).replace('-','/'))
+  }else node(activity,'small','本期暂无步数记录')
   node(page,'small','仅供健康管理参考，不用于诊断。')
  }else{
   node(page,'small',periodText)
@@ -163,31 +261,33 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0){
    }
    if(detail||!records.length)button(page,'返回健康报表',()=>go(),'reportCTA')
   }else{
+   if(view==='综合解读')overview()
    const card=section(view==='综合解读'?'本期健康解读':'日常生活建议')
    if(view==='健康解读'&&items.length){
     const appetite=items.some(e=>e.title==='食欲变化')
-    const sleep=items.some(e=>/睡眠|夜间醒来/.test(e.title))
     for(const [label,body] of [
      ['吃 · 饮食',appetite?'本期提到胃口一般。试试少量多餐，选择易咀嚼的鱼、蛋或豆腐，记录食量变化。':'三餐搭配蔬菜、主食和鱼蛋豆类，少用高盐酱料。'],
      ['喝 · 饮水','白天分次喝白水，少喝含糖饮料。已有医嘱限制饮水量时按医嘱执行。'],
-     ['住 · 睡眠与居家',sleep?'本期提到睡眠变化。记录夜醒时间，保持固定起床时间，床边留夜灯并清理通道。':'保持规律作息，夜间通道留灯，移开容易绊倒的杂物。'],
+     ['住 · 居家环境','保持室内通风，床边留夜灯，移开通道中容易绊倒的物品。'],
      ['行 · 活动',heart.length?'手表心率随活动变化，单次读数不能决定运动强度。身体舒适时可结伴短距离慢走，出现不适先停下。':'根据体力选择平坦路线，结伴慢走，量力而行。']
     ]){
-     node(card,'strong',label,'lifeTitle')
+     const title=node(card,'strong',label.slice(4),'lifeTitle')
+     title.dataset.icon=label[0]
      node(card,'p',body)
     }
    }
-   node(card,'p',readings)
-   node(card,'p',summary)
-   if(evidence)node(card,'p',evidence+'。同一次测量可涉及多项指标。')
+   if(view==='综合解读'){
+    node(card,'p',summary)
+    if(evidence)node(card,'p',evidence+'。同一次测量可涉及多项指标。')
+   }
    if(!items.length)node(card,'p','缺少记录，无法解读。')
-   if(view==='综合解读'&&p.id===1&&offset===0&&items.some(e=>e.title==='夜间醒来')&&
+   if(view==='综合解读'&&p.id===1&&offset===0&&items.some(e=>e.title==='活动后疲倦')&&
       items.filter(e=>e.kind===0&&e.title.includes('血氧')&&e.body.includes('血氧 92%')).length>=2){
     const example=node(card,'div','','reportExample')
     node(example,'strong','AI 解读示例')
-    node(example,'p','多次记录到血氧 92%，低于本人的设定范围。先核对表带贴合度，保持手腕平稳再复测。夜间醒来和白天困倦值得单独询问，目前无法认定与血氧变化有关。若复测仍偏低，请及时联系医生。')
+    node(example,'p','多次记录到血氧 92%，低于本人的设定范围。先核对表带贴合度，保持手腕平稳再复测。沟通中提到的疲倦需单独核实，无法据此推断病因。若复测仍偏低，请及时联系医生。')
    }
-   if((view==='综合解读'&&!card.querySelector('.reportExample'))||view==='健康解读')guidance.forEach((t,i)=>{if(nums[i])node(card,'p',sourceLabels[i]+' · '+t)})
+   if(view==='综合解读'&&!card.querySelector('.reportExample'))guidance.forEach((t,i)=>{if(nums[i])node(card,'p',sourceLabels[i]+' · '+t)})
    if(view==='综合解读'){
     if(nums.some(Boolean))button(card,'生成 AI 解读',async e=>{
      const b=e.currentTarget;b.disabled=true
@@ -198,7 +298,7 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0){
       const options={expectedInputs:[{type:'text',languages:['zh']}],expectedOutputs:[{type:'text',languages:['zh']}]}
       if(!window.LanguageModel||await LanguageModel.availability(options)!=='available')throw Error()
       model=await LanguageModel.create(options)
-      result.textContent=await model.prompt('请用中文向家人解释本周期汇总，按吃、喝、住、行分别给出生活建议，限180字。只能基于以下事实和建议，区分超阈值测量与待核实事项，不能诊断、推断病因、开药或给出风险分数。'+readings+'。'+summary+'。'+evidence+'。'+guidance.filter((_,i)=>nums[i]).join(''))
+      result.textContent=await model.prompt('请用中文向家人解释本周期汇总，按吃、喝、住、行分别给出生活建议，限180字。不推断睡眠或未采集的指标。只能基于以下事实和建议，区分超阈值测量与待核实事项，不能诊断、推断病因、开药或给出风险分数。'+readings+'。'+summary+'。'+evidence+'。'+guidance.filter((_,i)=>nums[i]).join(''))
       b.textContent='本地 AI 解读'
      }catch{result.textContent='本机暂无法使用中文模型，未生成新解读。';b.disabled=false;b.textContent='重试'}
      finally{model?.destroy()}
