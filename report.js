@@ -152,14 +152,20 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
   return n?t+'超出设定范围 '+n+' 次':''
  }).filter(Boolean).join('，')
  const guidance=['请核对测量条件和个人阈值，复测后仍反复超出范围时，带上记录咨询医生。','舌象受光线和拍摄角度影响，单张照片不能确定疾病。','向本人核实感受、持续时间及生活影响，避免仅凭对话判断病情。','向本人确认任务执行情况，再调整提醒时间。']
+ const questions=[
+  ...(items.some(e=>e.title==='活动后疲倦')?['散步后觉得累时，走了多久？停下来休息后有没有缓解？']:[]),
+  ...(nums[0]?['读数超出范围时，刚运动过还是正在休息？当时有没有不舒服？']:[]),
+  ...(nums[3]?['未确认的提醒中，哪些已经做了？哪些需要家人帮忙？']:[]),
+  '和上一周期相比，日常活动时的感受有什么变化？'
+ ]
  page.dataset.period=days+':'+offset
  const intro=k>=0?[
   '核对越界记录的时间、设备和实测值。同一次测量多项越界只计一次。',
   '统计本期舌诊次数，逐条区分采集完成、需要复核和建议重拍。',
   '核实被看护人主动提到的变化。沟通线索不计入体征异常。',
   '只统计到期后仍未确认的提醒，未确认不代表没有完成。'
- ][k]:view==='健康报表'?'切换 7 天或 30 天，点击日期两侧的箭头切换周期。趋势图按天展示末次读数，环形图按来源统计待关注记录。点击图例查看详情。':view==='正在解读'?'系统正在汇总当前周期的健康记录，完成后自动展示报告。返回可取消本次解读。':'先看本期记录，再核对超出范围的指标。读数与沟通线索不能直接确定病因。'
- parent.describe(0,view,intro+'|统计周期|'+periodText+'。'+readings+'。|数据范围|原型使用示例数据，同一次测量多项越界只计一次。|解读|点击健康解读后自动展示完整报告。支持本地中文模型时仅处理汇总，其他情况使用规则摘要。'+(pad?'':'App 可将完整报告下载为 PNG 图片。'))
+ ][k]:view==='健康报表'?'切换 7 天或 30 天，点击日期两侧的箭头切换周期。趋势图按天展示末次读数，环形图按来源统计待关注记录。点击图例查看详情。':view==='正在解读'?'系统正在汇总当前周期的健康记录，完成后自动展示报告。返回可取消本次解读。':'先看异常出现的天数和同次测量，再结合活动场景核对。手表数据和沟通线索不能直接确定病因。'
+ parent.describe(0,view,intro+'|统计周期|'+periodText+'。'+readings+'。|数据范围|原型使用示例数据，同一次测量多项越界只计一次。|解读|点击健康解读后自动展示完整报告。按个人阈值统计涉及天数和测量次数。展开各项查看原理及复测方法。可用的本地模型仅根据汇总选择跟进问题。'+(pad?'':'App 可将完整报告下载为 PNG 图片。'))
  const palette=['#2879fa','#8b68ed','#12b99a','#ff9951']
  function trend(){
   const hero=node(page,'section','','reportHero')
@@ -331,8 +337,8 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
      if(await LanguageModel.availability(options)!=='available'||!page.isConnected)return
      model=await LanguageModel.create(options)
      if(!page.isConnected){model.destroy();return}
-     const result=await model.prompt('用中文向家人解释本期记录，限100字。区分测量和待核实线索。不推断病因、睡眠，不做诊断，不开药，不打分。仅依据以下信息。'+readings+'。'+summary+'。'+evidence+'。'+guidance.filter((_,i)=>nums[i]).join(''))
-     interpretation=result.trim().slice(0,240)
+     const result=await model.prompt('根据本期记录，从备选问题中选出最值得家人跟进的一项。仅返回问题序号，不做诊断。'+readings+'。'+summary+'。'+evidence+'。'+questions.map((q,i)=>(i+1)+' '+q).join(' '))
+     interpretation=questions[Number(result.trim())-1]||questions[0]
     }catch{/* Use the local summary when the optional model is unavailable. */}
     finally{modelPending=false;if(ready)finish()}
    })()
@@ -345,18 +351,111 @@ function openReport(back,days=7,offset=0,view='健康报表',index=0,interpretat
     sections.push([title,...parts])
     return card
    }
-   const lowOxygen=items.filter(e=>e.kind===0&&e.body.includes('血氧 92%')).length
-   const conclusion=!items.length?'本期暂无记录，无法进行健康解读。':
-    lowOxygen?'本期有 '+lowOxygen+' 次血氧读数为 92%，低于个人设定范围。请核对表带贴合度，保持手腕平稳再复测。若复测仍偏低，请及时联系医生。':
-    nums[0]?guidance[0]:heart.length?'本期手表测量未发现超出个人设定范围的记录。':'本期缺少手表数据，请结合已有记录核实近况。'
-   addCard('本期健康解读',interpretation||conclusion).classList.add('reportConclusion')
-   const focus=[summary+'。']
-   if(evidence)focus.push(evidence+'。同一次测量可涉及多项指标。')
+   const ranges=watchRanges(p)
+   const measured=items.filter(e=>e.kind===0)
+   const dayCount=rows=>new Set(rows.map(e=>e.date)).size
+   const flagged=measured.filter(e=>e.flag)
+   const prior=prev.filter(e=>e.kind===0)
+   const covered=dayCount(measured),affected=dayCount(flagged)
+   const metrics=[
+    {name:'血氧',key:0,unit:'%',fields:[3],
+     why:'血氧饱和度反映携带氧气的血红蛋白占比。手表通过手腕反射的光估算这个比例。手腕移动、皮肤较冷或表带松动都可能干扰读数。',
+     check:'先静坐，让手部回暖，手腕放稳后再测。若仍偏低，请及时联系医生，用医用设备核实。'},
+    {name:'血压',key:1,unit:' mmHg',fields:[0,1],
+     why:'心脏收缩泵血时产生收缩压，两次心跳之间放松时对应舒张压。两项要分开看，刚活动或测量时说话也会影响结果。',
+     check:'用经过验证的上臂式血压计复核。安静坐满 5 分钟，双脚平放，手臂与心脏同高，间隔 1 分钟测两次并记录。'},
+    {name:'心率',key:2,unit:' 次/分',fields:[2],
+     why:'活动时肌肉需要更多氧气，心脏通常会加快泵血。全天平均值包含活动和休息时的读数，不能当作静息心率。',
+     check:'选相近时段、安静休息后再测，记下当时是否有心慌或头晕。静息时反复偏快或偏慢，请带记录咨询医生。'}
+   ]
+   const details=[]
+   for(const m of metrics){
+    const rows=measured.filter(e=>e.values[m.key]!=null&&e.values[m.key]!=='')
+    if(!rows.length)continue
+    const outside=new Set(),counts=[],extremes=[]
+    for(const [j,id] of m.fields.entries()){
+     const lohi=ranges[id],label=m.key===1?['收缩压','舒张压'][j]:''
+     const values=[]
+     let low=0,high=0
+     for(const e of rows){
+      const raw=String(e.values[m.key]).split('/')[j]
+      if(!raw||!Number.isFinite(+raw))continue
+      values.push(+raw)
+      if(+raw<lohi[0]){low++;outside.add(e)}
+      if(+raw>lohi[1]){high++;outside.add(e)}
+     }
+     if(!values.length)continue
+     const min=Math.min(...values),max=Math.max(...values)
+     extremes.push(label+(min===max?min:min+'–'+max)+m.unit)
+     if(low)counts.push(label+'低于 '+lohi[0]+m.unit+' 共 '+low+' 次')
+     if(high)counts.push(label+'高于 '+lohi[1]+m.unit+' 共 '+high+' 次')
+    }
+    if(!extremes.length)continue
+    details.push({...m,range:extremes.join('，'),outside,rows,
+     caption:counts.length?counts.join('，')+'，涉及 '+dayCount([...outside])+' 天。':'已记录的读数均在个人设定范围内。'})
+   }
+   const keyFinding=details.find(d=>d.outside.has(flagged[0]))
+   const lead=!measured.length?'本期缺少手表测量，无法判断体征变化。':
+    '有记录的 '+covered+' 天中，'+(affected?affected+' 天出现过超出个人范围的读数，共 '+flagged.length+' 次。':'未发现超出个人范围的读数。')
+   const findings=[lead]
+   if(keyFinding){
+    const latest=[...keyFinding.outside][0]
+    const also=details.filter(d=>d!==keyFinding&&d.outside.has(latest)).map(d=>d.name)
+    const when=latest.time.toTimeString().slice(0,5)
+    const low=latest.values[0]!=null&&latest.values[0]<ranges[3][0]
+    const direction=low?'偏低':'超出设定范围'
+    findings.push(latest.date.slice(5).replace('-','月')+'日 '+when+'，'+keyFinding.name+'为 '+latest.values[keyFinding.key]+keyFinding.unit+'，'+direction+'。'+(also.length?also.join('、')+'也在同次测量中超出范围。':'')+(low?'请及时联系医生核实血氧。':'复测后仍有异常，请及时就医。'))
+   }
+   if(measured.length){
+    const priorDays=dayCount(prior)
+    const compare=priorDays?'上一周期有 '+dayCount(prior.filter(e=>e.flag))+' 天出现越界（共记录 '+priorDays+' 天）。':'上一周期缺少可比记录。'
+    findings.push(compare+'按当前个人范围统计，同一次测量只计一次。')
+   }
+   addCard('本期健康解读',...findings).classList.add('reportConclusion')
+   const urgent='如现在出现严重呼吸困难、胸部紧痛或口唇发青，请立即拨打当地急救电话，不要等待手表复测。'
+   if(measured.length){
+    node(page,'p',urgent,'reportUrgent')
+    sections.push(['',urgent])
+   }
+   if(details.length){
+    if(keyFinding){
+     const slots=Array.from({length:6},(_,i)=>{
+      const inSlot=e=>Math.floor(e.time.getHours()/4)===i
+      return {hour:i*4,n:dayCount([...keyFinding.outside].filter(inSlot)),base:dayCount(keyFinding.rows.filter(inSlot))}
+     }).sort((a,b)=>b.n-a.n)
+     const slot=slots[0]
+     if(slot.n>=2){
+      const clock=h=>String(h).padStart(2,'0')+':00'
+      addCard('重复出现的时段',clock(slot.hour)+'–'+clock(slot.hour+4)+' 有 '+slot.base+' 天测过'+keyFinding.name+'，其中 '+slot.n+' 天出现超出范围的读数。','固定的采样时间也会形成重复记录。下次请记下测量前是否刚活动、佩戴是否贴合，以及休息后的复测结果。')
+     }
+    }
+    const panel=section('读懂体征变化')
+    for(const m of details){
+     const item=node(panel,'details','','metricExplanation')
+     item.open=m===(keyFinding||details[0])
+     const head=node(item,'summary')
+     node(head,'strong',m.name)
+     node(head,'span',m.rows.length+' 次测量')
+     node(head,'small',m.outside.size?m.outside.size+' 次越界':'范围内',m.outside.size?'attention':'')
+     node(item,'b',m.range)
+     node(item,'p',m.caption)
+     node(item,'p',m.why)
+     node(item,'p',m.check,'recheck')
+     sections.push([m.name+' · '+m.rows.length+' 次测量',m.range+'。'+m.caption,m.why,'复核方法　'+m.check])
+    }
+   }
+   const focus=[]
    for(const i of [1,2,3])if(nums[i]){
     const titles=[...new Set(items.filter(e=>e.kind===i&&e.flag).map(e=>e.title))]
     focus.push(sourceLabels[i]+' · '+titles.slice(0,3).join('、')+'。'+guidance[i])
    }
-   addCard('记录与跟进',...focus)
+   if(focus.length)addCard('还需核实的情况',...focus)
+   if(items.length){
+    const plan=[questions.includes(interpretation)?interpretation:questions[0],
+     '下次查看时，比较同一时段、相似活动状态下的读数。把复测时间、当时感受和复测结果一起记下，便于医生判断。']
+    if(!measured.length)plan[1]='记下本人感受和出现时间，有新测量记录后再对照查看。'
+    addCard('下次跟进',...plan).classList.add('reportFollowUp')
+   }
    if(items.length){
     const card=section('日常生活建议')
     const appetite=items.some(e=>e.title==='食欲变化')

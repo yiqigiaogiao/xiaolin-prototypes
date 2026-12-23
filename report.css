@@ -83,3 +83,18 @@ main .watchView header button.reportEntryButton{font-weight:bold;color:#1165cb;b
 .reportConclusion p{color:white;margin-bottom:0}
 main .report17 button.saveReport{position:sticky;bottom:2cqw;box-shadow:0 0 0 1cqw #f3f7fc,0 2cqw 5cqw #1451ad25}
 .reportStatus:empty{display:none}
+
+.reportConclusion p:last-child{font-size:3.4cqw;color:#eaf5ff}
+.report17 .reportUrgent{padding:3cqw 4cqw;background:#fff2e9;color:#93441b;border-radius:3cqw;line-height:1.65;margin:0 0 3cqw;font-size:3.45cqw}
+.metricExplanation+.metricExplanation{border-top:1px solid #e6eff8}
+.metricExplanation summary{display:flex;align-items:center;gap:2cqw;cursor:pointer;padding:3cqw 0}
+.metricExplanation summary::-webkit-details-marker{display:none}
+.metricExplanation summary:after{content:'';width:1.6cqw;height:1.6cqw;border:solid #7990ae;border-width:0 .45cqw .45cqw 0;transform:rotate(45deg);margin-right:1cqw}
+.metricExplanation[open] summary:after{transform:rotate(225deg)}
+.metricExplanation summary span{color:#617896;font-size:3.2cqw}
+.metricExplanation summary small{margin-left:auto;background:#eaf8f5;color:#067960;padding:.5cqw 2cqw;border-radius:4cqw}
+.metricExplanation summary .attention{background:#fff1e6;color:#a34d11}
+.metricExplanation>b{color:#176ada}
+.metricExplanation p{margin:1cqw 0 3cqw}
+.metricExplanation .recheck{background:#eff6ff;border-radius:2.5cqw;padding:3cqw;color:#214d86}
+.reportFollowUp p:first-of-type{font-weight:bold;color:#1165cf}
