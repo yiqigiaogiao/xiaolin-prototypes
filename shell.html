@@ -315,7 +315,9 @@ async function render(){
  if(id==='1.7')screen=screen.replaceAll('xiaolin-v14-demo-2','xiaolin-v17-demo')
  if(!hasGuide())screen=screen.replace('page=n;', 'page=n;document.querySelector("main").dataset.board=n;')
  const start='<script>document.addEventListener("DOMContentLoaded",()=>frameElement.onload?.(),{once:true})<\/script>'
- frame.srcdoc=screen.replace('<main','<style>body{background:transparent}</style><main data-render="'+token+'"').replace('</html>',start+'</html>').replace('ASSETS',()=>JSON.stringify(data.pics))
+ // Only the V1.6 tablet shares its third home screen with the family photo walkthrough.
+ const pics=tabletFlow&&id==='1.6'?{...data.pics,family69:[320,data.guide.TF]}:data.pics
+ frame.srcdoc=screen.replace('<main','<style>body{background:transparent}</style><main data-render="'+token+'"').replace('</html>',start+'</html>').replace('ASSETS',()=>JSON.stringify(pics))
 }
 $('nav').onclick=e=>{const link=e.target.closest('a');if(link){dismiss();if(link.search===location.search&&link.hash===location.hash){e.preventDefault();render()}}}
 

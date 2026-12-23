@@ -1558,11 +1558,8 @@ const frameGuide=(()=>{
  }
  function tabletHome(){
   const third=id==='TF'
-  const tile=screen.querySelector('[aria-label="'+(third?photoViews.title:'我的照片')+'"]')
-  if(third){
-   tile.classList.add('frameTile')
-   tile.innerHTML=photoViews.icon+photoViews.title
-  }else{
+  if(!third){
+   const tile=screen.querySelector('[aria-label="我的照片"]')
    tile.classList.add('localEntry')
    tile.textContent='我的照片'
   }

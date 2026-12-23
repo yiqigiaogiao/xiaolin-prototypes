@@ -1180,7 +1180,12 @@ window.PhotoFrame=(()=>{
  function mount(n,b){
   if(pad&&[73,74,273].includes(n))showArrival()
   let entry
-  if(pad&&n===273)entry=b(134,172,59,57,frameTitle,()=>open())
+  if(pad&&n===273){
+   // The V1.6 artwork has one row. Keep the extra health-release shortcut in the full tour.
+   if(new URLSearchParams(parent.location.search).get('full')!=='1')sheet.querySelector('.knowledgeTile')?.remove()
+   b(135,172.5,58,57,frameTitle,()=>open()).className='frame-entry tile'
+   return
+  }
   if(hasPhotoTabs&&[74,62].includes(n)){
    const tile=root.querySelector('button[aria-label="照片"]')
    if(tile){
@@ -1195,7 +1200,7 @@ window.PhotoFrame=(()=>{
   if(!pad&&n===77)entry=b(9,233,182,42,'相框互动',()=>open(true))
   if(!pad&&!entry)refreshInbox()
   if(!entry)return
-  entry.className='frame-entry'+(n===273?' tile':n===77?' inbox':'')
+  entry.className='frame-entry'+(n===77?' inbox':'')
   entry.innerHTML=icon+(n===77?'相框互动':frameTitle)
   if(!pad)refreshInbox()
  }

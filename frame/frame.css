@@ -4,8 +4,7 @@ main .frame-entry, #sheet .frame-entry {
 }
 main .frame-entry svg{width:5cqw;height:5cqw}
 main .frame-entry.inbox{background:white;justify-content:flex-start;padding-left:4cqw;font-size:4cqw}
-#sheet .frame-entry.tile{flex-direction:column;font-size:4.2cqw;color:#16253b}
-#sheet .tile svg{width:14cqw;height:14cqw}
+#sheet .frame-entry.tile{background:transparent}
 #frame16 {
  position:absolute;inset:0;z-index:13;display:flex;flex-direction:column;
  background:linear-gradient(155deg,#e1efff,#f4f7ff 53%,#fffaf4);

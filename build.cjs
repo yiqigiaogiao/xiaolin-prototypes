@@ -80,7 +80,7 @@ for(const product of ['app','tablet']){
  guide.AM=appPics[77]
  guide.wardFace2=appPics.wardFace2
  guide.TH=tabletPics.family68[1]
- guide.TF=tabletPics.family69[1]
+ guide.TF='data:image/png;base64,'+fs.readFileSync('frame/guide/TF.png','base64')
  guide.TP=tabletPics[167][1]
  for(const file of fs.readdirSync('frame/media').filter(f=>f.endsWith('.mp3'))){
   if(!data.pics['frame16/'+file])guide[file]='data:audio/mpeg;base64,'+fs.readFileSync('frame/media/'+file,'base64')
