@@ -28,7 +28,7 @@ function drawFlow(message){
   if(i<first)return
   const button=document.createElement('button')
   button.innerHTML='<i>'+(i-first+1)+'</i>'
-  const text=current.id==='1.7'&&label==='跟进建议'?'吃喝住行建议':label==='本人记录'?'更多记录':label
+  const text=label==='本人记录'?'更多记录':label
   if(fullMode){
    const client=document.createElement('span'),stepName=document.createElement('span')
    client.className=tabletFlow?'elder':'family'
@@ -58,7 +58,7 @@ function followFlow(step,title){
   let f,i
   if(report){
    const [days,offset]=report.dataset.period.split(':').map(Number)
-   const name=title==='健康报表'?(offset?'历史对比':'周期概览'):title.replace(/详情$/,'').replace('跟进建议','综合解读')
+   const name=title==='健康报表'?(offset?'历史对比':'周期概览'):title.replace(/详情$/,'').replace('健康解读','综合解读')
    f=items.find(x=>x.name===name)
    if(f)i=title==='健康报表'?(offset||days===30?3:2):f.nodes.findIndex(n=>n.label===title)
   }else if(title.startsWith('健康监测 · ')){
