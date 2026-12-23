@@ -39,7 +39,7 @@ iframe{height:calc(100% - 46px)}#mobile{display:flex;height:46px;justify-content
 #catalog h2 .allEntry[aria-current],#catalog h2 .allEntry:hover{background:#196ff2;color:white}
 
 /* Mode and client stay visible while browsing long lists. */
-body.catalog16 #catalog{top:16px;max-height:calc(100dvh - var(--dock,0px) - 32px);padding:0 12px 14px;background:white;scrollbar-width:thin}
+body.catalog16 #catalog{overflow-anchor:none;top:16px;max-height:calc(100dvh - var(--dock,0px) - 32px);padding:0 12px 14px;background:white;scrollbar-width:thin}
 #catalog .catalogBar{position:sticky;top:0;z-index:2;background:white;padding:12px 0;margin-bottom:10px;border-bottom:1px solid #e1eaf6}
 #catalog .catalogModes,#catalog #xl-switch{display:flex;align-items:center;gap:3px}
 #catalog .catalogModes a{display:grid;place-items:center;flex:1;height:40px;padding:0;margin:0;font-size:15px;font-weight:650;border-radius:10px;color:#405c80}
@@ -96,7 +96,7 @@ const data=DATA_HERE
 const $=s=>document.querySelector(s),latest=data.versions[0],nameOfProduct=data.product==='app'?'小林 App':'小林机器人平板'
 let current
 function dismiss(){document.querySelectorAll('aside').forEach(a=>a.classList.remove('open','focus'));$('#veil').classList.remove('on')}
-function showSide(id){dismiss();$('#'+id).classList.add('open');$('#veil').classList.add('on')}
+function showSide(id){dismiss();$('#'+id).classList.add('open');$('#veil').classList.add('on');if(id==='catalog')alignCatalog()}
 function openReleaseNotes(){showSide('notes');$('#notes').classList.add('focus');$('#notes').scrollTop=0;setTimeout(()=>$('#notes').classList.remove('focus'),1800)}
 let guideUrl
 function captureNotes(){
@@ -223,19 +223,16 @@ function showEntry(win){
 // Keep the original heading and separate client switch on earlier releases.
 const releaseHeader=$('#catalog h2')
 const catalogBar=$('#catalog16').content.firstElementChild
-function configureCatalog(modern){
- document.body.classList.toggle('catalog16',modern)
- const clients=$('#xl-switch')
- if(!modern){
-  if(catalogBar.isConnected){
-   $('#mobile').before(clients)
-   catalogBar.replaceWith(releaseHeader)
-  }
-  return
- }
+function alignCatalog(){
+ if(fullMode)return
+ const catalog=$('#catalog'),active=catalog.querySelector('.currentRelease')
+ if(active&&catalog.clientWidth)catalog.scrollTop=Math.max(0,active.offsetTop-catalogBar.offsetHeight-10)
+}
+function configureCatalog(){
+ document.body.classList.add('catalog16')
  if(!catalogBar.isConnected){
   releaseHeader.replaceWith(catalogBar)
-  catalogBar.append(clients)
+  catalogBar.append($('#xl-switch'))
  }
  const otherMode=$(fullMode?'.versionEntry':'.allEntry')
  otherMode.onclick=e=>{
@@ -269,7 +266,7 @@ async function render(){
  $('.flowHead strong').textContent='功能目录'
  $('#dock').classList.add('frameRelease')
  document.title=nameOfProduct+(fullMode?' · 全量体验':' · V'+current.id)
- configureCatalog(fullMode||current.id==='1.6')
+ configureCatalog()
  if(fullMode){
   $('#share').textContent='复制全量体验链接'
  }
@@ -278,7 +275,10 @@ async function render(){
  hideMenu();$('#dock').hidden=false;document.body.classList.add('guided')
  $('#product').textContent=nameOfProduct+' · 共 '+data.versions.length+' 个版本'
  $('#product').hidden=fullMode
- if(!fullMode)$('nav').innerHTML=data.versions.map(catalogItem).join('')
+ if(!fullMode){
+  $('nav').innerHTML=data.versions.map(catalogItem).join('')
+  alignCatalog()
+ }
  if($('#openFrameMap'))$('#openFrameMap').onclick=current.id==='1.6'?frameGuide.openMap:historyGuide.map
  describe(0,current.title,'选择页面中的功能继续，底部可查看可点区域。')
  const id=current.id
@@ -299,8 +299,9 @@ async function render(){
   frame.onload=null
   frame.contentDocument.addEventListener('pointerdown',hideMenu,true)
   if(!historyGuide.start(frame.contentWindow))showEntry(frame.contentWindow)
+  alignCatalog()
   const url=new URL(location.href)
-  if((fullMode||current.id==='1.6')&&url.searchParams.get('catalog')==='1'){
+  if(url.searchParams.get('catalog')==='1'){
    url.searchParams.delete('catalog')
    history.replaceState(history.state,'',url)
    showSide('catalog')
@@ -311,6 +312,7 @@ async function render(){
   screen=screen.replace(/'(xiaolin-v14-demo-2|xl-defaults|xl-frame(?:16|-read|-standby|-likes):)'/g,"'"+demoPrefix+"$1'")
    .replace('/?careRelay=1','/?careRelay=1&full=1')
  }
+ if(id==='1.7')screen=screen.replaceAll('xiaolin-v14-demo-2','xiaolin-v17-demo')
  if(!hasGuide())screen=screen.replace('page=n;', 'page=n;document.querySelector("main").dataset.board=n;')
  const start='<script>document.addEventListener("DOMContentLoaded",()=>frameElement.onload?.(),{once:true})<\/script>'
  frame.srcdoc=screen.replace('<main','<style>body{background:transparent}</style><main data-render="'+token+'"').replace('</html>',start+'</html>').replace('ASSETS',()=>JSON.stringify(data.pics))

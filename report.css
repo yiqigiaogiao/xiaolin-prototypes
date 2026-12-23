@@ -30,3 +30,10 @@ main .watchView header button.reportEntryButton{font-weight:bold;color:#1165cb;b
 .reportExample{background:#eff6ff;border-radius:3cqw;padding:3cqw;margin:3cqw 0}
 .reportExample strong{color:#1766cf}
 .reportExample p{margin:1cqw 0}
+
+.reportStats{display:grid;grid-template-columns:1.15fr 1.15fr 1fr;gap:1.2cqw;margin-bottom:3cqw}
+.reportStats div{background:white;border-radius:3cqw;padding:2.5cqw 1cqw;text-align:center}
+.reportStats strong{display:block;font-size:4cqw;color:#1165cf;margin:1cqw 0}
+.reportStats small{display:block;font-size:3cqw}
+.reportBox .lifeTitle{display:block;color:#1465cf;margin-top:3cqw}
+.lifeTitle+p{margin:1cqw 0 3cqw}

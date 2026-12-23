@@ -13,19 +13,22 @@ function drawFlow(message){
  if(!activeFlow)return
  $('#flowHint').hidden=tabletFlow&&activeFlow.nodes[0]?.step===0
  const {nodes,name,hint}=activeFlow
+ const first=Math.min(position,historyGuide.start17(activeFlow))
+ const stepNumber=position-first+1
  $('#flowTitle').textContent=activeFlow.displayName||name;tagVersion($('#flowTitle'),activeFlow)
- $('#flowCount').textContent=(position+1)+' / '+nodes.length
- $('#flowPrev').disabled=!position
- $('#flowNext').disabled=position===nodes.length-1&&activeFlow!==phoneOnly
+ $('#flowCount').textContent=stepNumber+' / '+(nodes.length-first)
+ $('#flowPrev').disabled=current.id==='1.7'?position<=first&&activeFlow.name===current.features[data.product][0]:!position
+ $('#flowNext').disabled=current.id!=='1.7'&&position===nodes.length-1&&activeFlow!==phoneOnly
  $('#flowNext').textContent=activeFlow===phoneOnly?'登录':'下一步'
  const bar=$('#flowBar')
- bar.max=nodes.length;bar.value=position+1
+ bar.max=nodes.length-first;bar.value=stepNumber
  const row=$('#flowSteps')
  row.replaceChildren()
  nodes.forEach(({label,step},i)=>{
+  if(i<first)return
   const button=document.createElement('button')
-  button.innerHTML='<i>'+(i+1)+'</i>'
-  const text=label==='本人记录'?'更多记录':label
+  button.innerHTML='<i>'+(i-first+1)+'</i>'
+  const text=current.id==='1.7'&&label==='跟进建议'?'吃喝住行建议':label==='本人记录'?'更多记录':label
   if(fullMode){
    const client=document.createElement('span'),stepName=document.createElement('span')
    client.className=tabletFlow?'elder':'family'
@@ -40,7 +43,7 @@ function drawFlow(message){
   button.onclick=()=>navigateFlow(activeFlow,i)
   row.append(button)
  })
- const focus=row.children[position]
+ const focus=row.children[position-first]
  row.scrollLeft=focus.offsetLeft-row.offsetLeft-(row.clientWidth-focus.clientWidth)/2
  const atShares=fullMode&&tabletFlow&&nodes[position]?.key==='电子相框'
  const shareHint=atShares?'点照片看原图和聊天，或切换到「我的喜欢」「时光相册」。':''
@@ -134,9 +137,11 @@ function navigateFlow(flow,index){
  const prior=activeFlow
  // A detail or chat may have replaced the controls on the current frame step.
  const inFrame=fullMode&&flow.group==='电子相框'&&win.document.querySelector('#frame16')
- const start=prior===flow&&index===position+1&&!inFrame?index:0
+ const reportStep=current.id==='1.7'&&panel&&flow.group==='健康报表'&&prior!==flow&&index>=3
+ const start=reportStep?3:prior===flow&&index===position+1&&!inFrame?index:0
  travel=true
  try{
+  if(reportStep)panel.overview(prior?.name==='历史对比'||flow.name==='历史对比')
   // Leave the simulated contact preview when switching tasks. Real permissions still apply.
   if(!start&&prior!==flow&&!tabletFlow)win.document.querySelector('.previewExit')?.click()
   activeFlow=flow
@@ -181,6 +186,7 @@ function navigateFlow(flow,index){
     else if(control==='触发紧急来电')target=$('#flowActions .action')
     else if(control.startsWith('.'))target=doc.querySelector(control)
     else if(control==='查看详情'&&doc.querySelector('.report17'))target=buttons.find(named)
+    else if(current.id==='1.7'&&['查看数据','蓝牙连接'].includes(control))target=buttons.find(b=>named(b)&&b.closest('article')?.querySelector('[aria-label^=智能手表]'))||buttons.find(named)
     else target=buttons.reverse().find(named)||[...document.querySelectorAll('#details .frameCommands button')].find(named)
     if(!target||target.getAttribute('aria-disabled')==='true'){
      drawFlow('请在当前页面操作「'+label+'」，部分步骤需要相应权限或已有记录。')
@@ -386,8 +392,9 @@ $('#flowPick').onclick=()=>{
 }
 $('.flowHead input').oninput=menuItems
 $('#flowClose').onclick=hideMenu
-$('#flowPrev').onclick=()=>frameGuide.active()?frameGuide.move(-1):navigateFlow(activeFlow,position-1)
+$('#flowPrev').onclick=()=>current.id==='1.7'?historyGuide.advance17(-1):frameGuide.active()?frameGuide.move(-1):navigateFlow(activeFlow,position-1)
 $('#flowNext').onclick=()=>{
+ if(current.id==='1.7')return historyGuide.advance17(1)
  if(frameGuide.active())return frameGuide.move(1)
  const doc=$('iframe').contentDocument
  const layer=doc.querySelector('[data-login-step]')

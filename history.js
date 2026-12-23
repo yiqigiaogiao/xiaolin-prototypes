@@ -144,7 +144,19 @@ const historyGuide=(()=>{
   const names=Object.keys(current.entries[data.product])
   return list.filter(f=>current.features[data.product].includes(f.name)||names.includes(f.name))
  }
- function start17(f){return f.group==='健康报表'?2:1}
+ function start17(f){
+  if(current.id!=='1.7'||!list.includes(f))return 0
+  if(f.group==='健康报表')return f.name==='周期概览'?2:3
+  return tabletFlow&&f.name!=='设备与数据'?2:1
+ }
+ function advance17(dir){
+  const at=list.indexOf(activeFlow)
+  if(at<0)return
+  const i=position+dir
+  if(i>=start17(activeFlow)&&i<activeFlow.nodes.length)return navigateFlow(activeFlow,i)
+  const f=list[(at+dir+list.length)%list.length]
+  navigateFlow(f,dir<0?f.nodes.length-1:start17(f))
+ }
  function menu(){
   const q=$('.flowHead input').value.trim().toLowerCase(),box=$('#flowList')
   box.replaceChildren()
@@ -203,7 +215,7 @@ const historyGuide=(()=>{
   const options=decisions(f).find(([i])=>i===position)?.[1]
   const next=options?options.map(([label,to])=>label+' → '+(typeof to==='string'?to:to.flow.nodes[to.i].label)).join('；'):f.nodes[position+1]?.label
   const route=make('div','','historyRoute')
-  route.append(make('b','入口　'),f.nodes[position-1]?.label||n.label,make('br'),make('b','去向　'),next||'本场景结束')
+  route.append(make('b','入口　'),f.nodes[position-1]?.label||n.label,make('br'),make('b','去向　'),next||(current.id==='1.7'?'下一场景 · '+list[(list.indexOf(f)+1)%list.length].name:'本场景结束'))
   const panel=[...root.querySelectorAll('[role=dialog],#panel,[data-login-step],.artboard')].filter(x=>x.getBoundingClientRect().width).at(-1)||root
   const rows=[]
   const focus15=f.walk&&target15(f.nodes[position+1]?.control)
@@ -237,7 +249,7 @@ const historyGuide=(()=>{
    if(!scope||!activeFlow?.walk&&current.id!=='1.7')return silence()
    let f=activeFlow,i=position+1
    if(i>=f.nodes.length){
-    f=list[list.findIndex(x=>x.name===f.name)+1];i=0
+    f=list[list.findIndex(x=>x.name===f.name)+1];i=current.id==='1.7'&&f?start17(f):0
     if(!f||scope===1||scope===2&&f.group!==activeFlow.group)return silence()
    }
    playing15=true
@@ -429,7 +441,7 @@ const historyGuide=(()=>{
    b.dataset.step=i
    b.title='打开演示 · '+flow.name+' · '+n.label
    b.dataset.client=n.client||(tabletFlow?'平板':'App')
-   b.prepend(make('span',b.dataset.client+(narrate?' · '+(i+1):'')))
+   b.prepend(make('span',b.dataset.client+(narrate?' · '+(i+1-start17(flow)):'')))
    return b
   }
   function chain(steps){
@@ -459,17 +471,17 @@ const historyGuide=(()=>{
    }
    card.append(graph)
   }
-  const steps=x.nodes.map((_,i)=>({flow:x,i}))
+  const steps=x.nodes.map((_,i)=>({flow:x,i})).slice(start17(x))
   if(narrate){
    // All operations stay selectable, without implying an order between alternatives.
    const options=make('div','','historyChoices')
    options.append(...steps.map(node))
    card.append(options)
   }else{
-   const rows=businessRows(x)
+   const rows=current.id==='1.7'?null:businessRows(x)
    if(rows)rows.forEach(row)
    else{
-    const paths=decisions(x).sort((a,b)=>a[0]-b[0])
+    const paths=(current.id==='1.7'?[]:decisions(x)).sort((a,b)=>a[0]-b[0])
     let start=0
     for(const [i,choices] of paths){
      const source=steps.slice(start,i+1).filter(t=>visible(x,t.i))
@@ -516,7 +528,7 @@ const historyGuide=(()=>{
   items.forEach((x,i)=>{
    if(group!==x.group)index.append(make('h3',group=x.group||'当前页'))
    const b=button(x.name,()=>show(x))
-   if(narrate===true)b.append(make('span',x.nodes.length))
+   if(narrate===true)b.append(make('span',x.nodes.length-start17(x)))
    index.append(b)
    select.append(new Option(x.name,i))
   })
@@ -526,5 +538,5 @@ const historyGuide=(()=>{
   dialog.showModal()
   if(items.length)show(items.includes(focus)?focus:items[0])
  }
- return {walk,reset,start,stop,jump,menu,refresh,note,map}
+ return {start17,advance17,walk,reset,start,stop,jump,menu,refresh,note,map}
 })()

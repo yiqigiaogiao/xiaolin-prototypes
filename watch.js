@@ -30,8 +30,36 @@ function watchRows(p,s){
  if(saved.some(r=>r.time.startsWith('今天')||new Date(r.time).toDateString()===today))return saved
  return [...watchExample.map(([time,values])=>({time:'今天 '+time,values,example:true})),...saved]
 }
+// Match the original PDF summaries with drillable readings on both clients.
+function sampleDay(date,day,saved){
+ const rows=watchExample.map(([t,v])=>({time:date+' '+t,values:[...v],example:true}))
+ const seed=Math.abs(Math.round(Date.parse(date)/86400000))%7
+ if(day){
+  const steps=4630+178*seed
+  rows[0].values=[96+seed%4,(118+seed)+'/'+(74+seed),71+seed,steps,154+7*seed,(steps*.0007).toFixed(2)]
+ }
+ const series=(n,total,span)=>{
+  const base=Math.floor(total/n),rest=total-base*n
+  return Array.from({length:n},(_,j)=>base+(j<rest?1:0)+(j===n-1&&n%2?0:(j%2?1:-1)*(1+(seed+Math.floor(j/2))%span)))
+ }
+ const sum=fn=>rows.reduce((v,r)=>v+Number(fn(r.values)),0)
+ const spo=series(17,2035-sum(v=>v[0]),1)
+ const sys=series(17,2541-sum(v=>v[1].split('/')[0]),8)
+ const dia=series(17,1638-sum(v=>v[1].split('/')[1]),5)
+ const hr=series(52,4396-sum(v=>v[2]),16)
+ for(let j=0;j<52;j++){
+  const minutes=37+j*20
+  const t=String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0')
+  const i=Math.floor(j/3)
+  const values=j%3===0&&i<17?[spo[i],sys[i]+'/'+dia[i],hr[j]]:[null,null,hr[j]]
+  rows.push({time:date+' '+t,values,example:true})
+ }
+ return [...saved.filter(r=>!r.example),...rows].sort((a,b)=>b.time.split(' ').pop().localeCompare(a.time.split(' ').pop()))
+}
 function dailyWatchRows(p,s,day,date,k,iso,source){
  const rows=s?(source||watchRows(p,s)).filter(r=>(k==null||r.values[k]!=null)&&(r.time.startsWith('今天')?day===0:iso(new Date(r.time))===date)):[]
+ if(typeof reportEnabled!=='undefined'&&reportEnabled&&s&&p.hw.includes(s)&&isWatch(s))
+  return sampleDay(date,day,rows).filter(r=>k==null||r.values[k]!=null)
  if(s&&p.hw.includes(s)&&!rows.length&&s==='智能手表 S'+p.id){
   for(const [time,values] of watchExample){
    rows.push({time:date+' '+time,values:[...values,'36.5','5.2'],example:true})
@@ -125,8 +153,8 @@ function healthDevices(){
   empty.textContent='暂无健康设备，请点击「＋ 添加设备」。'
   list.append(empty)
  }
- parent.describe(0,'健康管理','在小林平板直接搜索并配对蓝牙设备。选择当前登录人的手表、血压计等设备，查看各自的测量记录。|手表连接|点击「蓝牙连接」核对手表，连接后进入「查看数据」同步。断开蓝牙仍可查看历史。|数据说明|预置手表提供示例记录，新配对的手表显示小林实际接收的记录。网页演示连接流程，不访问真实蓝牙。')
- parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
+ parent.describe(0,'健康管理','在小林平板直接搜索并配对蓝牙设备。选择当前登录人的手表、血压计等设备，查看各自的测量记录。|手表连接|点击「蓝牙连接」核对手表，连接后进入「查看数据」同步。断开蓝牙仍可查看历史。|数据说明|预置手表提供示例记录。网页演示连接流程，不访问真实蓝牙。')
+ if(!parent.currentHealthRelease?.())parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
 }
 function watchBluetooth(p,s,back){
  if(!pad||p!==person()||!ownsDevice(p,s))return say('请在平板添加设备')
@@ -230,8 +258,8 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  parent.describe(0,expanded?name+'记录':'健康监测 · '+name,
   '按被看护人、手表和日期查看六项数据。'+(pad?'在「蓝牙连接」确认手表，连接后点「同步数据」。':'手表通过小林平板同步。')+
   '|当前数据|'+(rows.length?name+' · 最近测量 '+time(rows[0])+' · '+latest+' '+unit:'该日期暂无记录。')+
-  '|数据来源|当前为'+p.name+' · '+s+'。预置手表提供示例记录。新绑定的手表只显示小林收到的测量数据，双端请使用同一浏览器。')
- parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
+  '|数据来源|当前为'+p.name+' · '+s+'。预置数据用于走查，双端请使用同一浏览器。')
+ if(!parent.currentHealthRelease?.())parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
  if(!rows.length){
   block('section','watchCard emptyWatch','<b>'+name+'</b><p>'+(!s?'暂无健康设备':!pad&&bound&&!connected?'等待小林平板连接设备并同步数据':'当日暂无测量记录')+'</p>')
   return
@@ -286,7 +314,7 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
    return field
   }
   if(day)valueBox('当日','periodLabel',33,219,33,29)
-  if(day||!rows[0].example){
+  if(day||!rows[0].example||typeof reportEnabled!=='undefined'&&reportEnabled){
    if(k<3){
     const dy=k===1?89:0
     valueBox(time(rows[0]),'readingTime',133,541+dy,67,28)
