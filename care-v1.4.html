@@ -419,14 +419,16 @@ const measures=s=>kinds[s.split(' ')[0]]||[]
 function hardware(prev=caller('设备管理')){
  if(!pad)return hardwareList(caller())
  if(!allowed('hardware'))return denied()
+ // Refresh the list without capturing the confirmation dialog as its parent.
+ const refresh=()=>hardware(prev)
  const p=person();if(!p)return users()
  show(pad?'设备管理':'智能硬件管理',()=>scope()+(p.hw.map(s=>{
  const ok=online(p,s),h=instrument(p,s)
- return box(flex(avatar(({'智能手表':'表','血压计':'压','血氧仪':'氧','体温计':'温','血糖仪':'糖'})[s.split(' ')[0]]||'设')+info(s,ok?'已连接 · '+current().name:'已绑定 · 待连接')+(allowed('health')?btn('详情',()=>health(p,s,hardware)):''))+
- (!ok?line(pad?wide('连接设备',()=>connect(s)):hint('请在 '+short(current())+' 上登录 '+short(p)+'，进入设备管理完成连接。')):'')+
- (allowed('hardware')?line(flex(info((typeof watchRows==='function'?watchRows(p,s).length:h.rows.length)+' 条记录')+btn('解绑',()=>confirmIt('解绑设备','将断开 '+esc(s)+'，历史数据保留在 '+short(p)+' 名下。',()=>{h.robot=null;p.hw=p.hw.filter(v=>v!==s);save();hardware()},hardware),'danger'))):''))
+ return box(flex(avatar(({'智能手表':'表','血压计':'压','血氧仪':'氧','体温计':'温','血糖仪':'糖'})[s.split(' ')[0]]||'设')+info(s,ok?'已连接 · '+current().name:'已绑定 · 待连接')+(allowed('health')?btn('详情',()=>health(p,s,refresh)):''))+
+ (!ok?line(pad?wide('连接设备',()=>connect(s,refresh)):hint('请在 '+short(current())+' 上登录 '+short(p)+'，进入设备管理完成连接。')):'')+
+ (allowed('hardware')?line(flex(info((typeof watchRows==='function'?watchRows(p,s).length:h.rows.length)+' 条记录')+btn('解绑',()=>confirmIt('解绑设备','将断开 '+esc(s)+'，历史数据保留在 '+short(p)+' 名下。',()=>{h.robot=null;p.hw=p.hw.filter(v=>v!==s);save();refresh()},refresh),'danger'))):''))
  }).join('')||box(info('尚未添加智能硬件',allowed('hardware')?'添加后可在这里查看连接状态和测量记录。':'请联系设备管理员添加。')))+
- (allowed('hardware')?wide('＋ 添加智能硬件',addHardware):'')+(allowed('health')?btn('健康监测',()=>health(),'wide'):''),prev)
+ (allowed('hardware')?wide('＋ 添加智能硬件',()=>hardwareForm('智能手表',p,refresh,refresh)):'')+(allowed('health')?btn('健康监测',()=>health(p,undefined,refresh),'wide'):''),prev)
 }
 function addHardware(){
  if(pad&&allowed('hardware'))return hardwareForm()
