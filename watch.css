@@ -1,6 +1,6 @@
 main .artboard.watchView{background:linear-gradient(#d6eaff,#f4f7fb 33cqw);overflow-y:auto;padding:4cqw 4.25cqw 9cqw;font-size:3.65cqw;scrollbar-width:none}
 main .watchView button,.watchView select{position:static;display:block;background:transparent;color:#176de5;border:0;font:inherit;padding:1cqw;cursor:pointer}
-.watchView header,.watchView nav,.watchSource,.watchActions,.watchReading{display:flex;align-items:center;justify-content:space-between;gap:1cqw}
+.watchView header,.watchView nav,.watchSource,.watchReading{display:flex;align-items:center;justify-content:space-between;gap:1cqw}
 .watchView header{height:10cqw;font-size:4.7cqw;font-weight:700}
 .watchView header>*{width:22cqw}
 main .watchView header button:first-child{text-align:left;font-size:8cqw;color:#142849}
@@ -9,8 +9,6 @@ main .watchView header button:last-child{font-size:3.6cqw}
 .watchSource strong{max-width:26cqw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .watchSource select{max-width:42cqw;font-weight:600}
 .watchSource span{font-size:3.2cqw;color:#405c7d}
-main .watchActions button{flex:1;padding:2cqw;background:white;border-radius:3cqw;font-weight:600}
-main .watchActions .syncNow{background:#1976fc;color:white}
 main .watchTabs button{padding:2.4cqw 1.4cqw;border-radius:0;color:#374860;border-bottom:.65cqw solid transparent}
 main .watchTabs button[aria-pressed=true]{color:#1664ca;font-weight:700;border-color:#247aff}
 .watchView .watchChart,.watchCard{display:block;width:100%;height:auto;margin:2cqw auto 0;border-radius:4cqw;background:white}
@@ -30,13 +28,11 @@ main .artboard.watchPaper{padding:0;background:#f5f6f8}
 .paperBoard{position:relative;width:100%}
 .paperBoard>img{width:100%;height:auto;display:block}
 main .watchPaper .paperHit,main .watchPaper .paperPicker{opacity:0}
-main .watchPaper .paperHit:focus-visible,main .watchPaper .paperPicker:focus-visible,.show main .watchPaper .paperHit{opacity:1;background:#348bff17;outline:1px dashed #267feb}
+main .watchPaper .paperHit:focus-visible,.show main .watchPaper .paperHit{opacity:1;background:#348bff17;outline:1px dashed #267feb}
 .watchPaper .watchTabs{gap:0}
 main .watchPaper .watchTabs .paperHit{flex:1;height:100%}
 .watchPaper .paperDate{background:white;display:flex;align-items:center;color:#6882a5;font-size:3.3cqw}
-main .watchPaper .watchActions{display:grid;gap:0}
-main .watchPaper .watchActions button,main .watchPaper .paperBoard>button:not(.paperHit){color:#1365ca;background:transparent;font-size:3.35cqw;padding:0;font-weight:600}
-main .watchPaper .watchActions button.syncNow{color:#116bdf}
+main .watchPaper .paperBoard>button:not(.paperHit){color:#1365ca;background:transparent;font-size:3.35cqw;padding:0;font-weight:600}
 main .watchView .watchDates{display:grid;grid-template-columns:repeat(7,1fr) 27%;gap:0;background:transparent;isolation:isolate;position:relative;height:11.73cqw;margin:2cqw 0 0;padding:0 0 0 .8cqw}
 main .watchPaper .watchDates{margin:0}
 .watchPaper .watchDates::after{content:"";position:absolute;inset:-.65cqw -1cqw;z-index:-2;background:linear-gradient(#daebfc,#e4f0fb)}
@@ -65,8 +61,17 @@ main .healthDevices article{width:100%;max-height:none;overflow:visible}
 .watchPaper .periodLabel{font-size:4.2cqw;font-weight:700}
 .watchPaper .readingTime,.watchPaper .readingValue{background:#e9f3ff;color:#5a779e;font-size:3.5cqw}
 .watchPaper .readingValue{justify-content:flex-end;color:#1877ff;font-weight:700;font-size:4.35cqw}
-.watchPaper .readingTable{display:block}
-.readingTable div{display:grid;grid-template-columns:25% 35% 40%;height:33.33%;align-items:center;border-bottom:1px solid #ebf1f8}
+main .watchPaper .paperPicker:focus-visible{opacity:1;background:#e4f1ff;outline:1px solid #267feb}
+main .watchPaper .paperBoard>button.moreWatch{background:white;color:#247bff;font-size:3.55cqw;font-weight:500}
+.moreWatch::after{content:'⌄';display:inline-block;margin-left:1cqw}
+.moreWatch[aria-expanded=true]::after{transform:rotate(180deg)}
+.compactReadings>div:nth-child(n+4){display:none}
+.watchPaper .readingTable{margin:0 4.2667cqw;padding:0 4.8cqw 3.8cqw;border-radius:0 0 4.6cqw 4.6cqw;background:white;font-size:3.6cqw}
+.paperFooter{overflow:hidden}
+.watchPaper .activityRecords{width:91.4667%;margin-top:3.73cqw}
+.paperFooter img{display:block;width:100%;height:auto}
+main .healthDevices article>div button{padding-inline:2.8cqw;white-space:nowrap}
+.readingTable div{display:grid;grid-template-columns:25% 35% 40%;min-height:11.73cqw;align-items:center;border-bottom:1px solid #ebf1f8}
 .readingTable strong{text-align:center}
 .readingTable small{justify-self:center;border-radius:5cqw;padding:.65cqw 3cqw;color:#58718f;background:#eef4fa}
 .readingTable small.low{color:#df3654;background:#ffedf0}

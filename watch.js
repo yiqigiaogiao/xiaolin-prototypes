@@ -146,6 +146,12 @@ function healthDevices(){
    bt.title=connected?'管理蓝牙连接':'连接手表'
    actions.append(bt)
   }else if(!connected)actions.append(button('连接设备',()=>connect(s,healthDevices)))
+  if(connected)actions.append(button('同步数据',()=>{
+   if(person()!==p||!ownsDevice(p,s)||!online(p,s))return healthDevices()
+   const before=instrument(p,s).rows.length
+   syncMeasurement(p,s)
+   if(instrument(p,s).rows.length>before)say('已同步设备数据')
+  },'syncNow'))
   actions.append(button('查看数据',open))
   card.append(main,actions)
   list.append(card)
@@ -155,7 +161,7 @@ function healthDevices(){
   empty.textContent='暂无健康设备，请点击「＋ 添加设备」。'
   list.append(empty)
  }
- parent.describe(0,'健康管理','在小林平板直接搜索并配对蓝牙设备。选择当前登录人的手表、血压计等设备，查看各自的测量记录。|手表连接|点击「蓝牙连接」核对手表，连接后进入「查看数据」同步。断开蓝牙仍可查看历史。|数据说明|预置手表提供示例记录。网页演示连接流程，不访问真实蓝牙。')
+ parent.describe(0,'健康管理','在小林平板直接搜索并配对蓝牙设备。选择当前登录人的手表、血压计等设备，查看各自的测量记录。|手表连接|点击「蓝牙连接」核对手表，连接后在设备卡片点击「同步数据」。断开蓝牙仍可查看历史。|数据说明|预置手表提供示例记录。网页演示连接流程，不访问真实蓝牙。')
  if(!parent.currentHealthRelease?.())parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
 }
 function watchBluetooth(p,s,back){
@@ -191,7 +197,7 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
  const date=iso(dateAt(day))
  const rows=dailyWatchRows(p,s,day,date,k,iso)
- const back=expanded?()=>refresh():prev
+ const back=prev
  close()
  route=back
  const el=document.createElement('section')
@@ -200,7 +206,6 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  el.onrefresh=()=>monitor(person(),s,prev,k,day,expanded)
  root.append(el)
  const status=!s?'暂无设备':!bound?'已解绑':!pad?(rows.length?'来自小林':'暂无同步记录'):connected?'蓝牙已连接':'待连接'
- const manage=()=>hardware(()=>monitor(person(),s,prev,k,day))
  function button(label,fn,cls=''){
   const b=document.createElement('button')
   b.textContent=label;b.className=cls;b.onclick=fn
@@ -212,7 +217,7 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  const header=block('header','')
  const arrow=button('‹',back)
  arrow.setAttribute('aria-label','返回上级')
- header.append(arrow,expanded?name+'记录':title,pad?button('设备管理',manage):document.createElement('span'))
+ header.append(arrow,title,document.createElement('span'))
  if(!pad&&typeof reportEnabled!=='undefined'&&reportEnabled)header.lastElementChild.replaceWith(button('健康报表',()=>openReport(()=>refresh()),'reportEntryButton'))
  const source=block('section','watchSource','<strong>'+short(p)+'</strong>')
  if(s){
@@ -225,16 +230,6 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  const state=document.createElement('span')
  state.textContent=status
  source.append(state)
- if(pad){
-  const bar=block('div','watchActions')
-  if(bound){
-   if(isWatch(s))bar.append(button('蓝牙连接',()=>watchBluetooth(p,s,()=>refresh())))
-   else if(!connected)bar.append(button('连接设备',()=>connect(s,()=>refresh())))
-   if(connected)bar.append(button('同步数据',()=>{
-    syncMeasurement(p,s);refresh(k,0);say('已同步手表数据')
-   },'syncNow'))
-  }else bar.append(button('管理硬件',manage))
- }
  const dates=block('nav','watchDates')
  const lastDay=day>=-6?0:day+3
  for(let i=lastDay-6;i<=lastDay;i++){
@@ -257,8 +252,8 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  })
  const time=r=>r.time.split(' ').pop()
  const latest=rows[0]?.values[k]
- parent.describe(0,expanded?name+'记录':'健康监测 · '+name,
-  '按被看护人、手表和日期查看六项数据。'+(pad?'在「蓝牙连接」确认手表，连接后点「同步数据」。':'手表通过小林平板同步。')+
+ parent.describe(0,'健康监测 · '+name,
+  '选择日期和指标，点击「查看全部」在卡片内展开当日记录，点击「收起」恢复前三条。'+(pad?'返回「健康管理」可连接蓝牙、同步数据或管理设备。':'手表通过小林平板同步。')+
   '|当前数据|'+(rows.length?name+' · 最近测量 '+time(rows[0])+' · '+latest+' '+unit:'该日期暂无记录。')+
   '|数据来源|当前为'+p.name+' · '+s+'。预置数据用于走查，双端请使用同一浏览器。')
  if(!parent.currentHealthRelease?.())parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
@@ -267,7 +262,21 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
   return
  }
  // Position controls in the original 375-point PDF coordinate system.
- if(isWatch(s)&&!expanded){
+ function toggleRows(container){
+  const toggle=button('',()=>{
+   expanded=!expanded
+   paint()
+  },'moreWatch')
+  function paint(){
+   toggle.textContent=expanded?'收起':'查看全部'
+   toggle.setAttribute('aria-label',expanded?'收起测量记录':'查看测量记录')
+   toggle.setAttribute('aria-expanded',String(expanded))
+   container.classList.toggle('compactReadings',!expanded)
+  }
+  paint()
+  return toggle
+ }
+ if(isWatch(s)){
   el.classList.add('watchPaper')
   const paper=block('div','paperBoard')
   const img=document.createElement('img')
@@ -279,35 +288,53 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
    node.style.cssText='position:absolute;left:'+x/3.75+'%;top:'+y/3.75+'cqw;width:'+w/3.75+'%;height:'+h/3.75+'cqw'
    paper.append(node)
   }
-  function hit(text,run,x,y,w,h){
-   const b=button('',run,'paperHit')
-   b.setAttribute('aria-label',text)
-   place(b,x,y,w,h)
-  }
   place(arrow,0,38,44,62)
   if(header.lastElementChild.matches('.reportEntryButton'))place(header.lastElementChild,284,48,84,38)
   arrow.textContent='';arrow.className='paperHit'
-  if(pad){
-   place(header.lastElementChild,296,48,76,38)
-   const actions=el.querySelector('.watchActions')
-   place(actions,44,48,85,38)
-   const syncButton=actions.querySelector('.syncNow')
-   if(syncButton)place(syncButton,236,48,65,38)
-  }
   place(dates,16,107,343,44)
   place(tabs,9,152,256,48)
   for(const b of tabs.children){b.textContent='';b.className='paperHit'}
   const select=source.querySelector('select')
   select.className='paperPicker'
   place(select,268,152,105,48)
-  if(k<3){
-   const recordY=[622,711,622][k]
+  // The original art uses a 375-point grid. Split it around the live rows
+  // so the "about" section stays below the card at any record count.
+  const vital=k<3
+  const top=vital?(k===1?774:685):834
+  const footerY=vital?[834,923,852][k]:834
+  paper.style.height=top/3.75+'cqw'
+  paper.style.overflow='hidden'
+  const table=block('div',vital?'readingTable':'watchCard activityRecords')
+  if(vital){
+   const recordY=k===1?711:622
    const stamp=document.createElement('span')
    stamp.className='paperDate'
    stamp.textContent=dateAt(day).getMonth()+1+'月'+dateAt(day).getDate()+'日'
    place(stamp,102,recordY-5,97,32)
-   hit('查看测量记录',()=>refresh(k,day,true),240,recordY-17,120,54)
-  }else hit('查看测量记录',()=>refresh(k,day,true),16,510,343,70)
+   const control=rows.length>3?toggleRows(table):document.createElement('span')
+   place(control,260,recordY-9,88,39)
+   control.style.background='white'
+   const ranges=typeof watchRanges==='function'?watchRanges(p):null
+   for(const [i,r] of rows.entries()){
+    const line=document.createElement('div')
+    const stamp=document.createElement('span')
+    const result=document.createElement('strong')
+    const status=document.createElement('small')
+    stamp.textContent=time(r)
+    result.textContent=r.values[k]+(k===0?'%':'')
+    status.textContent=ranges?(watchFlags(p,r.values,ranges).find(f=>f.metric===k)?.label||'未触发'):
+     r.example?['未触发',['血氧偏低','收缩压偏低','心率偏低'][k],k===2?'脉搏偏低':'未触发'][i]||'—':'—'
+    if(/偏低|偏高/.test(status.textContent))status.className='low'
+    line.append(stamp,result,status)
+    table.append(line)
+   }
+  }else addReadings(table)
+  const footer=block('div','paperFooter')
+  const tail=document.createElement('img')
+  tail.alt=''
+  tail.style.marginTop=-footerY/3.75+'cqw'
+  footer.append(tail)
+  queueMicrotask(()=>{if(tail.isConnected)tail.src=img.src})
   // Keep the PDF header, chart and card geometry for every day, including sync days.
   function valueBox(text,cls,x,y,w,h){
    const field=document.createElement('span')
@@ -322,20 +349,6 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
     const dy=k===1?89:0
     valueBox(time(rows[0]),'readingTime',133,541+dy,67,28)
     valueBox(latest+' '+unit,'readingValue',200,538+dy,128,33)
-    const table=valueBox('','readingTable',32,685+dy,311,k===2?156:131)
-    for(const r of rows.slice(0,3)){
-     const line=document.createElement('div')
-     const stamp=document.createElement('span')
-     const result=document.createElement('strong')
-     const status=document.createElement('small')
-     stamp.textContent=time(r)
-     result.textContent=r.values[k]+(k===0?'%':'')
-     status.textContent=r.example?['未触发',['血氧偏低','收缩压偏低','心率偏低'][k],k===2?'脉搏偏低':'未触发'][rows.indexOf(r)]||'—':'—'
-     if(typeof reportEnabled!=='undefined'&&reportEnabled)status.textContent=watchFlags(p,r.values).find(f=>f.metric===k)?.label||'未触发'
-     if(/偏低|偏高/.test(status.textContent))status.className='low'
-     line.append(stamp,result,status)
-     table.append(line)
-    }
    }else{
     const total=valueBox(k===3?Number(latest).toLocaleString('en-US'):latest,'activityTotal',32,249,300,44)
     const suffix=document.createElement('small')
@@ -346,8 +359,7 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
   header.remove()
   source.remove()
   return
- }
- if(!expanded){
+ }else{
    const card=block('section','watchCard','<b>'+name+' · 最近测量</b><h2>'+esc(latest)+' '+unit+'</h2>'+esc(time(rows[0])))
    if(rows.length>1){
     const values=rows.slice(0,12).reverse().map(r=>String(r.values[k]).split('/').map(Number))
@@ -364,11 +376,16 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
     card.append(bars,k===1?'收缩压（蓝） / 舒张压（橙） · 按同步顺序':'最近记录 · 按同步顺序')
    }
  }
- const records=block('section','watchCard','<b>最近记录　'+date+'</b>')
- if(!expanded)records.append(button('查看测量记录',()=>refresh(k,day,true),'moreWatch'))
- for(const r of rows.slice(0,expanded?rows.length:3)){
-  const row=document.createElement('div');row.className='watchReading'
-  row.innerHTML='<span>'+esc(time(r))+'</span><strong>'+esc(r.values[k])+' '+unit+'</strong>'
-  records.append(row)
+ addReadings(block('section','watchCard'))
+ function addReadings(records){
+  records.innerHTML='<b>最近记录　'+date+'</b>'
+  const list=document.createElement('div')
+  if(rows.length>3)records.append(toggleRows(list))
+  records.append(list)
+  for(const r of rows){
+   const row=document.createElement('div');row.className='watchReading'
+   row.innerHTML='<span>'+esc(time(r))+'</span><strong>'+esc(r.values[k])+' '+unit+'</strong>'
+   list.append(row)
+  }
  }
 }
