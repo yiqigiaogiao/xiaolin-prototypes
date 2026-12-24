@@ -21,7 +21,7 @@ main .watchCard button.moreWatch{float:right;font-size:3.25cqw;padding:0}
 .watchBars>div{flex:1;display:flex;align-items:end;justify-content:center;gap:1cqw}
 .watchBars i{background:#5a9fff;border-radius:1cqw;width:3cqw}
 .watchBars i+i{background:#ffaf68}
-#sheet button.watchEntry{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ddf8ef;color:#122943;border-radius:4cqw;font-weight:800;font-size:4.25cqw;gap:.8cqw;box-shadow:0 0 0 1cqw #fff;line-height:1.25}
+#sheet button.watchEntry{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ddf8ef;color:#122943;border-radius:4cqw;font-weight:800;font-size:4.25cqw;gap:.8cqw;box-shadow:none;line-height:1.25}
 #sheet .watchEntry svg{width:60%;height:60%}
 #sheet button.knowledgeTile{background-size:338.98% 561.4%;background-position:49.65% 65.4%;border-radius:4cqw}
 main .artboard.watchPaper{padding:0;background:#f5f6f8}

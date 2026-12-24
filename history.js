@@ -156,7 +156,7 @@ const historyGuide=(()=>{
  function start17(f){
   if(current.id!=='1.7'||!list.includes(f))return 0
   if(f.group==='健康报表')return f.name==='周期概览'?2:3
-  return tabletFlow&&f.name!=='设备与数据'?2:1
+  return tabletFlow&&!['设备与数据','解绑设备'].includes(f.name)?2:1
  }
  function advance17(dir){
   const at=list.indexOf(activeFlow)
@@ -379,6 +379,11 @@ const historyGuide=(()=>{
     [[at('用户信息')],['血压',at('86')],['心率',at('87')],['血氧',at('88')]],
     [[at('89')],['保存','更新本人设置'],['放弃修改','保留原设置']]
    ]
+   if(tabletFlow&&nodes.some(n=>n.control==='.healthDevice')){
+    const result=[[[at('健康管理')],['点击卡片',at('设备详情')],['查看数据','直接打开测量记录'],['暂无设备','点击添加设备进行配对']]]
+    if(name==='解绑设备')result.push([[at('设备详情'),at('解绑设备')],['确认',at('健康管理')],['取消',at('设备详情')]])
+    return result
+   }
    if(name==='蓝牙连接'&&tabletFlow)return [[[at('健康管理'),at('蓝牙连接')],['待连接','核对手表后确认连接'],['已连接','可断开当前连接'],['取消','状态不变']]]
    if(name==='添加并连接硬件'&&nodes.some(n=>n.key==='蓝牙添加'))return [
     [[at('健康管理'),at('蓝牙添加','选设备类型'),at('附近的设备','搜索附近设备')],['设备可用',at('确认配对')],['没找到','检查蓝牙后重新搜索']],
@@ -389,7 +394,7 @@ const historyGuide=(()=>{
     if(tabletFlow)return [[[at('设备管理'),device],['可用','搜索附近设备，核对后确认配对'],['取消','保留原状态']]]
     return [[[at('智能硬件管理'),at('添加智能硬件'),device],['核对并确认','绑定成功，等待平板配对'],['编号异常','修改编号后重试'],['取消','不添加设备']]]
    }
-   if(name==='连接已绑定设备')return [[[at('设备管理')],['归属匹配','在平板确认连接本人已绑定的设备'],['取消','仍为待连接']]]
+   if(name==='连接已绑定设备')return [[[at(nodes.some(n=>n.key==='健康管理')?'健康管理':'设备管理')],['归属匹配','在平板确认连接本人已绑定的设备'],['取消','仍为待连接']]]
    if(name==='紧急呼叫 SOS')return [[[at('通话聊天'),at('紧急呼叫')],['确认呼叫','依次呼叫紧急联系人'],['取消','不拨出，返回通话聊天']]]
    if(name==='紧急来电')return [[[at('紧急呼叫')],['接听','进入通话'],['拒绝','结束本次来电']]]
    if(name==='移除联系人')return [[[at('紧急联系人'),'左滑目标联系人，点删除'],['确认删除','移除所选联系人'],['取消','保留联系人']]]
@@ -487,7 +492,7 @@ const historyGuide=(()=>{
    options.append(...steps.map(node))
    card.append(options)
   }else{
-   const rows=current.id==='1.7'?null:businessRows(x)
+   const rows=current.id==='1.7'&&x.name!=='解绑设备'?null:businessRows(x)
    if(rows)rows.forEach(row)
    else{
     const paths=(current.id==='1.7'?[]:decisions(x)).sort((a,b)=>a[0]-b[0])

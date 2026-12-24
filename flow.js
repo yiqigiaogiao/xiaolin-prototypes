@@ -268,10 +268,14 @@ function selectReleaseFlows(){
     {key:'连接成功',label:'连接成功',control:'btResult'}]
    f.hint='在平板搜索附近设备，核对被看护人后配对。底部步骤仅预览，实际添加请在设备内操作。'
   }
-  if(['1.4','1.6','1.7'].includes(current.id)&&tabletFlow&&['健康监测','健康数据与同步','设备管理'].includes(f.name)){
+  if(['1.4','1.6','1.7'].includes(current.id)&&tabletFlow&&['健康监测','健康数据与同步','设备管理','解绑设备','连接已绑定设备'].includes(f.name)){
    f.nodes=flows.find(item=>item.name==='健康管理').nodes.slice()
-   if(f.name!=='设备管理')f.nodes.push({key:'健康监测',label:'健康监测',control:'查看数据'})
-   if(f.name==='设备管理')f.nodes.push({key:'设备管理',label:'设备管理'})
+   if(['健康监测','健康数据与同步'].includes(f.name))f.nodes.push({key:'健康监测',label:'健康监测',control:'查看数据'})
+   if(['设备管理','解绑设备'].includes(f.name)){
+    f.nodes.push({key:'设备详情',label:'设备详情',control:'.healthDevice'})
+    if(f.name==='解绑设备')f.nodes.push({key:'解绑设备',label:'解绑设备'})
+    f.hint='点击要管理的设备卡片，进入详情后可解绑。确认后返回健康管理，取消则回到详情。'
+   }
   }
   if(fullMode&&tabletFlow&&f.name==='可信知识'){
    f.nodes=[f.nodes[0],{key:'74',label:pages[74]},{key:'273',label:pages[273]},...f.nodes.slice(1)]

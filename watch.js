@@ -101,7 +101,6 @@ function healthDevices(){
  list.onpointerdown=list.onpointerup=e=>e.stopPropagation()
  root.append(list)
  const devices=p.hw.filter(s=>measures(s).length)
- const manage=()=>hardware(healthDevices)
  const add=()=>hardwareForm('智能手表',p,healthDevices,healthDevices)
  function button(label,run,cls=''){
   const b=document.createElement('button')
@@ -111,7 +110,7 @@ function healthDevices(){
  const header=document.createElement('header')
  const arrow=button('‹',repaint)
  arrow.setAttribute('aria-label','返回上级')
- header.append(arrow,'健康管理',button('设备管理',manage))
+ header.append(arrow,'健康管理',document.createElement('span'))
  const row=document.createElement('div')
  row.className='healthOwner'
  row.append(p.name+'的健康设备',button('＋ 添加设备',add))
@@ -121,7 +120,7 @@ function healthDevices(){
   const kind=s.split(' ')[0],h=instrument(p,s),connected=online(p,s)
   const card=document.createElement('article')
   const open=()=>monitor(p,s,healthDevices,measures(s)[0])
-  const main=button('',open,'healthDevice')
+  const main=button('',()=>healthDeviceDetail(p,s),'healthDevice')
   main.setAttribute('aria-label',s)
   const photo=document.createElement('span')
   photo.className='devicePhoto'
@@ -161,8 +160,31 @@ function healthDevices(){
   empty.textContent='暂无健康设备，请点击「＋ 添加设备」。'
   list.append(empty)
  }
- parent.describe(0,'健康管理','在小林平板直接搜索并配对蓝牙设备。选择当前登录人的手表、血压计等设备，查看各自的测量记录。|手表连接|点击「蓝牙连接」核对手表，连接后在设备卡片点击「同步数据」。断开蓝牙仍可查看历史。|数据说明|预置手表提供示例记录。网页演示连接流程，不访问真实蓝牙。')
+ parent.describe(0,'健康管理','在小林平板直接搜索并配对蓝牙设备。点击设备卡片查看详情或解绑，点击「查看数据」打开测量记录。|手表连接|点击「蓝牙连接」核对手表，连接后在设备卡片点击「同步数据」。断开蓝牙仍可查看历史。|数据说明|预置手表提供示例记录。网页演示连接流程，不访问真实蓝牙。')
  if(!parent.currentHealthRelease?.())parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
+}
+function healthDeviceDetail(p,s){
+ const valid=()=>pad&&person()===p&&current()?.id===p.dev&&ownsDevice(p,s)
+ if(!valid())return healthDevices()
+ const h=instrument(p,s),back=()=>healthDeviceDetail(p,s)
+ const name=h.alias&&h.alias!==s?h.alias+'（'+s+'）':s
+ function unbind(){
+  if(!valid())return healthDevices()
+  confirmIt('解绑设备','确定解绑 '+esc(name)+' 吗？连接将断开，历史测量记录仍保留在 '+short(p)+' 名下。',()=>{
+   if(valid()){
+    h.robot=null
+    p.hw=p.hw.filter(id=>id!==s)
+    save()
+   }
+   healthDevices()
+  },back)
+  parent.describe(0,'解绑设备','确认后断开连接并返回健康管理，历史记录保留。取消或返回可继续查看设备详情。')
+ }
+ show('设备详情',()=>box(info(name,online(p,s)?'已连接':'待连接')+
+  line('当前用户　'+short(p))+line('设备编号　'+esc(s.split(' ').at(-1))))+
+  wide('查看数据',()=>monitor(p,s,back,measures(s)[0]))+
+  btn('解绑设备',unbind,'wide danger'),healthDevices)
+ parent.describe(0,'设备详情','核对设备编号、连接状态和当前用户。点「查看数据」打开测量记录，点「解绑设备」后还需确认。')
 }
 function watchBluetooth(p,s,back){
  if(!pad||p!==person()||!ownsDevice(p,s))return say('请在平板添加设备')

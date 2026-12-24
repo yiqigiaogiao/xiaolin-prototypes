@@ -155,7 +155,7 @@ const pageMarkers=(()=>{
    if(el){
     liveRules(title,add,el)
    }else if(root.querySelector('.watchView')){
-    add('.healthDevice','健康设备','选择手表、血压计等设备，查看该设备的测量数据。')
+    add('.healthDevice','健康设备','点击卡片查看设备详情或解绑，点「查看数据」直接打开测量记录。')
     add('.healthDevices article button[title]','蓝牙连接','核对手表后连接或断开，历史数据保留。')
     add('.watchSource,.paperPicker','数据来源','切换手表只查看当前被看护人的记录。已解绑的设备仍可查询历史。')
     add('.syncNow','同步数据','从已连接的手表同步数据，两端显示同一批记录。')
