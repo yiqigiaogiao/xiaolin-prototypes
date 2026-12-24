@@ -275,7 +275,7 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  const time=r=>r.time.split(' ').pop()
  const latest=rows[0]?.values[k]
  parent.describe(0,'健康监测 · '+name,
-  '选择日期和指标，点击「查看全部」在卡片内展开当日记录，点击「收起」恢复前三条。'+(pad?'返回「健康管理」可连接蓝牙、同步数据或管理设备。':'手表通过小林平板同步。')+
+  '选择日期和指标，默认显示最近 3 条。点击「查看全部」后，最多显示 6 行，更多记录在卡片内上下滚动查看，表头和「收起」保持可见。点击「收起」恢复前三条。'+(pad?'返回「健康管理」可连接蓝牙、同步数据或管理设备。':'手表通过小林平板同步。')+
   '|当前数据|'+(rows.length?name+' · 最近测量 '+time(rows[0])+' · '+latest+' '+unit:'该日期暂无记录。')+
   '|数据来源|当前为'+p.name+' · '+s+'。预置数据用于走查，双端请使用同一浏览器。')
  if(!parent.currentHealthRelease?.())parent.scenario('查看手表同步流程',()=>parent.watchWalkthrough())
@@ -285,15 +285,28 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
  }
  // Position controls in the original 375-point PDF coordinate system.
  function toggleRows(container){
+  // The title, toggle and PDF column headings stay outside the scrolling rows.
+  container.classList.add('readingRows')
+  container.setAttribute('role','region')
+  container.setAttribute('aria-label',date+' '+name+'测量记录')
   const toggle=button('',()=>{
    expanded=!expanded
    paint()
+   if(expanded){
+    // Reveal only the clipped part of the list, without moving a fully visible card.
+    const overflow=container.getBoundingClientRect().bottom-el.getBoundingClientRect().bottom
+    if(overflow>0)el.scrollTop+=Math.ceil(overflow)
+   }
   },'moreWatch')
   function paint(){
    toggle.textContent=expanded?'收起':'查看全部'
    toggle.setAttribute('aria-label',expanded?'收起测量记录':'查看测量记录')
    toggle.setAttribute('aria-expanded',String(expanded))
    container.classList.toggle('compactReadings',!expanded)
+   container.scrollTop=0
+   const scrollable=expanded&&rows.length>6
+   container.classList.toggle('scrollableReadings',scrollable)
+   container.tabIndex=scrollable?0:-1
   }
   paint()
   return toggle
@@ -332,7 +345,8 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
    const stamp=document.createElement('span')
    stamp.className='paperDate'
    stamp.textContent=dateAt(day).getMonth()+1+'月'+dateAt(day).getDate()+'日'
-   place(stamp,102,recordY-5,97,32)
+   if(rows.length>6)stamp.textContent+=' · '+rows.length+' 条'
+   place(stamp,102,recordY-5,153,32)
    const control=rows.length>3?toggleRows(table):document.createElement('span')
    place(control,260,recordY-9,88,39)
    control.style.background='white'

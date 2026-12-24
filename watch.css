@@ -66,6 +66,14 @@ main .watchPaper .paperBoard>button.moreWatch{background:white;color:#247bff;fon
 .moreWatch::after{content:'⌄';display:inline-block;margin-left:1cqw}
 .moreWatch[aria-expanded=true]::after{transform:rotate(180deg)}
 .compactReadings>div:nth-child(n+4){display:none}
+.scrollableReadings{
+ max-height:calc(6 * 11.73cqw);overflow-y:auto;overscroll-behavior-y:contain;
+ scrollbar-width:thin;scrollbar-color:#a7c7ef transparent;touch-action:pan-y
+}
+.readingRows:focus-visible{outline:2px solid #75aaff;outline-offset:-2px}
+.readingRows>.watchReading{min-height:11.73cqw;box-sizing:border-box}
+.watchPaper .readingTable.scrollableReadings{box-sizing:content-box;padding-bottom:0;border-bottom:3.8cqw solid white}
+.readingTable>div{box-sizing:border-box}
 .watchPaper .readingTable{margin:0 4.2667cqw;padding:0 4.8cqw 3.8cqw;border-radius:0 0 4.6cqw 4.6cqw;background:white;font-size:3.6cqw}
 .paperFooter{overflow:hidden}
 .watchPaper .activityRecords{width:91.4667%;margin-top:3.73cqw}
