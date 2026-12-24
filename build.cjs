@@ -10,13 +10,14 @@ const voiceKeys=require('./frame/voice-check.cjs')(tour,JSON.parse(presenterLine
 const photoStyle=read('frame/photo-tabs.css')+'\n'+read('frame/standby.css')
 const photoViews=read('frame/photo-talk.js')+'\n'+read('frame/photo-tabs.js')+'\n'+read('frame/album.js')+'\n'+read('frame/standby.js')
 
-const versions=JSON.parse(read('versions.json'))
-const fullIndex=require('./full-index.cjs')(read,versions,tour)
+const releases=JSON.parse(read('versions.json'))
+const fullIndex=require('./full-index.cjs')(read,releases,tour)
 const fullWalk=read('full-walk.js').replace('FULL_INDEX',()=>JSON.stringify(fullIndex).replaceAll('<','\\u003c'))
 const switchBar=product=>read('switch.html').replace('ENDPOINT',product)
  .replace('// FULL_WALK',()=>fullWalk).replace('/* FULL_STYLE */',()=>read('full-walk.css'))
-if(new Set(versions.map(v=>v.id)).size!==versions.length) throw Error('重复版本号')
+if(new Set(releases.map(v=>v.id)).size!==releases.length) throw Error('重复版本号')
 for(const product of ['app','tablet']){
+ const versions=releases.filter(v=>v.id!=='1.8'||product==='tablet')
  const {nodes,name,svg}=require("./login-paths.cjs")(product)
  const data={product,loginSteps:nodes,loginName:name,flow:svg,versions,pics:JSON.parse(read(product+'/pictures.json')),screens:{}}
  if(product==='tablet'){
@@ -26,13 +27,15 @@ for(const product of ['app','tablet']){
  }
  Object.assign(data.pics,JSON.parse(read(product+'/boards17.json')))
  for(const [key,img] of Object.entries(require('./watch-art.json')))data.pics['watch'+key]='data:image/webp;base64,'+img
- for(const v of versions){
+ for(const release of versions){
+  const notice=release.id==='1.8'
+  const v=notice?{...release,id:'1.6'}:release
   const revised=v.id==='1.5',frame=revised||v.id==='1.6'
   // Preserve the original frame embedded in the V1.5 call and health screens.
   const frameRoot=revised?'frame/v1.5/':'frame/'
   const photoTabs=product==='tablet'&&v.id==='1.6'
   const css=(['1.7','1.6'].includes(v.id)?read('report.css'):'')+read('zhl-v1.4.css')+(['1.4','1.6','1.7'].includes(v.id)?read('watch.css'):'')+(frame?read(frameRoot+'frame.css'):'')+(photoTabs?photoStyle:'')+(revised?read('ui17.css'):'')+(v.id==='1.6'&&product==='app'?basicStyle:'')
-  let setup=read('setup-v1.4.js').replace('#v1.4','#v'+v.id)
+  let setup=read('setup-v1.4.js').replace('#v1.4','#v'+release.id)
    .replace('// TABLET_LOGIN',()=>product==='tablet'?read('tablet/login.js'):'').replace('FLOW_SVG',()=>svg)
   // Run the default V1.6 setup before the shell opens its deep link. A later
   // window load must not reset a full tour's selected screen to onboarding.
@@ -44,7 +47,7 @@ for(const product of ['app','tablet']){
     .replace('}else callTimer=setTimeout','}else if(!window.walk15.active||window.walk15.free)callTimer=setTimeout'),product==='app'?read('devices17.js'):'']:[])].join('\n')
   // Combine the latest interactive modules without changing archived release behavior.
   const combined=v.id==='1.6'?[
-   'if(new URLSearchParams(parent.location.search).get("full")==="1"){',
+   notice?'{':'if(new URLSearchParams(parent.location.search).get("full")==="1"){',
    'const skin=document.createElement("style");skin.textContent='+JSON.stringify(read('ui17.css'))+';document.head.append(skin)',
    read('calls17.js'),product==='app'?read('devices17.js')+'\nmonitor=liveMonitor17':'','}'
   ].join('\n'):''
@@ -54,7 +57,13 @@ for(const product of ['app','tablet']){
   let html=read(product+'/v'+(v.id==='1.7'?'1.4':v.id)+'.html').replace('<!--CARE14-->',()=>care)
   if(product==='app')html=html.replace('</style>',()=>read('app/peripherals.css')+'</style>')
   if(!html.includes('ASSETS')||!v[product]?.length)throw Error('检查模板和版本说明')
-  data.screens[v.id]=frame?html.replace(/\r\n/g,'\n'):html
+  if(photoTabs){
+   html=html.replace(/\r\n/g,'\n').replace('</style>',()=>read('notifications.css')+'</style>')
+    .replace('return {open,mount,stop,familyPlanExample}', 'return {open,mount,stop,familyPlanExample,standby,latestShare:()=>liveInbox().rows[0]?.item,openShare:id=>detail(id,0,()=>open())}')
+    .replace('function mount(n,b){\n parent.explainPage(n)',()=>read('notifications.js')+'\nfunction mount(n,b){\n parent.explainPage(n)\n if([73,74,273].includes(n))notificationHome(b)')
+    .replace('if(item?.images[index]==null)index=0','if(screen)notificationStandby(screen);if(item?.images[index]==null)index=0')
+  }
+  data.screens[release.id]=frame?html.replace(/\r\n/g,'\n'):html
  }
  // Keep standalone previews self-contained. Pages uses the same hashed media as the other boards.
  for(const file of fs.readdirSync('frame/media')){

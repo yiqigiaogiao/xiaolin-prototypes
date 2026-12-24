@@ -1,3 +1,4 @@
+function currentNotificationRelease(){return current?.id==='1.8'||fullMode}
 function opensHealthScene(){return current.id==='1.7'}
 function currentHealthRelease(){return opensHealthScene()||fullMode}
 const tabletFlow=data.product==='tablet',pages=tabletFlow?tabletPages:appPages
@@ -71,6 +72,16 @@ function followFlow(step,title){
   }
   if(f&&i>=0){activeFlow=f;position=i;drawFlow()}
   return
+ }
+ if(current.id==='1.8'&&!step){
+  const scenes=flows.filter(f=>f.group==='消息通知')
+  const scene=title===pages[homeKey]?scenes[0]:scenes.find(f=>f===activeFlow&&f.nodes.some(n=>n.label===title))||scenes.find(f=>f.nodes.some(n=>n.label===title))
+  if(scene){
+   activeFlow=scene
+   position=scene.nodes.findIndex(n=>n.label===title)
+   drawFlow()
+   return
+  }
  }
  if(step||title==='扫码绑定小林'){
   activeFlow=step===8||step===9?faceLogin:onboarding;position=Math.max(0,activeFlow.nodes.findIndex(n=>n.step===step))
@@ -156,7 +167,7 @@ function navigateFlow(flow,index){
     const options=[...doc.querySelectorAll('.pick17[aria-pressed=false]')]
     if(!doc.querySelector('.pick17[aria-pressed=true]'))options.slice(0,2).forEach(b=>b.click())
    }
-   if(control==='reportReady'){doc.querySelector('.report17')?.finishReport?.()}else if(control==='btResult'){doc.querySelector('#care')?.onfound?.()}else if(pages[key]&&(!i||tabletFlow&&(timedBoards.has(key)||['106','107','108'].includes(key)))){
+   if(control==='noticeIdle')win.previewStandby();else if(control==='noticePop')win.previewNotice();else if(control==='reportReady'){doc.querySelector('.report17')?.finishReport?.()}else if(control==='btResult'){doc.querySelector('#care')?.onfound?.()}else if(pages[key]&&(!i||tabletFlow&&(timedBoards.has(key)||['106','107','108'].includes(key)))){
     win.previewBoard(Number(key),i===0)
    }else if(control==='pickHardware'&&(fullMode||current.id==='1.5')&&!tabletFlow){
     const item=doc.querySelector('button[aria-label="'+key+'"]')
@@ -258,7 +269,7 @@ function selectReleaseFlows(){
   f.originalHint??=f.hint
   f.hint=f.originalHint
   if(tabletFlow&&f.group==='硬件绑定')f.hint='在平板搜索附近的设备，核对编号后确认配对。'
-  if(['1.4','1.6','1.7'].includes(current.id)&&tabletFlow&&f.name==='添加并连接硬件'){
+  if(['1.4','1.6','1.7','1.8'].includes(current.id)&&tabletFlow&&f.name==='添加并连接硬件'){
    f.nodes=[...flows.find(x=>x.name==='健康管理').nodes,
     {key:'蓝牙添加',label:'蓝牙添加',control:'＋ 添加设备'},
     {key:'正在搜索',label:'正在搜索',control:'搜索附近设备'},
@@ -268,7 +279,7 @@ function selectReleaseFlows(){
     {key:'连接成功',label:'连接成功',control:'btResult'}]
    f.hint='在平板搜索附近设备，核对被看护人后配对。底部步骤仅预览，实际添加请在设备内操作。'
   }
-  if(['1.4','1.6','1.7'].includes(current.id)&&tabletFlow&&['健康监测','健康数据与同步','设备管理','解绑设备','连接已绑定设备'].includes(f.name)){
+  if(['1.4','1.6','1.7','1.8'].includes(current.id)&&tabletFlow&&['健康监测','健康数据与同步','设备管理','解绑设备','连接已绑定设备'].includes(f.name)){
    f.nodes=flows.find(item=>item.name==='健康管理').nodes.slice()
    if(['健康监测','健康数据与同步'].includes(f.name))f.nodes.push({key:'健康监测',label:'健康监测',control:'查看数据'})
    if(['设备管理','解绑设备'].includes(f.name)){
@@ -280,8 +291,9 @@ function selectReleaseFlows(){
   if(fullMode&&tabletFlow&&f.name==='可信知识'){
    f.nodes=[f.nodes[0],{key:'74',label:pages[74]},{key:'273',label:pages[273]},...f.nodes.slice(1)]
   }
-  if(current.id!=='1.5'&&(!fullMode||f.group==='电子相框'))continue
+  if(current.id!=='1.5'&&current.id!=='1.8'&&(!fullMode||f.group==='电子相框'))continue
   if(f.group==='电子相框'){
+   if(current.id==='1.8')continue
    if(!tabletFlow&&f.name!=='相框互动'){
     f.nodes=f.nodes.filter(n=>!['11','基本功能第三页'].includes(n.key)).map(n=>n.key==='选择照片'?{...n,control:'选择照片'}:n)
     f.hint='在首页打开电子相框，点击「选择照片」后可添加配文或原声。'

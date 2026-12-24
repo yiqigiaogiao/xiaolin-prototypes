@@ -98,6 +98,11 @@ const historyGuide=(()=>{
     if(entry)list.push(entry)
    }
   }
+  if(current.id==='1.8'){
+   const f=list.find(x=>encodeURIComponent(x.name)===encoded&&x.group==='消息通知')||list.find(x=>x.name==='消息中心')
+   navigateFlow(f,f.nodes[index]?Number(index):encoded?(f.name==='屏保通知'?2:f.nodes.length-2):0)
+   return true
+  }
   if(current.id==='1.7'){
    pm.append(scope15)
    scope15.onchange=silence
@@ -222,10 +227,10 @@ const historyGuide=(()=>{
   if(img&&img.naturalWidth&&img.getBoundingClientRect().width&&/^\d+$/.test(n.key))meta.textContent+=' · '+img.naturalWidth+' × '+img.naturalHeight+' px'
   detail.prepend(meta)
   const options=decisions(f).find(([i])=>i===position)?.[1]
-  const next=options?options.map(([label,to])=>label+' → '+(typeof to==='string'?to:to.flow.nodes[to.i].label)).join('；'):f.nodes[position+1]?.label
+  const next=f.name==='屏保通知'&&position===2?'点击通知进入对应服务，关闭则继续屏保。':options?options.map(([label,to])=>label+' → '+(typeof to==='string'?to:to.flow.nodes[to.i].label)).join('；'):f.nodes[position+1]?.label
   const route=make('div','','historyRoute')
   route.append(make('b','入口　'),f.nodes[position-1]?.label||n.label,make('br'),make('b','去向　'),next||(current.id==='1.7'?'下一场景 · '+list[(list.indexOf(f)+1)%list.length].name:'本场景结束'))
-  const panel=[...root.querySelectorAll('[role=dialog],#panel,[data-login-step],.artboard')].filter(x=>x.getBoundingClientRect().width).at(-1)||root
+  const panel=[...root.querySelectorAll('[role=dialog],#panel,[data-login-step],.artboard,#frame16,.noticeBanner')].filter(x=>x.getBoundingClientRect().width).at(-1)||root
   const rows=[]
   const focus15=f.walk&&target15(f.nodes[position+1]?.control)
   if(focus15)rows.push({anchor:focus15,label:f.nodes[position+1].label,rule:$('#flowHint').textContent})
@@ -235,6 +240,7 @@ const historyGuide=(()=>{
    if(!label||label.length>24||!rect.width||!rect.height||rows.some(r=>r.label===label||r.anchor===anchor))continue
    if(rect.top>=0&&rect.bottom<=doc.documentElement.clientHeight&&!anchor.contains(doc.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)))continue
    const rule=({
+    '消息通知':'查看五类消息，红点表示仍有未读。','全部已读':'清除当前用户的全部未读标记，保留记录。','查看屏保通知':'直接打开对应服务并标记已读。','关闭通知':'继续展示待机相框，保留未读。',
     '全屏':'切换通话画面的显示大小。','麦克风':'关闭后对方听不到本端声音，再次点击恢复。','扬声器':'切换声音外放状态。','摄像头':'开启或关闭本端视频。','挂断':'结束当前通话，返回通话前的页面。','邀请成员':'选择其他家人并发送邀请，当前通话保持连接。',
     '我的':'打开个人资料和常用功能。','消息':'查看系统消息、紧急消息和消息记录。','检查更新':'查看当前版本的更新说明。','设置':'打开平板设置。','返回':'回到上一页。','取消':'关闭当前操作。'
    })[label]||(label===next?'进入下一步，查看'+next+'。':({返回:'回到上一页。',首页:'返回本端首页。',取消:'关闭当前操作。'})[label]||descriptions[label]?.split('|')[0]||'在「'+title+'」中点选「'+label+'」。')
@@ -384,6 +390,8 @@ const historyGuide=(()=>{
     if(name==='解绑设备')result.push([[at('设备详情'),at('解绑设备')],['确认',at('健康管理')],['取消',at('设备详情')]])
     return result
    }
+   if(name==='屏保通知')return [[[at('73'),at('待机相框'),at('屏保通知')],...list.filter(x=>x.group==='消息通知'&&x.nodes.length===4&&x.name!=='屏保通知').map(x=>[x.name,{flow:x,i:3}]),['关闭','保留未读，继续展示相框']]]
+   if(name==='消息中心'&&f.group==='消息通知')return [[[at('73'),at('消息中心')],...list.filter(x=>x.group==='消息通知'&&x.nodes.length===4&&x.name!=='屏保通知').map(x=>[x.name,{flow:x,i:2}]),['全部已读','清除红点，保留消息记录']]]
    if(name==='蓝牙连接'&&tabletFlow)return [[[at('健康管理'),at('蓝牙连接')],['待连接','核对手表后确认连接'],['已连接','可断开当前连接'],['取消','状态不变']]]
    if(name==='添加并连接硬件'&&nodes.some(n=>n.key==='蓝牙添加'))return [
     [[at('健康管理'),at('蓝牙添加','选设备类型'),at('附近的设备','搜索附近设备')],['设备可用',at('确认配对')],['没找到','检查蓝牙后重新搜索']],

@@ -197,7 +197,7 @@ function catalogItem(v){
   return '<section class="currentRelease">'+card+
    '<section><h3>本次更新</h3><p>'+v.overview+'</p></section>'+
    '<section><h3>各端变化</h3>'+changes('app','家人 App')+changes('tablet','小林平板')+'</section>'+
-   '<section><h3>特色功能</h3>'+(v.id==='1.7'?shortcuts:highlights)+'</section></section>'
+   '<section><h3>特色功能</h3>'+(['1.7','1.8'].includes(v.id)?shortcuts:highlights)+'</section></section>'
  }
 }
 function showEntry(win){
@@ -270,7 +270,7 @@ async function render(){
  if(fullMode){
   $('#share').textContent='复制全量体验链接'
  }
- for(const link of document.querySelectorAll('#xl-switch a[href]:not([data-to="admin"])'))link.hash=fullMode?'':'v'+current.id
+ for(const link of document.querySelectorAll('#xl-switch a[href]:not([data-to="admin"])'))link.hash=fullMode?'':'v'+(current.id==='1.8'?'1.7':current.id)
  $('#badge').textContent=document.title
  hideMenu();$('#dock').hidden=false;document.body.classList.add('guided')
  $('#product').textContent=nameOfProduct+' · 共 '+data.versions.length+' 个版本'
@@ -316,7 +316,7 @@ async function render(){
  if(!hasGuide())screen=screen.replace('page=n;', 'page=n;document.querySelector("main").dataset.board=n;')
  const start='<script>document.addEventListener("DOMContentLoaded",()=>frameElement.onload?.(),{once:true})<\/script>'
  // Only the V1.6 tablet shares its third home screen with the family photo walkthrough.
- const pics=tabletFlow&&id==='1.6'?{...data.pics,family69:[320,data.guide.TF]}:data.pics
+ const pics=tabletFlow&&['1.6','1.8'].includes(id)?{...data.pics,family69:[320,data.guide.TF]}:data.pics
  frame.srcdoc=screen.replace('<main','<style>body{background:transparent}</style><main data-render="'+token+'"').replace('</html>',start+'</html>').replace('ASSETS',()=>JSON.stringify(pics))
 }
 $('nav').onclick=e=>{const link=e.target.closest('a');if(link){dismiss();if(link.search===location.search&&link.hash===location.hash){e.preventDefault();render()}}}
