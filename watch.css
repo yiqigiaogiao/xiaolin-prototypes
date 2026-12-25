@@ -85,3 +85,35 @@ main .healthDevices article>div button{padding-inline:2.8cqw;white-space:nowrap}
 .readingTable small.low{color:#df3654;background:#ffedf0}
 .watchPaper .activityTotal{color:#217aff;font-size:9cqw;font-weight:700}
 .activityTotal small{font-size:4cqw;margin:1cqw 0 0 3cqw;font-weight:400}
+
+.pairShade{position:absolute;inset:0;z-index:8;background:#0c18265c;display:grid;place-items:center;color:#142e50;font-size:4cqw}
+.pairBox{position:relative;background:white;width:92cqw;height:101.5cqw;border-radius:5.4cqw;box-shadow:0 1cqw 4cqw #10284926;padding:4.5cqw;box-sizing:border-box}
+.pairTitle,.pairEmpty{display:block;text-align:center;font-size:5.1cqw;line-height:7cqw}
+.pairLabel{display:block;margin:4.5cqw 0 2.5cqw;line-height:5.5cqw}
+main .watchView .pairBox button{display:flex;align-items:center;justify-content:center;font-size:4cqw;font-weight:600;padding:0;height:12cqw;border-radius:3cqw;background:#eaf3ff;color:#1966eb;width:100%}
+main .watchView .pairBox .pairBlue{background:#246efa;color:white}
+main .watchView .pairBox button:disabled{background:#e9eef6;color:#738aaa;cursor:default;opacity:1}
+.pairFooter{position:absolute;bottom:5.5cqw;left:4.5cqw;right:4.5cqw;display:grid;grid-template-columns:1fr 1.62fr;gap:3cqw}
+main .watchView .pairBox :is(.pairSelect,.pairOption,.pairResult){justify-content:flex-start;background:#f6f9fe;color:#142e50;border:1px solid #b7d2ff;height:13.5cqw;overflow:hidden;gap:1.5cqw}
+.pairBox i{width:22cqw;height:22cqw;flex:none;margin:0 -3.1cqw;transform:scale(.48);background-size:100cqw auto;border-radius:3cqw;mix-blend-mode:multiply;filter:contrast(1.09)}
+.pairSelect:after{content:'';width:2.6cqw;height:2.6cqw;border:solid #1765e9;border-width:0 .8cqw .8cqw 0;transform:rotate(45deg);margin:-1cqw 6cqw 0 auto}
+.menu .pairSelect:after{transform:rotate(225deg);margin-top:1cqw}
+main .watchView .pairBox .pairOption{background:white;border-radius:0;height:13cqw;border-bottom:none;box-shadow:0 1cqw 2cqw #12274812}
+main .watchView .pairSelect+.pairOption{margin-top:2cqw;border-radius:3cqw 3cqw 0 0}
+main .watchView .pairBox .pairOption:nth-child(6){border-radius:0 0 3cqw 3cqw;border-bottom:1px solid #b7d2ff}
+main .watchView .pairBox .selected{background:#eaf3ff;color:#1765e9}
+.pairBox .selected:after{content:'✓';margin-left:auto;margin-right:4cqw;font-size:5cqw}
+main .watchView .pairBox .pairResult{border-color:#246efa;color:#142e50}
+.pairResult.selected:after{background:#246efa;color:white;border-radius:50%;width:5.3cqw;line-height:5.3cqw;font-size:4cqw;margin-right:3cqw}
+.pairHint{text-align:center;color:#456184;font-size:3.65cqw;margin:8.5cqw 0 5.5cqw}
+main .watchView .pairBox .pairScan{height:13cqw;font-size:4.5cqw}
+.pairScan svg{width:7cqw;height:7cqw;margin-right:1.5cqw}
+.pairNear{display:flex;align-items:center;justify-content:space-between;margin:5cqw 0 4cqw}
+main .watchView .pairNear button{width:28cqw;height:9.5cqw;font-size:3.6cqw}
+.pairLens,.pairCheck{display:grid;place-items:center;border-radius:50%;width:16cqw;height:16cqw;margin:5cqw auto 2cqw;background:#eaf3ff;position:relative}
+.pairLens:before{content:'−';font-size:5cqw;color:#246efa;width:6cqw;line-height:6cqw;text-align:center;border:.8cqw solid;border-radius:50%;transform:translate(-1cqw,-1cqw)}
+.pairLens:after{content:'';position:absolute;background:#246efa;width:4cqw;height:1cqw;transform:translate(3cqw,3cqw) rotate(45deg)}
+.pairEmpty{font-size:4.5cqw}
+.pairBox.success{width:84cqw;height:65cqw;padding:5.5cqw}
+.pairCheck{background:#13b975;color:white;border:2cqw solid #e2f9ef;font-size:10cqw;width:18cqw;height:18cqw;margin:0 auto 3cqw;line-height:1}
+.pairBox:is(.empty,.success) .pairHint{margin:2cqw 0 5cqw;font-size:3.9cqw}

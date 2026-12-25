@@ -101,7 +101,7 @@ function healthDevices(){
  list.onpointerdown=list.onpointerup=e=>e.stopPropagation()
  root.append(list)
  const devices=p.hw.filter(s=>measures(s).length)
- const add=()=>hardwareForm('智能手表',p,healthDevices,healthDevices)
+ const add=()=>healthPairDialog(p,list,button)
  function button(label,run,cls=''){
   const b=document.createElement('button')
   b.textContent=label;b.className=cls;b.onclick=run
@@ -424,4 +424,109 @@ monitor=(p,selected,prev=repaint,k=0,day=0,expanded=false)=>{
    list.append(row)
   }
  }
+}
+
+// Figma 3216:1546–1864. Review steps render the dialog without binding hardware.
+function healthPairDialog(p,list,button){
+ const offsets={'智能手表':243,'血氧仪':372,'血压计':503}
+ const shade=document.createElement('div')
+ shade.className='pairShade'
+ shade.setAttribute('role','dialog')
+ shade.setAttribute('aria-modal','true')
+ shade.setAttribute('aria-label','添加设备')
+ list.scrollTop=0
+ list.style.overflow='hidden'
+ for(const item of list.children)item.inert=true
+ list.append(shade)
+ let type='智能手表',device='',timer
+ function available(){
+  let id=3
+  while(D.people.some(owner=>owner.hw.some(s=>s.endsWith(' S'+id))))id++
+  return type+' S'+id
+ }
+ function scan(){
+  render('search')
+  timer=setTimeout(()=>{if(shade.isConnected)render('found')},700)
+ }
+ function confirm(){
+  if(!shade.isConnected)return
+  if(p!==person()||p.dev!==current()?.id||!allowed('hardware',p))return repaint()
+  if(device!==available())return render('found')
+  p.hw.push(device)
+  instrument(p,device).robot=p.dev
+  if(isWatch(device))syncMeasurement(p,device)
+  save()
+  render('success')
+ }
+ function render(state){
+  clearTimeout(timer)
+  const menu=state==='menu',empty=state==='empty',found=state==='found',success=state==='success'
+  if(found||!device)device=available()
+  const messages={
+   start:['蓝牙添加','选择智能手表、血氧仪或血压计。开启设备电源并靠近平板，再点击「搜索蓝牙设备」。'],
+   menu:['设备分类','选择对应的设备类型，切换分类后需重新搜索。'],
+   search:['正在搜索','正在查找附近的'+type+'，可取消或模拟未找到设备。'],
+   found:['蓝牙搜索结果','核对设备名称和编号。确认添加后，设备将连接到当前小林，并归入'+p.name+'的健康设备。'],
+   empty:['未找到蓝牙设备','确认设备已开机并靠近平板，再点击「重新搜索」。取消将返回健康管理。'],
+   success:['添加成功',parent.previewBluetooth()?'这是添加成功预览，不会写入设备列表。':'点击完成返回健康管理，查看新设备或同步数据。']
+  }
+  parent.describe(0,...messages[state])
+  if(!success&&!menu&&!empty)parent.scenario('模拟未找到设备',()=>{if(shade.isConnected)render('empty')})
+  shade.replaceChildren()
+  const dialog=document.createElement('div')
+  dialog.className='pairBox '+state
+  shade.append(dialog)
+  function add(tag,text,cls){
+   const el=document.createElement(tag)
+   el.textContent=text;el.className=cls;dialog.append(el)
+   return el
+  }
+  function option(kind,label,run,cls){
+   const b=button(label,run,cls)
+   const icon=document.createElement('i')
+   icon.style.backgroundImage='url("'+pics.healthDevices+'")'
+   icon.style.backgroundPosition='-'+29/3.75+'cqw -'+offsets[kind]/3.75+'cqw'
+   b.prepend(icon);dialog.append(b)
+   return b
+  }
+  if(success){
+   add('span','✓','pairCheck')
+   add('strong','添加成功','pairTitle')
+   add('div',device+' 已加入设备列表。','pairHint')
+   dialog.append(button('完成',healthDevices,'pairBlue'))
+   return
+  }
+  add('strong','添加设备','pairTitle')
+  add('b','设备分类','pairLabel')
+  option(type,type,()=>render(menu?'start':'menu'),'pairSelect').setAttribute('aria-expanded',String(menu))
+  if(menu){
+   for(const k of Object.keys(offsets))option(k,k,()=>{type=k;device='';render('start')},'pairOption'+(k===type?' selected':''))
+  }else if(found){
+   const near=add('b','附近的'+type,'pairNear')
+   near.append(button('⟳  重新搜索',scan))
+   const result=option(type,device,()=>{
+    const chosen=result.classList.toggle('selected')
+    result.setAttribute('aria-pressed',String(chosen))
+    primary.disabled=!chosen
+   },'pairResult selected')
+   result.setAttribute('aria-pressed','true')
+  }else if(empty){
+   add('span','','pairLens')
+   add('strong','未找到蓝牙设备','pairEmpty')
+   add('div','请确认'+type+'已开机，并靠近平板。','pairHint')
+  }else{
+   add('div','请打开'+type+'的电源，并将它靠近平板。','pairHint')
+   const search=button(state==='search'?'正在搜索…':'搜索蓝牙设备',scan,'pairBlue pairScan')
+   search.disabled=state==='search'
+   if(!search.disabled)search.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L18 17 12 22V2L18 7 5 19" fill="none" stroke="currentColor" stroke-width="2"/></svg>')
+   dialog.append(search)
+  }
+  const primary=button(empty?'重新搜索':'确认添加',empty?scan:confirm,'pairBlue')
+  primary.disabled=!empty&&!found
+  add('div','','pairFooter').append(button('取消',healthDevices),primary)
+ }
+ shade.onclick=e=>{if(e.target===shade)healthDevices()}
+ shade.onkeydown=e=>{if(e.key==='Escape')healthDevices()}
+ shade.preview=render
+ render('start')
 }

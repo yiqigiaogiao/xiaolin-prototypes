@@ -1,6 +1,6 @@
 function currentNotificationRelease(){return current?.id==='1.8'||fullMode}
 function opensHealthScene(){return current.id==='1.7'}
-function currentHealthRelease(){return opensHealthScene()||fullMode}
+function currentHealthRelease(){return opensHealthScene()||currentNotificationRelease()}
 const tabletFlow=data.product==='tablet',pages=tabletFlow?tabletPages:appPages
 const {flows,homeKey,homeFlow,onboarding,faceLogin,phoneOnly}=makeFlows(data,pages)
 let activeFlow,position=0,travel=false
@@ -167,7 +167,7 @@ function navigateFlow(flow,index){
     const options=[...doc.querySelectorAll('.pick17[aria-pressed=false]')]
     if(!doc.querySelector('.pick17[aria-pressed=true]'))options.slice(0,2).forEach(b=>b.click())
    }
-   if(control==='noticeIdle')win.previewStandby();else if(control==='noticePop')win.previewNotice();else if(control==='reportReady'){doc.querySelector('.report17')?.finishReport?.()}else if(control==='btResult'){doc.querySelector('#care')?.onfound?.()}else if(pages[key]&&(!i||tabletFlow&&(timedBoards.has(key)||['106','107','108'].includes(key)))){
+   if(control.startsWith('pair:'))doc.querySelector('.pairShade')?.preview(control.slice(5));else if(control==='noticeIdle')win.previewStandby();else if(control==='noticePop')win.previewNotice();else if(control==='reportReady'){doc.querySelector('.report17')?.finishReport?.()}else if(control==='btResult'){doc.querySelector('#care')?.onfound?.()}else if(pages[key]&&(!i||tabletFlow&&(timedBoards.has(key)||['106','107','108'].includes(key)))){
     win.previewBoard(Number(key),i===0)
    }else if(control==='pickHardware'&&(fullMode||current.id==='1.5')&&!tabletFlow){
     const item=doc.querySelector('button[aria-label="'+key+'"]')
@@ -272,12 +272,10 @@ function selectReleaseFlows(){
   if(['1.4','1.6','1.7','1.8'].includes(current.id)&&tabletFlow&&f.name==='添加并连接硬件'){
    f.nodes=[...flows.find(x=>x.name==='健康管理').nodes,
     {key:'蓝牙添加',label:'蓝牙添加',control:'＋ 添加设备'},
-    {key:'正在搜索',label:'正在搜索',control:'搜索附近设备'},
-    {key:'附近的设备',label:'附近的设备',control:'btResult'},
-    {key:'确认配对',label:'确认配对',control:'选择设备'},
-    {key:'正在配对',label:'正在配对',control:'确认配对'},
-    {key:'连接成功',label:'连接成功',control:'btResult'}]
-   f.hint='在平板搜索附近设备，核对被看护人后配对。底部步骤仅预览，实际添加请在设备内操作。'
+    {key:'设备分类',label:'设备分类',control:'pair:menu'},
+    {key:'蓝牙搜索结果',label:'蓝牙搜索结果',control:'pair:found'},
+    {key:'添加成功',label:'添加成功',control:'pair:success'}]
+   f.hint='选择分类并搜索蓝牙设备，未找到时可重新搜索。确认添加后点完成返回健康管理。'
   }
   if(['1.4','1.6','1.7','1.8'].includes(current.id)&&tabletFlow&&['健康监测','健康数据与同步','设备管理','解绑设备','连接已绑定设备'].includes(f.name)){
    f.nodes=flows.find(item=>item.name==='健康管理').nodes.slice()
