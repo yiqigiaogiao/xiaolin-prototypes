@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="22" height="16" viewBox="0 0 22 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Status/WiFi" clip-path="url(#clip0_0_17)">
+<path id="Vector" d="M2 5C7.2 0.6 14.8 0.6 20 5M5.4 8.5C8.7 5.8 13.3 5.8 16.6 8.5M8.5 12C10 10.9 12 10.9 13.5 12M11 15H11.01" stroke-width="2.3" stroke-linecap="round" stroke="#111111"/>
+</g>
+<defs>
+<clipPath id="clip0_0_17">
+<rect width="22" height="16" fill="white"/>
+</clipPath>
+</defs>
+</svg>

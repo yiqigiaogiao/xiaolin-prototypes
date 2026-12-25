@@ -92,6 +92,11 @@ body.catalog16 #catalog{overflow-anchor:none;top:16px;max-height:calc(100dvh - v
 <!--DOCK-->
 <!--SCAN_GUIDE-->
 <script>
+if(location.protocol==='file:'&&location.pathname.endsWith('/shell.html')){
+ location.replace('./V1.6-家人时光本地预览.html')
+}
+</script>
+<script type="text/x-prototype">
 const data=DATA_HERE
 const $=s=>document.querySelector(s),latest=data.versions[0],nameOfProduct=data.product==='app'?'小林 App':'小林机器人平板'
 let current
@@ -139,12 +144,16 @@ function frameRehearsal(commands,receive,expand=false){
  const title=document.createElement('summary')
  title.textContent='模拟语音指令'
  section.append(title)
- for(const [label,run] of commands){
-  const b=document.createElement('button')
-  b.textContent=label
-  b.onclick=()=>{dismiss();run()}
-  section.append(b)
+ section.setCommands=list=>{
+  for(const b of section.querySelectorAll('button:not([data-incoming])'))b.remove()
+  for(const [label,run] of list){
+   const b=document.createElement('button')
+   b.textContent=label
+   b.onclick=()=>{dismiss();run()}
+   section.append(b)
+  }
  }
+ section.setCommands(commands)
  $('#details p').after(section)
  if(receive)scenario('模拟收到照片',receive)
  function showCommands(){
@@ -324,6 +333,7 @@ $('nav').onclick=e=>{const link=e.target.closest('a');if(link){dismiss();if(link
 
 // PAGE_GUIDE
 // FLOW_JS
+// FAMILY_VIEWS
 // FRAME_GUIDE
 function describe(step,title,tip){
  if(frameGuide.active())return

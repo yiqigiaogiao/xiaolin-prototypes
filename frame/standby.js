@@ -61,17 +61,15 @@ function standbyVoice(control,memory,changed){
  }
 }
 
-const standbyPhotoRule='把当前这一张固定在本人的待机屏。听完留言仍停在原图，不自动播放原声。取消固定可恢复原主题，另选照片或主题会替换当前设置。'
+const standbyPhotoRule='把当前这一张固定在本人的待机屏。听完留言仍停在原图，不自动播放原声。取消固定可恢复轮播，另选照片会替换当前设置。'
 const standbyPhotoLabel=active=>active?'取消固定':'设为待机图'
 
 // Only fixed control names are rendered here. Family captions stay in text nodes.
 function standbyLabel(label){
  const shapes={
-  '回看照片':'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.3"/><path d="m4 17 5-4 3 2 4-5 5 6"/>',
   '继续轮播':'<path d="M6 4l13 8-13 8z"/>',
   '停在这张':'<path d="M8 5v14M16 5v14" stroke-width="4"/>',
-  '回到主页':'<path d="M3 10 12 3l9 7v10H15v-6H9v6H3Z"/>',
-  '换个主题':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  '返回主页':'<path d="M3 10 12 3l9 7v10H15v-6H9v6H3Z"/>',
   '取消固定':'<path d="m4 4 16 16M9 4h8l-2 6 4 4m-4 2H5l4-5m3 5v5"/>',
   '显示全部':'<path d="M4 7h14l-4-4M20 17H6l4 4M3 12h18"/>',
   '换一张':'<path d="M5 5l10 7-10 7zM19 5v14"/>'

@@ -13,8 +13,8 @@
 .pmName{flex:1;line-height:1.45;z-index:1;padding-left:3px;white-space:nowrap}
 .pmName b{font-size:17px;font-weight:700;color:#102e58}
 .pmName span{display:block;color:#506987;font-size:11px}
-#walkScreen .walkHit.pmTarget{outline:2px solid #176fff;outline-offset:1px;box-shadow:0 0 0 4px #fff9,0 0 0 7px #2274fb2b}
-#walkScreen:has(.walkShade) .walkHit.pmTarget{outline:none;box-shadow:none}
+#walkScreen :is(.walkHit,.ftPage [role="button"]).pmTarget{outline:2px solid #176fff;outline-offset:1px;box-shadow:0 0 0 4px #fff9,0 0 0 7px #2274fb2b}
+#walkScreen:has(.walkShade) :is(.walkHit,.ftPage [role="button"]).pmTarget{outline:none;box-shadow:none}
 .playing .pmFace::after{content:"";position:absolute;bottom:5px;right:-2px;width:9px;height:9px;border-radius:50%;background:#16b38a;border:2px solid white}
 @media(prefers-reduced-motion:no-preference){
  .playing .pmFace::after{animation:pmPulse 1.6s infinite}

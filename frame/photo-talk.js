@@ -37,7 +37,10 @@ const photoTalk=(()=>{
   active=null
   clearTimeout(previous.timer)
   previous.reset()
-  if(previous.voice)window.speechSynthesis?.cancel()
+  if(previous.voice){
+   window.speechSynthesis?.cancel()
+   if(window.speechSynthesis?.paused)speechSynthesis.resume()
+  }
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
  function say(session,text,done,failed){
@@ -123,5 +126,54 @@ const photoTalk=(()=>{
    next(0)
   }
  }
- return {compose,prompt,offer,reader,stop}
+ // Use the current photo's button without replacing its scroll container or route.
+ let transfer
+ function turn(render){
+  if(!active?.inline)return render()
+  transfer=active.inline
+  try{return render()}finally{
+   const attached=transfer.root.isConnected
+   transfer=null
+   if(!attached)stop()
+  }
+ }
+ function inline(v,ft,getStory,interrupt,onError){
+  const root=v.view.ownerDocument.createElement('div')
+  root.className='talkCard'
+  root.hidden=true
+  const control=root.appendChild(root.ownerDocument.createElement('span'))
+  v.view.append(root)
+  const paint=ft.playButton(v,toggle)
+  const binding={root,mode}
+  function mode(value){
+   v.view.dataset.narration=value
+   paint(value)
+  }
+  function toggle(){
+   const status=v.view.dataset.narration
+   if(status==='playing'){speechSynthesis.pause();mode('paused');return}
+   if(status==='paused'){speechSynthesis.resume();mode('playing');return}
+   interrupt()
+   const {story,memory,rate}=getStory()
+   root.replaceChildren(control)
+   for(const [tag,text] of [['p',story.scene],['p',story.family],['strong',story.invite]]){
+    if(!text)continue
+    const line=root.ownerDocument.createElement(tag)
+    line.textContent=text
+    root.append(line)
+   }
+   reader(root,control,{memory,rate,onError,onLabel:label=>binding.mode(label==='停止讲解'?'playing':'ready')})()
+   if(active)active.inline=binding
+  }
+  if(transfer){
+   const previous=transfer.root.parentElement
+   const status=previous.dataset.narration
+   transfer.mode=mode
+   root.after(transfer.root)
+   mode(status)
+  }else mode('ready')
+  v.view.toggleTalk=toggle
+  v.cleanup(()=>{if(!transfer&&v.view.dataset.narration!=='ready')stop()})
+ }
+ return {compose,prompt,offer,reader,stop,inline,turn,get transferring(){return !!transfer},get narrating(){return !!active?.inline}}
 })()

@@ -215,14 +215,6 @@ function navigateFlow(flow,index){
     if(['版本与更新','检查更新','音量','人脸追踪','AI水印','跌倒检测'].includes(key))describe(0,label,flow.hint||'检查当前版本，查看是否有可用更新。')
    }
    position=i
-   if(fullMode&&tabletFlow&&key==='待机相框'&&flow.name==='回看与新消息'){
-    // The live standby screen offers review only after a real delivery.
-    const original=flow.frameNodes
-    const available=doc.querySelector('button[aria-label="回看照片"]')||[...doc.querySelectorAll('main button')].some(b=>b.textContent.trim()==='回看照片')
-    flow.nodes=available?original:original.slice(0,-1)
-    flow.hint=available?flow.originalHint:'当前没有可回看的照片。可在「全量 → 跨端相框 → 回看与新消息」体验已有照片的操作。'
-    if(!available)break
-   }
   }
   drawFlow()
  }finally{travel=false}
@@ -264,7 +256,6 @@ function selectReleaseFlows(){
    const label=current.id==='1.6'?photoViews.title:'电子相框'
    if(f.name==='电子相框')f.displayName=label
    f.nodes=f.nodes.map(n=>n.key==='电子相框'?{...n,label}:n)
-   if(fullMode)f.frameNodes=f.nodes
   }
   if(tabletFlow&&f.nodes.at(-1)?.key==='167')f.name=current.id==='1.6'?'我的照片':'照片'
   if(tabletFlow&&current.id==='1.6'&&f.nodes.some(n=>n.key==='167')){
@@ -301,7 +292,7 @@ function selectReleaseFlows(){
     f.hint='在首页打开电子相框，点击「选择照片」后可添加配文或原声。'
    }
    if(tabletFlow){
-    f.nodes=f.nodes.filter(n=>n.key!=='回看照片').map(n=>n.control==='frameVoice'?{...n,control:'模拟语音指令'}:n)
+    f.nodes=f.nodes.map(n=>n.control==='frameVoice'?{...n,control:'模拟语音指令'}:n)
     if(['待机相框','回看与新消息'].includes(f.name))f.hint='已有分享时可停在当前照片、继续轮播或查看聊天。新照片送达后可打开查看。'
     if(f.name==='时光相册')f.hint='打开时光相册，选择想重温的故事。'
    }

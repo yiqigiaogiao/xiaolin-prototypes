@@ -1,0 +1,102 @@
+/* Each board shares the tablet's 800 × 1280 coordinate system. */
+:is(#walkScreen,#frame16) .ftStage {
+ position:absolute;inset:0;overflow:hidden;z-index:7;isolation:isolate;
+ container-type:inline-size;border-radius:inherit;background:white;
+}
+:is(#walkScreen,#frame16) .ftPage {
+ width:100%;height:100%;position:relative;overflow:hidden;
+ font:400 3.75cqw/1.45 "Noto Sans SC","Microsoft YaHei",sans-serif;
+ color:#193955;text-align:left;letter-spacing:normal;
+}
+:is(#walkScreen,#frame16) :is(.ftPage,.ftVoicePreview) :is(div,p,img) {
+ all:unset;display:block;box-sizing:border-box;min-height:0;scrollbar-width:none;
+}
+/* Use a single column for narration and dialogue, including live shares. */
+:is(#walkScreen,#frame16) .ftPage .ftStoryText {
+ display:flex;flex-direction:column;gap:3.25cqw;flex:none;width:100%;padding:0 5cqw 5cqw;
+ color:#193553;font-size:4.25cqw;font-weight:500;line-height:6.75cqw;
+ text-align:justify;text-align-last:start;line-break:strict;overflow-wrap:anywhere;
+}
+:is(#walkScreen,#frame16) .ftPage .ftStoryText > p {flex:none;width:100%}
+:is(#walkScreen,#frame16) .ftPage .ftStoryText > p:first-child {letter-spacing:-.175cqw}
+:is(#walkScreen,#frame16) .ftPage img {pointer-events:none;overflow:clip}
+:is(#walkScreen,#frame16) .ftPage [role=button],:is(#walkScreen,#frame16) .ftPage [role=switch]{cursor:pointer;touch-action:manipulation}
+:is(#walkScreen,#frame16) .ftPage [tabindex]:focus-visible{outline:3px solid #1674fa;outline-offset:-3px}
+:is(#walkScreen,#frame16) .ftPage [hidden]{display:none!important}
+/* Replace the full-width waveform printed on the T07 board. */
+:is(#walkScreen,#frame16) button.ftVoicePreview {
+ padding:0;min-height:0;background:transparent;align-self:flex-start;
+ font:400 3.75cqw/1.45 "Noto Sans SC","Microsoft YaHei",sans-serif;letter-spacing:normal;
+}
+#walkScreen .ftVoicePreview::before {
+ content:"";position:absolute;top:-1.75cqw;left:-1cqw;width:94cqw;height:13.75cqw;
+ background:linear-gradient(#fff,#fffdfc);pointer-events:none;
+}
+:is(#walkScreen,#frame16) .ftVoicePreview[aria-pressed="true"] [data-part="听留言 / 圆形播放键"]::after,
+:is(#walkScreen,#frame16) .ftPage [aria-pressed="true"] > [data-part="听留言 / 圆形播放键"]::after {
+ content:"";position:absolute;inset:0;border-radius:50%;background:#246fe9;
+ background-image:linear-gradient(white,white),linear-gradient(white,white);
+ background-repeat:no-repeat;background-size:10% 42%;background-position:37% center,63% center;
+}
+:is(#walkScreen,#frame16) .ftPage [aria-disabled=true]{cursor:default}
+:is(#walkScreen,#frame16) .ftPage .ftSelected{background:#1f76ee!important;border-color:#1f76ee!important}
+:is(#walkScreen,#frame16) .ftSelected::after{content:'✓';display:block;font:bold 4cqw/5cqw sans-serif;color:white;text-align:center}
+:is(#walkScreen,#frame16) .ftPage [data-part^="声波 /"]{animation:ftWave 1s ease-in-out infinite alternate}
+:is(#walkScreen,#frame16) .ftPage [data-part^="声波 /"]:nth-child(even){animation-delay:-.65s}
+@keyframes ftWave{from{scale:1 .55}to{scale:1 1}}
+@media(prefers-reduced-motion:reduce){:is(#walkScreen,#frame16) .ftPage [data-part^="声波 /"]{animation:none}}
+#walkScreen:has(>.ftStage)>.storyPlayer{visibility:hidden}
+#walkScreen:has(>.ftStage)>.storyPlayer[data-single="true"]{visibility:visible;z-index:8}
+#walkScreen:has(>.storyPlayer[data-single="true"])>.ftStage{visibility:hidden}
+@media(max-width:420px){
+ #walkTools:has(.familyMore){gap:3px}
+ #walkTools:has(.familyMore) button{font-size:11px;padding-inline:5px}
+}
+#walkScreen:has(>.ftStage)>.walkShade,#walkScreen:has(>.ftStage)>.walkStatus,
+#walkScreen:has(>.ftStage)>.replyToast,#frame16:has(>.ftStage)>.status{z-index:15}
+#walkScreen:has(>.ftStage)>.noteLayer{z-index:9}
+#walkScreen:has(>.ftStage) .boardArt{visibility:hidden}
+#walkScreen:has(>.ftStage)>.soundState{display:none}
+#walkScreen .ftPage .ftExtra,#frame16 .ftPage .ftExtra{padding:2cqw 4cqw;border-radius:3cqw;background:#edf4ff;color:#1857ac;text-align:center;font-weight:600}
+#walkScreen .ftPage .ftActions,#frame16 .ftPage .ftActions{display:flex;gap:2cqw;justify-content:center;flex-wrap:wrap;margin:2cqw 0 6cqw}
+
+:is(#walkScreen,#frame16) .ftPage .ftAlbumStatus {
+ height:18cqw!important;padding-inline:4cqw!important;
+}
+:is(#walkScreen,#frame16) .ftPage .ftStatusText {
+ border-radius:2cqw;background:#eff5fc;padding:0.5cqw 2cqw;
+}
+
+/* Story controls occupy their own row, outside the reading area. */
+:is(#walkScreen,#frame16) .ftPage .ftStoryHeader{
+ position:absolute;left:5cqw;right:22cqw;top:15.75cqw;height:18cqw;
+ display:flex;align-items:center;gap:2.5cqw;
+}
+:is(#walkScreen,#frame16) .ftPage .ftStoryHeader > div{
+ position:relative!important;left:auto!important;top:auto!important;flex:none;
+}
+:is(#walkScreen,#frame16) .ftPage .ftStoryHeader > [data-part$="时间范围"],
+:is(#walkScreen,#frame16) .ftPage .ftStoryHeader > [data-part="本周日期范围"]{
+ max-width:46cqw;display:flex!important;align-items:center;justify-content:center;white-space:nowrap;
+}
+:is(#walkScreen,#frame16) .ftPage .ftStoryPlay{
+ top:14.75cqw!important;bottom:auto!important;scale:.87;
+}
+:is(#walkScreen,#frame16) .ftPage:has(.ftStoryHeader) .ftScroll{
+ top:33.75cqw!important;height:123cqw!important;
+}
+:is(#walkScreen,#frame16) .ftPage:has(.ftStoryHeader) [data-part$="日期、标题和照片"]{
+ margin-top:-18cqw;
+}
+:is(#walkScreen,#frame16) .ftPage .ftSelectedCount{
+ position:absolute;right:4.375cqw;top:124cqw;line-height:6cqw;
+ font-size:3.75cqw;font-weight:600;color:#34567d;white-space:nowrap;
+}
+:is(#walkScreen,#frame16) .ftPage .ftReadState{
+ position:absolute;right:2.75cqw;top:1cqw;padding:0 1.5cqw;
+ border-radius:2.5cqw;font-size:3cqw;font-weight:500;line-height:4.5cqw;
+ background:#eff3f7;color:#536d87;
+}
+:is(#walkScreen,#frame16) .ftPage .ftReadState[data-read="false"]{
+ background:#e5f0ff;color:#125bc3;font-weight:700;
+}

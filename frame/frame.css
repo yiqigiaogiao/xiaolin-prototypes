@@ -105,4 +105,3 @@ main button.frameReplyDot::after{content:'';position:absolute;top:9%;right:29%;w
 main .frame-entry.inbox.frameReplyDot::after{right:5%;top:34%}
 #frame16 .replyFlag{margin-left:2cqw;color:#c12535;font-size:.85em}
 #frame16 .previewText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#frame16.dark .row>button.review{flex:none;padding-inline:3cqw;color:#fff;background:#234e81}

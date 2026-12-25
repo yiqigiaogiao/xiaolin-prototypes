@@ -24,8 +24,8 @@
   "audio": "c8146bbb5551e85c13b6"
  },
  "2-T35": {
-  "text": "72349a4a3424cdd8f1fb",
-  "audio": "76d0c82daf34ed2023e2"
+  "text": "0a958355b3282d9ff204",
+  "audio": "2ae36391c419b48b39ea"
  },
  "3-T04": {
   "text": "4bfc2810f6abc88eb695",
@@ -176,8 +176,8 @@
   "audio": "b76514afd5144c23cdfa"
  },
  "T08": {
-  "text": "b11487cc4976bbb10d89",
-  "audio": "fbdbd7deba7a49d47713"
+  "text": "a51bee35b47225825aae",
+  "audio": "cb578642e20e8cbfd530"
  },
  "T09": {
   "text": "a931a69685a0c937382d",
@@ -208,8 +208,8 @@
   "audio": "3aa0a49ba54c69ab8dc0"
  },
  "T19": {
-  "text": "5e9836d3b283ed70073f",
-  "audio": "6cdf4920c418a25ace3d"
+  "text": "0522244c307691d3e225",
+  "audio": "78d112c59c37c4b2f47d"
  },
  "T20": {
   "text": "b5695da8f9c167b4e702",
@@ -218,14 +218,6 @@
  "T21": {
   "text": "40141037eaf4c3143422",
   "audio": "d7e709718b407e259b2a"
- },
- "T22": {
-  "text": "7e628d7f8db737d73e1b",
-  "audio": "7c0c4145ae2800e407ec"
- },
- "T23": {
-  "text": "345354d8260e45fe40fd",
-  "audio": "062de9179b05cd5b41f9"
  },
  "T25": {
   "text": "d91fc128db74332aeeb2",
@@ -236,8 +228,8 @@
   "audio": "332acf941193e048780a"
  },
  "T27": {
-  "text": "a3961c4c25872698bb99",
-  "audio": "1755ece6b7a69fe0c516"
+  "text": "237fb6eda25393a1e59c",
+  "audio": "572c1a80634bf363b42f"
  },
  "T28": {
   "text": "8ca31fee16082c588c37",
@@ -263,61 +255,29 @@
   "text": "5de7bd6e540805231a3c",
   "audio": "b3b5dbb35a13b53d8698"
  },
- "T32": {
-  "text": "b5f60f62ec62c1737e92",
-  "audio": "e4b462578de273c36d51"
- },
- "T33": {
-  "text": "421218a2c8f9db0d5974",
-  "audio": "72c306a3d757cf3e5f70"
- },
  "T35": {
-  "text": "990fad9f884c0332b977",
-  "audio": "3fc7e86000adec306edd"
+  "text": "68dcbb070b5f2753502a",
+  "audio": "e8e81c169291ea00bbea"
  },
  "T35-fixed": {
-  "text": "e3ae17a43ed85eb57686",
-  "audio": "0f8ff580d1fb6ad8c509"
+  "text": "fd7a36a007211c078935",
+  "audio": "c22d7246f2155047db6c"
  },
  "T35-manual": {
   "text": "429045eba17eef99c400",
   "audio": "54d456726e8b41f203a7"
  },
  "T35-single": {
-  "text": "0e84b66199e207262c52",
-  "audio": "4de8177488936e9c9cfa"
- },
- "T36": {
-  "text": "445ab2be79bb23de5995",
-  "audio": "91137731cc7b4ca036b4"
+  "text": "4ac349efce5cd12044a9",
+  "audio": "df90672c21ff435ccb7f"
  },
  "T37": {
   "text": "f07da98ff662c2e06c0c",
   "audio": "a64dafaba2821abb93ca"
  },
- "T38": {
-  "text": "7da0ca28d5054c30bb89",
-  "audio": "8e16ad16323cc14c24f8"
- },
- "T39": {
-  "text": "d2a7943e38ad0027caeb",
-  "audio": "c312fdb61502d1a28eef"
- },
- "T40": {
-  "text": "230c35a9587a6a6ea3fe",
-  "audio": "9e06577138fdeaea1170"
- },
- "T41": {
-  "text": "35ba15c4ae55d11857d4",
-  "audio": "763081a64cbeba0c1247"
- },
  "T42": {
   "text": "52d7b4f97914ec226ff9",
   "audio": "501a7f94e005ac25f92b"
- },
- "T43": {
-  "text": "c0eb5c366f411ac4509c",
-  "audio": "562f049286360aa188ea"
  },
  "T44": {
   "text": "0952f62f92fc6b2b6b68",
@@ -354,14 +314,6 @@
  "TP": {
   "text": "1b1daf742870a6fbde88",
   "audio": "79212d7b3e2e25e24a03"
- },
- "TR": {
-  "text": "3758aa7d22ae62fdcb03",
-  "audio": "487571f89bebcae95bd2"
- },
- "TR-first": {
-  "text": "e6a35fcdfa2cbf999a47",
-  "audio": "447482abf420f4b542d2"
  },
  "care-off": {
   "text": "72c0a742f64520988cdf",

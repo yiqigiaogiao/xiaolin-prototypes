@@ -1,6 +1,13 @@
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto')
 process.chdir(__dirname)
 const read=f=>fs.readFileSync(f,'utf8')
+const familyDir='frame/family/'
+const familyTemplates=Object.fromEntries(fs.readdirSync(familyDir).filter(name=>name.endsWith('.html')).map(name=>{
+ const markup=read(familyDir+name).replace(/\s*\r?\n\s*/g,'')
+ return [name.slice(0,-5),markup]
+}))
+const familyViews=read(familyDir+'views.js').replace('FAMILY_TEMPLATES',()=>JSON.stringify(familyTemplates).replaceAll('<','\\u003c'))
+ .replace('FAMILY_STYLE',()=>JSON.stringify(read(familyDir+'views.css')))
 const basicStyle=read('frame/basic.css'),basicPages=read('frame/basic.js')
 const tour=require('./frame/tour.cjs')
 const diagrams=require('./frame/diagram-model.cjs')
@@ -54,12 +61,12 @@ for(const product of ['app','tablet']){
   const care=read('care-v1.4.html').replace('</style>',()=>css+'</style>')
    .replace('function save(){',revised?'function save(){if(window.walk15?.active&&!window.walk15.bindingClick)return;':'function save(){')
    .replace('// SETUP_CODE',()=>frame?code+'\n'+combined+'\n'+(photoTabs?photoViews+'\n':'')+read(frameRoot+'frame.js').replace(' // LIVE_ALBUM',()=>photoTabs?read('frame/live-album.js'):'').replace('STORY_DATA',()=>read(frameRoot+'stories.json').trim()):code)
-  let html=read(product+'/v'+(v.id==='1.7'?'1.4':v.id)+'.html').replace('<!--CARE14-->',()=>care)
+  let html=read(product+'/v'+(v.id==='1.7'?'1.4':v.id)+'.html').replace('<!--CARE14-->',()=>photoTabs?care.replace('// FAMILY_LIVE',()=>read(familyDir+'live.js')):care)
   if(product==='app')html=html.replace('</style>',()=>read('app/peripherals.css')+'</style>')
   if(!html.includes('ASSETS')||!v[product]?.length)throw Error('检查模板和版本说明')
   if(photoTabs){
    html=html.replace(/\r\n/g,'\n').replace('</style>',()=>read('notifications.css')+'</style>')
-    .replace('return {open,mount,stop,familyPlanExample}', 'return {open,mount,stop,familyPlanExample,standby,latestShare:()=>liveInbox().rows[0]?.item,openShare:id=>detail(id,0,()=>open())}')
+    .replace('return {open,mount,stop}', 'return {open,mount,stop,standby,latestShare:()=>liveInbox().rows[0]?.item,openShare:id=>detail(id,0,()=>open())}')
     .replace('function mount(n,b){\n parent.explainPage(n)',()=>read('notifications.js')+'\nfunction mount(n,b){\n parent.explainPage(n)\n if([73,74,273].includes(n))notificationHome(b)')
     .replace('if(item?.images[index]==null)index=0','if(screen)notificationStandby(screen);if(item?.images[index]==null)index=0')
   }
@@ -75,7 +82,7 @@ for(const product of ['app','tablet']){
  const guide={}
  for(const file of fs.readdirSync('frame/guide').filter(f=>f.endsWith('.webp'))){
   // Preserve the source art for legacy links without shipping retired story screens.
-  if(/^(A13|T1[5-8])\.webp$/.test(file))continue
+  if(/^(A13|T1[5-8]|T03|T22|T23|T32|T33|T38|T39|T40|T41|T43|T44)\.webp$/.test(file))continue
   guide[file.slice(0,-5)]='data:image/webp;base64,'+fs.readFileSync('frame/guide/'+file,'base64')
  }
  // Package only scripted clips, and fail the build if a step has no recording.
@@ -90,7 +97,11 @@ for(const product of ['app','tablet']){
  guide.AM=appPics[77]
  guide.wardFace2=appPics.wardFace2
  guide.TH=tabletPics.family68[1]
- guide.TF='data:image/png;base64,'+fs.readFileSync('frame/guide/TF.png','base64')
+ for(const key of ['TF','T03'])guide[key]='data:image/png;base64,'+fs.readFileSync('frame/guide/'+key+'.png','base64')
+ for(const file of fs.readdirSync(familyDir+'art')){
+  const type=file.endsWith('.svg')?'svg+xml':'png'
+  guide['family/'+file]='data:image/'+type+';base64,'+fs.readFileSync(familyDir+'art/'+file,'base64')
+ }
  guide.TP=tabletPics[167][1]
  for(const file of fs.readdirSync('frame/media').filter(f=>f.endsWith('.mp3'))){
   if(!data.pics['frame16/'+file])guide[file]='data:audio/mpeg;base64,'+fs.readFileSync('frame/media/'+file,'base64')
@@ -100,8 +111,11 @@ for(const product of ['app','tablet']){
  fs.mkdirSync(out,{recursive:true})
  const serialize=value=>JSON.stringify(value).replaceAll('<','\\u003c')
  const shell=read('shell.html')
+  .replace('<script type="text/x-prototype">','<script>')
   .replace('/* GUIDE_STYLE */',()=>basicStyle+'\n'+read('frame/guide.css')+'\n'+read('frame/presenter.css')+'\n'+read('frame/diagrams.css')+'\n'+read('frame/care.css')+'\n'+photoStyle+read('history.css'))
   .replace('// FRAME_GUIDE',()=>read('walk15.js')+'\n'+read('history.js').replace('// WALK_CONTROLS',()=>read('walk-controls15.js'))+'\n'+basicPages+'\n'+photoViews+'\n'+read('frame/markers.js')+'\n'+read('frame/guide.js').replace('TOUR_DATA',()=>serialize(tour)).replace('// SCENES',()=>read('frame/scenes.js')+'\n'+read('frame/paths.js')+'\n'+read('frame/care.js')).replace('NARRATION_DATA',()=>read('frame/stories.json')))
+  .replace('// FAMILY_VIEWS',()=>familyViews)
+  .replace('// FAMILY_GUIDE',()=>read(familyDir+'walk.js'))
   .replace('// DEMO_SAMPLES',()=>read('frame/samples.js'))
   .replace('// PRESENTER',()=>read('frame/presenter.js').replace('PRESENTER_LINES',()=>presenterLines))
   .replace('// FLOW_DIAGRAMS',()=>read('frame/diagrams.js').replace('DIAGRAM_DATA',()=>serialize(diagrams)))
@@ -126,7 +140,7 @@ for(const product of ['app','tablet']){
   online.guide={}
   for(const [key,value] of Object.entries(guide)){
    const content=Buffer.from(value.split(',')[1],'base64')
-   const suffix=value.startsWith('data:audio')?'mp3':value.split(';')[0].split('/')[1].replace('jpeg','jpg')
+   const suffix=value.startsWith('data:audio')?'mp3':value.split(';')[0].split('/')[1].replace('jpeg','jpg').replace('svg+xml','svg')
    const name=createHash('sha256').update(content).digest('hex').slice(0,20)+'.'+suffix
    fs.writeFileSync(path.join(shared,name),content)
    online.guide[key]='../frame/'+name

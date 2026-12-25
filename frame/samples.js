@@ -12,45 +12,39 @@ function prepareLibrary(target){
 const sampleSections=[
  ['家人时光',[
   ['feed','多位家人 · 5 组分享',1,'T09',{followUp:true}],
-  ['favorites','喜欢了多张照片',2,'T09',{onlyLiked:true,likes:[1],likedShares:[0,1]}],
-  ['no-likes','还没有喜欢的照片',2,'T09',{onlyLiked:true,unlikedFlower:true}],
+  ['favorites','喜欢了多张照片',1,'T09',{onlyLiked:true,likes:[1],likedShares:[0,1]}],
+  ['no-likes','还没有喜欢的照片',1,'T09',{onlyLiked:true,unlikedFlower:true}],
   ['first','只收到第一组',1,'T09','first'],
   ['empty','等待家人分享',1,'T09','empty'],
-  ['chat','风筝照片 · 三条聊天',0,'T10'],
+  ['chat','风筝照片 · 三条聊天',0,'TE',{followUp:true}],
   ['find','语音找图 · 两个日期',3,'T25'],
   ['june14','6 月 14 日 · 听原声',3,'T04','june14'],
   ['june20','6 月 20 日 · 听配文',3,'T04','june20'],
   ['settings','提醒、轮播与语速',1,'T12']
  ]],
  ['时光相册',[
-  ['album','完整相册 · 周月季年',6,'T28'],
-  ['week','一周的故事 · 4 位家人',6,'T13'],
-  ['photos','本周全部 5 组照片',6,'T27'],
-  ['month','月度记忆 · 周六的约定',6,'T29'],
-  ['quarter','季度记忆 · 您教会的两件事',6,'T30'],
-  ['year','年度记忆 · 春夏秋冬',6,'T31'],
-  ['source','冬天的照片与对话出处',6,'T33'],
-  ['excluded','排除片段 · 冬季无记录',6,'T31','excluded'],
-  ['one-week','仅一组 · 其他回顾待整理',6,'T28','first'],
-  ['no-shares','没有可回顾的分享',6,'T28','empty'],
-  ['private','记忆范围 · 不使用家人分享',6,'T28',{settings:{'家人分享与聊天':false}}]
+  ['album','完整相册 · 周月季年',albumLane,'T28'],
+  ['week','一周的故事 · 4 位家人',albumLane,'T13'],
+  ['photos','本周分享 · 照片和留言',albumLane,'T27'],
+  ['month','月度记忆 · 周六的约定',albumLane,'T29'],
+  ['quarter','季度记忆 · 您教会的两件事',albumLane,'T30'],
+  ['year','年度记忆 · 春夏秋冬',albumLane,'T31'],
+  ['one-week','仅一组 · 其他回顾待整理',albumLane,'T28','first'],
+  ['no-shares','没有可回顾的分享',albumLane,'T28','empty'],
+  ['private','记忆范围 · 不使用家人分享',albumLane,'T28',{settings:{'家人分享与聊天':false}}]
  ]],
  ['待机相框',[
   ['daily','已有照片 · 日常轮播',1,'T35'],
   ['inbox','三组待看 · 一条未听',1,'T02','many'],
   ['voice','已看照片 · 留言未听完',1,'T02',{batch:{viewed:[0,1],others:[true,true]},arrivalVoice:{offset:2}}],
-  ['received','首次收到照片和原声',1,'T02','first'],
+  ['received','收到新照片 · 两条新分享',1,'T02','first'],
   ['single','仅一张 · 停留显示',1,'T35',{firstOnly:true,images:[0]}],
   ['fixed','固定绣球花为待机图',1,'T35','fixed'],
   ['manual','关闭自动轮播',1,'T35',{settings:{'待机自动轮播':false}}],
-  ['theme','按日期或喜欢选主题',1,'T38'],
   ['landscape','还没收图 · 内置风景',1,'T01','empty'],
   ['later','亮屏时收到新分享',1,'T03'],
   ['deferred','稍后再看 · 找回未读',1,'T44'],
-  ['review','回看不同日期的照片',2,'TR'],
-  ['new-audio','回看时收到新留言',2,'T22'],
-  ['new-photo','回看时收到新照片',2,'T39'],
-  ['only-voice','只收到一条语音',2,'T43']
+  ['flower','我喜欢的 · 阳台的绣球',1,'T21','likes']
  ]],
  ['分享与回复',[
   ['pick','还没选照片',0,'A03'],
@@ -62,7 +56,7 @@ const sampleSections=[
   ['retry','上传中断 · 补传失败项',4,'A10'],
   ['recall','未收到回复 · 确认撤回',4,'A11'],
   ['withdrawn','最后一组已撤回',4,'T01',{afterRecall:true,empty:true}],
-  ['silent','新照片 · 没有原声',2,'T42',{directPhoto:true,newShare:true,text:'妈，今天我们去放风筝了。'}],
+  ['silent','新照片 · 没有原声',0,'T42',{directPhoto:true,newShare:true,text:'妈，今天我们去放风筝了。'}],
   ['explain','听小林讲照片',0,'T37'],
   ['reply','录好回复 · 等待确认',0,'T07'],
   ['sent','语音回复成功',0,'T08'],
@@ -70,7 +64,7 @@ const sampleSections=[
   ['read','回复已读 · 已回妈妈',0,'A08',{threads:{A09:{seen:true,sent:true},A08D:{seen:true},A08G:{seen:true}}}]
  ]],
  ['主动关怀',[
-  ['plan','已经约好周六放风筝',5,'T45','original'],
+  ['plan','当面约好周六放风筝',5,'T45','original'],
   ['steps','分两次包饺子',5,'T45','steps'],
   ['weekly','每周六一起看花',5,'T45','weekly'],
   ['vague','时间不确定 · 不安排',5,'T46','vague'],
@@ -89,7 +83,8 @@ const samples=new Map(sampleSections.flatMap(([,list])=>list.map(([key,name,l,co
 // conversations, so a shared board always gets the correct route/context.
 const pageSections=groups.flatMap(group=>group.lanes.map(l=>{
  const pages=presenter.catalog[l].flatMap((step,i)=>step.map(({id:code,title},j)=>{
-  const key='p'+l+'-'+i+'-'+code
+  // Keep the original album bookmark prefix when the lane order changes.
+  const key='p'+(l===albumLane?6:l)+'-'+i+'-'+code
   samples.set(key,{l,code,index:i,side:j?code:undefined})
   return [key,title,l,code]
  }))
@@ -106,7 +101,8 @@ function loadSample(key){
   chooseKite(init,false,code)
  }else{
   const preset=typeof init==='string'?mapPreset(init,code):structuredClone(init||{})
-  startTrack(l,sample.index??tracks[l].ids.indexOf(code),sample.side,{settings:{},...preset,sample:key})
+  const parent=detailParent[code]||(code==='T42'?'T02':code==='TE'?'T09':code)
+  startTrack(l,sample.index??tracks[l].ids.indexOf(parent),parent===code?sample.side:code,{settings:{},...preset,sample:key})
  }
  return true
 }

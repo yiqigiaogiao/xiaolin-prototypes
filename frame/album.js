@@ -3,7 +3,7 @@ const albumPeriods=[
  {name:'一周的故事',when:'周日 18 点整理，周一零点补齐',
   rule:'周一零点起随收随看。周日 18 点整理，之后收到的照片在下周一零点补齐。',
   pick:'同一天可选多位家人。把同组照片、留言和您的回复放在一起，再按收图时间讲这一周。',
-  example:'6 月 8 日至 14 日，您收到 4 位家人的 5 组照片。小敏发来绣球花，小明晒了饺子。周日下午，小刚、建国和小敏同一分钟发来的 3 组照片也都收录。'},
+  example:'6 月 8 日至 14 日，妈妈收到八组分享。绣球花和风筝入选故事，其他分享仍可从右上角查看。'},
  {name:'月度记忆',when:'每月 1 日自动整理上月',
   rule:'每月 1 日零点起自动整理上个自然月的有效分享。',
   pick:'先看不同家人给您捎来了什么。有原话或配文确认，才把约定和后续串起来。其他分享各讲各的。',
@@ -23,7 +23,9 @@ function albumRange(i,time){
   const day=d.getDate()-(d.getDay()+6)%7
   const first=new Date(y,m,day),last=new Date(y,m,day+6)
   const short=date=>(date.getMonth()+1)+'月'+date.getDate()+'日'
+  const compact=date=>(date.getMonth()+1)+'/'+date.getDate()
   return {start:+first,end:+new Date(y,m,day+7),ready:+new Date(y,m,day+6,18),
+   cardLabel:first.getMonth()===last.getMonth()?short(first)+'至'+last.getDate()+'日':compact(first)+'–'+compact(last),
    label:first.getFullYear()+'年'+short(first)+'至'+(first.getFullYear()===last.getFullYear()?'':last.getFullYear()+'年')+short(last)}
  }
  const span=[0,1,3,12][i],month=m-m%span

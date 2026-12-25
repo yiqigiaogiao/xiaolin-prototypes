@@ -4,7 +4,7 @@ module.exports=function checkDiagrams({charts,overview},{tracks,sceneNames,branc
  const assert=require('node:assert/strict')
  const boards=new Set([...tracks.flatMap(t=>t.ids),...Object.values(branches).flat()])
  const navigation=new Set(['AB2','AB3','TF'])
- const presets=new Set('T04@reunion T05@reunion T06@reunion T07@reunion T08@reunion T02@many T09@likes T21@likes T35@first T35@fixed T45@vague T45@done T45@steps T45@weekly T46@paused T47@less T47@stop T48@no T48@skip T48@quiet A16@quiet T04@silent T37@silent T37@detail TH@2 T46@done T46@vague T47@later T28@empty T28@first T31@excluded'.split(' '))
+ const presets=new Set('T04@reunion T05@reunion T06@reunion T07@reunion T08@reunion T02@many T09@likes T09@thread T29@thread T21@likes T35@first T35@fixed T45@vague T45@done T45@steps T45@weekly T46@paused T47@less T47@stop T48@no T48@skip T48@quiet A16@quiet T04@silent T37@silent T37@detail TH@2 T46@done T46@vague T47@later T28@empty T28@first'.split(' '))
  assert.deepEqual(Object.keys(charts).sort(),[...sceneNames].sort(),'流程图场景与走查不一致')
 
  const covered=new Set()

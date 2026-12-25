@@ -70,6 +70,10 @@ body.guided.walking{--top:0px;background:radial-gradient(ellipse at 50% 15%,#dbe
 #walkScreen .patch.blue{color:#fff;background:#2475f5}
 #walkScreen .patch.red{background:#ef4345;color:#fff;border-radius:50%}
 #walkScreen .patch.clock{font-size:6.3cqw;color:#126ce6;background:#f2f7fe}
+#walkScreen .patch.replyRecipient{display:flex;align-items:center;justify-content:flex-start;gap:2.2cqw;text-align:left;font-size:4.5cqw}
+#walkScreen .replyRecipient img{width:11cqw;height:11cqw;object-fit:cover;border-radius:50%}
+#walkScreen .replyRecipient small{display:block;font-size:3.2cqw;font-weight:500;color:#476383}
+#walkScreen .walkHit.sendReply{background:#256ff5;color:white;border-radius:3.5cqw;font-size:4.1cqw;font-weight:700}
 #walkScreen .patch.count{font-size:3cqw;color:#657998;background:white}
 #walkScreen .patch.sentCaption{font-size:3.7cqw;white-space:pre-wrap;overflow-wrap:anywhere}
 /* T12 retains the artwork's row labels, separators and chevrons. Replace only
@@ -139,7 +143,6 @@ body.guided.walking{--top:0px;background:radial-gradient(ellipse at 50% 15%,#dbe
 #walkScreen .sourcePhoto img{width:100%;max-height:56cqw;border-radius:2cqw}
 #walkScreen .sourcePhoto p{line-height:1.5;margin:0}
 #walkScreen .sourcePhoto.resumeStory img{max-height:48cqw;object-fit:contain}
-#walkScreen .sourcePhoto.winterSource img{max-height:38cqw;object-fit:contain}
 #walkScreen .sourcePhoto .resumeTime{font-size:3.7cqw;text-align:center;color:#925216}
 #walkScreen .sourcePhoto small{font-size:3.9cqw;color:#46617e}
 @media(min-width:1181px) and (min-aspect-ratio:128/100){
@@ -157,7 +160,7 @@ body.guided.walking{--top:0px;background:radial-gradient(ellipse at 50% 15%,#dbe
  #walkTools button{padding:4px 7px;font-size:12px}
 }
 
-.walking #walkScreen .walkHit.solid:not(.photoNav,.familyNav button,.careCover,.careLine,.careSwitch):hover{background:#145fd3}
+.walking #walkScreen .walkHit.solid:not(.photoNav,.familyNav button,.careSwitch):hover{background:#145fd3}
 #walkScreen .walkInput:focus{outline:2px solid #2580e8}
 #walkScreen .walkHit:disabled{pointer-events:none}
 #walkScreen.loading:before{content:'正在加载…';position:absolute;inset:0;display:grid;place-items:center;background:#eef5ff;color:#426186;z-index:13;border-radius:inherit}
@@ -265,17 +268,13 @@ body.guided.walking{--top:0px;background:radial-gradient(ellipse at 50% 15%,#dbe
 #walkScreen .patch.detailPanel{background:linear-gradient(#f1f7ff,#fff)}
 #walkScreen .patch.returnFrame{border-radius:7cqw;font-size:4.6cqw}
 #walkScreen .patch.dialogClock{background:#8999ab;font-size:4cqw}
+#walkScreen .patch.homePortrait{border-radius:50%;background-size:100cqw auto;background-position:center -26.83cqw}
+#walkScreen .patch.recallPreview{display:block;background:#97a3b1;border-radius:3cqw 3cqw 0 0}
+#walkScreen .recallPreview img{width:100%;height:130%;object-fit:cover;filter:brightness(.63)}
 #walkScreen .patch.receiptClock{background:#e8f3ff;font-size:4cqw}
 #walkScreen .patch.darkLink{background:#224773;color:#fff;border-radius:3cqw;font-size:4.5cqw}
 #walkScreen .patch.standbyHint{background:#0f213b;color:#d7e7ff}
-#walkScreen[data-board=TR]{background:linear-gradient(#e5f2ff,#f8fbff)}
-#walkScreen[data-board=TR] .boardArt{visibility:hidden}
-#walkScreen[data-board=TR] .walkHit.reviewEntry{display:flex;align-items:center;gap:3cqw;background:#fff;color:#17375d;padding:1.4cqw 3cqw;text-align:left;font-size:4.4cqw;border-radius:3cqw}
-#walkScreen .reviewEntry img{width:21cqw;height:100%;object-fit:cover;border-radius:2cqw}
-#walkScreen .reviewEntry small{display:block;margin-top:1cqw;font-size:3.9cqw;color:#526c8d}
-#walkScreen .reviewEntry b{margin-left:auto;color:#2268bb;font-size:6cqw}
-#walkScreen[data-board=TR] .walkHit.reviewEntry:hover{background:#f4faff}
-#walkScreen .patch.later{background:#fff;color:#295e98;border-radius:0 0 5cqw 5cqw}
+#walkScreen[data-board=T03]>img.boardArt{pointer-events:auto}
 #walkScreen .patch.librarySurface{background:linear-gradient(150deg,#e2f2ff,#f3f6ff 48%,#fffaf7)}
 #walkScreen .patch.libraryDate{background:none;justify-content:start;font-size:4.7cqw}
 #walkScreen .patch.libraryBody{background:linear-gradient(#f7f9fc,#fffbf9)}
@@ -305,12 +304,6 @@ body.guided.walking{--top:0px;background:radial-gradient(ellipse at 50% 15%,#dbe
 #walkScreen .albumCopy small{grid-column:1/-1;font-size:4cqw;font-weight:500;color:#263f5e}
 #walkScreen .walkShade audio{width:100%;min-width:0}
 
-#walkScreen .walkHit.solid.reviewLink{
- display:flex;align-items:center;justify-content:center;gap:2cqw;
- border-radius:3cqw;background:#eaf3ff;color:#1667d6;font-size:4.4cqw;font-weight:600
-}
-#walkScreen .reviewLink::after{content:"";width:1.6cqw;height:1.6cqw;border:solid currentColor;border-width:.45cqw .45cqw 0 0;transform:rotate(45deg)}
-.walking #walkScreen .walkHit.solid.reviewLink:hover{background:#d9ebff}
 .walking #details .walkPath{
  display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:start;
  margin:10px 0 2px;padding:12px;border-radius:12px;background:#f1f6fd;
@@ -338,8 +331,6 @@ body.guided.walking{--top:0px;background:radial-gradient(ellipse at 50% 15%,#dbe
 .walking #walkScreen .walkHit.solid.detailAction.reply:hover{background:#125ed1}
 #walkScreen:is([data-board=T04],[data-board=T05],[data-board=T08]) .walkStatus{bottom:65%;width:78%;left:11%}
 #walkScreen .likedPhoto small{font-size:3.6cqw;color:#506883;padding-bottom:1.2cqw}
-#walkScreen .patch.shareSender{place-content:start center;padding-top:2.4cqw;color:#536d8d;font-size:3.6cqw}
-#walkScreen[data-board=T20] .detailAction.recording{font-size:3.8cqw}
 
 /* The tablet reads one photo, its message and a single invitation together. */
 #walkScreen[data-board=T37]{background:linear-gradient(155deg,#e3f5ff,#fffcf5 58%,#fff2dc)}
@@ -363,32 +354,6 @@ body.guided.walking{--top:0px;background:radial-gradient(ellipse at 50% 15%,#dbe
 #walkScreen.standbyNarration .talkInvite{color:#ffe2a0;text-align:center}
 #walkScreen.standbyNarration .detailAction:not(.reply){background:#254569;color:white}
 .walking #walkScreen.standbyNarration .walkHit.solid.detailAction:not(.reply):hover{background:#325b87}
-
-/* Memory scope is drawn entirely with interactive rows, including their switches. */
-#walkScreen[data-board=T36]{background:linear-gradient(150deg,#e2f2ff,#f3f6ff 48%,#fffaf7)}
-#walkScreen[data-board=T36] .boardArt{visibility:hidden}
-#walkScreen[data-board=T36] header.familyNav{background:none}
-#walkScreen[data-board=T36] .patch{
- display:flex;align-items:center;justify-content:flex-start;background:none;gap:1.7cqw;
- font:500 3.9cqw/1.4 "PingFang SC","Microsoft YaHei",sans-serif;color:#496581
-}
-#walkScreen[data-board=T36] .scopeQuestion{font-size:5.1cqw;font-weight:650;color:#183854}
-#walkScreen[data-board=T36] .scopeRow{
- padding:3cqw 21cqw 3cqw 4cqw;font-size:4.65cqw;line-height:1.35;gap:1.5cqw
-}
-#walkScreen[data-board=T36] .scopeRow small{font-size:3.85cqw}
-#walkScreen[data-board=T36] .scopeRow:hover{background:#f8fbff}
-#walkScreen[data-board=T36] .scopePrivacy{font-weight:600;color:#235781}
-#walkScreen[data-board=T36] .scopePrivacy::before{
- content:"";width:5cqw;height:5cqw;flex:none;background:#216fec;
- mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6'/%3E%3C/svg%3E") center/contain no-repeat
-}
-#walkScreen[data-board=T36] .scopeHelp{padding-left:6.7cqw}
-#walkScreen[data-board=T36] .scopeVoice{justify-content:center;color:#263f5e}
-#walkScreen[data-board=T36] .scopeAction{font-size:4.55cqw;font-weight:650;border-radius:3cqw}
-#walkScreen[data-board=T36] .scopeAction.cancel{background:#e5f0ff;color:#125cb9}
-#walkScreen[data-board=T36] .scopeAction.cancel:hover{background:#d1e7ff}
-#walkScreen[data-board=T36]::after{content:"";position:absolute;bottom:1.5%;left:33%;width:34%;height:.48%;background:#172f49;border-radius:2cqw}
 
 /* V1.6 family App inbox and conversations opened from a reply card. */
 #walkScreen .patch.inboxSurface{background:linear-gradient(160deg,#eaf3ff,#f5f8ff 56%,white)}
@@ -480,11 +445,16 @@ body.guided.walking{--top:0px;background:radial-gradient(ellipse at 50% 15%,#dbe
 #walkScreen .threadRows .threadMessage.playing{box-shadow:inset 0 0 0 .5cqw #2673ef}
 #walkScreen .threadWho{display:flex;justify-content:space-between;align-items:center}
 #walkScreen .threadWho small{color:#536c91}
-#walkScreen .threadVoice{background:#ebf4ff;color:#125bc8;font-weight:600;padding:2cqw 3cqw;border-radius:2.5cqw}
+#walkScreen .threadVoice{display:flex;align-items:center;gap:2cqw;width:52.5cqw;height:10.25cqw;padding:1.25cqw 2.75cqw 1.25cqw 1.5cqw;box-sizing:border-box;border-radius:6cqw;background:#eaf3ff;color:#1659bf;font-size:3.625cqw;white-space:nowrap}
+#walkScreen .threadVoice small{color:#254f85;font-size:3.375cqw;font-weight:500}
+#walkScreen .threadVoice>img{flex:1;min-width:0;width:0;height:4.75cqw}
+#walkScreen .threadIcon{width:7.5cqw;height:7.5cqw;border-radius:50%;background:#246fe9;display:grid;place-items:center}
+#walkScreen .threadIcon img{width:100%;height:100%}
+#walkScreen .threadVoice[data-mode=playing] .threadIcon img{display:none}
+#walkScreen .threadVoice[data-mode=playing] .threadIcon:after{content:"";width:1cqw;height:3cqw;border-inline:.9cqw solid white;box-sizing:content-box}
 #walkScreen .walkHit.sequenceToggle,#walkScreen .walkHit.sequenceNext{border-radius:4cqw;background:#2071ec;color:white;font-size:4.2cqw;font-weight:600}
 #walkScreen .walkHit.sequenceNext{color:#1658ab;background:#ebf3ff}
 #walkScreen .walkHit.sequenceNext:disabled{color:#72839b}
-#walkScreen[data-board=T32] .soundState{background:#142c49;border-radius:0}
 
 /* The selected date belongs to the share, including its reply and receipt. */
 #walkScreen .patch.foundDay{font-size:1.55cqw;background:#e4f4ff;color:#172536}

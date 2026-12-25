@@ -70,7 +70,6 @@
 #walkScreen header.familyNav.compact{top:0;height:14cqw;background:linear-gradient(100deg,#fffaf4 28%,#ffe3b8)}
 #walkScreen:is([data-board=T37],[data-board=T28]) header.familyNav{background:none}
 #walkScreen[data-board=T30] header.familyNav{background:linear-gradient(100deg,#d0f4ed,#fffcf4)}
-#walkScreen[data-board=T32] header.familyNav{background:linear-gradient(100deg,#112641,#385578)}
 :is(#walkScreen,#frame16) header.familyNav button{
  position:static;display:flex;align-items:center;justify-content:center;gap:1cqw;
  height:8.5cqw;min-height:0;width:auto;padding:0 2.5cqw;justify-self:end;background:#e9f3ff;
@@ -84,8 +83,8 @@
 :is(#walkScreen,#frame16) header.familyNav button:first-child svg{width:5cqw;height:5cqw}
 .walking #walkScreen header.familyNav button:is(.walkHit,.walkBack):hover,#frame16 header.familyNav button:hover{background:var(--nav-hover,#dcecff)}
 :is(#walkScreen,#frame16) header.familyNav button:focus-visible{outline:2px solid #1469d7}
-:is(#frame16.dark,#walkScreen[data-board=T32]) header.familyNav{color:white;--nav-hover:#325b87}
-:is(#frame16.dark,#walkScreen[data-board=T32]) header.familyNav button{color:white;background:#254569}
+#frame16.dark header.familyNav{color:white;--nav-hover:#325b87}
+#frame16.dark header.familyNav button{color:white;background:#254569}
 
 /* Acknowledgement only. Keep the photo, chat and navigation usable. */
 :is(#frame16,#walkScreen) .replyToast{

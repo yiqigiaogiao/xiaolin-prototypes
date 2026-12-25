@@ -251,10 +251,10 @@ window.fullWalk=(()=>{
   ready=true
   const q=new URLSearchParams(location.search)
   if(location.hash.split('/')[1])return false
-  // Native and cross-device tours both have a 回看与新消息 scene. Cross-device
-  // links use the version hash once started, native links keep their query.
+  // Prefer the native tablet route. Older cross-device links used the same name.
   const name=q.get('scene')
   let i=scenes.findIndex(s=>s.end===host&&(s.name===name||s.key===name))
+  if(i<0&&['回看与新消息','回看家人照片'].includes(name))return frameGuide.enter(name,q.get('step')==='last'?'T21':q.get('step'))
   if(i<0)i=scenes.findIndex(s=>s.end==='photo'&&s.name===name)
   go(i<0?scenes.findIndex(s=>s.end===host):i,q.get('step')==='last',Math.max(0,parseInt(q.get('step'))-1||0))
   return true

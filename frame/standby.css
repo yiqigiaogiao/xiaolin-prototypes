@@ -103,8 +103,7 @@
 #walkScreen.standbyFrame .walkHit.solid.arrivalMain:not(.voicePlay,.primaryPhoto):hover{background:#deedff}
 #walkScreen.standbyFrame .walkHit.solid.arrivalTalk:hover{background:#30557c}
 #walkScreen.standbyFrame .walkHit:focus-visible{outline:3px solid #ffc764}
-#walkScreen:is([data-board=T19],[data-board=T20]) .detailAction.turn{box-shadow:0 0 0 .7cqw #f9fdff}
-#walkScreen .patch.sunrise,#frame16 .sunrise{border-radius:4cqw;background:
+#walkScreen .patch.sunrise,#frame16 .sunrise,:is(#walkScreen,#frame16) .ftPage .sunrise{border-radius:4cqw;background:
  radial-gradient(ellipse 75% 49% at 17% 116%,#173e56 99%,transparent 100%),
  radial-gradient(ellipse 78% 56% at 100% 117%,#26647a 99%,transparent 100%),
  radial-gradient(ellipse 62% 40% at 5% 94%,#49879a 99%,transparent 100%),
@@ -131,20 +130,6 @@
 #frame16.dark[data-item]:not([data-item=""]) .scroll>img{pointer-events:auto;cursor:pointer}
 
 #details .albumRules .currentStandby{background:#e6f1ff;border-left:3px solid #2876e7;padding:5px 8px;margin:7px -6px;color:#204d88}
-
-#walkScreen[data-board=T38]{background:linear-gradient(145deg,#fffaf4,#fff1db 45%,#f4f8ff)}
-#walkScreen[data-board=T38] .boardArt{visibility:hidden}
-#walkScreen[data-board=T38] header.familyNav{background:transparent}
-#walkScreen .patch.themeQuestion{background:transparent;font-size:6.2cqw;justify-content:start}
-#walkScreen .walkHit.themeChoice,#walkScreen .walkHit.allSlides{
- display:flex;align-items:center;justify-content:space-between;gap:2cqw;padding:0 4cqw;
- background:#fff;color:#142d49;font-size:5cqw;font-weight:650;text-align:left;
- border-radius:3.4cqw;box-shadow:0 .8cqw 3cqw #503a1b0a
-}
-#walkScreen .themeChoice small{display:block;color:#536882;font-weight:500;font-size:4cqw;margin-top:.6cqw}
-#walkScreen .themeChoice span+span{color:#276bc9;font-size:7cqw}
-#walkScreen .walkHit.allSlides{background:#1669df;color:white;justify-content:center}
-#walkScreen .walkHit.themeChoice:hover{background:#eef6ff}
 
 /* Group count remains separate from the photo's position within a share. */
 #frame16.dark .foot.withInbox{grid-template-columns:1.09fr 1fr 1fr;align-items:center;gap:1cqw}

@@ -137,13 +137,18 @@ window.PhotoFrame=(()=>{
   })
  }
  function silence(){
+  if(hasPhotoTabs&&photoTalk.transferring)return
   if(hasPhotoTabs)photoTalk.stop()
   if(player){player.onended=null;player.pause();player=null}
   if(playing){playing.classList.remove('playing');if(!playing.bindVoice)playing.innerHTML=playing.dataset.idle;playing=null}
-  if('speechSynthesis' in window)speechSynthesis.cancel()
+  if('speechSynthesis' in window){
+   speechSynthesis.cancel()
+   if(speechSynthesis.paused)speechSynthesis.resume()
+  }
  }
  function stop(){
   threadOwner=null
+  if(hasPhotoTabs)parent.familyTime.clear(screen)
   clearTimeout(rotate);clearInterval(recordTimer);clearTimeout(sendTimer);clearTimeout(recallTimer);silence()
   screen?.remove();screen=null;refresh=null
   root.querySelector('.frame-arrival')?.remove()
@@ -312,6 +317,7 @@ window.PhotoFrame=(()=>{
     card('<h3>等待家人分享</h3><small>家人发来的照片和留言会显示在这里。</small>'))
   }
   foot.innerHTML=button('待机相框',()=>standby())
+  liveFeed(items,liked,offsets,restore)
  }
  function familyInbox(){
   if(!page16('相框互动','按最新回复时间汇总本人分享过的照片。打开一组只清除该组的提醒，首页收件人保持不变。',repaint,'familyInbox'))return
@@ -346,7 +352,7 @@ window.PhotoFrame=(()=>{
  function open(inbox=false,liked=false,offsets=[0,0]){
   threadOwner=null
   if(inbox&&multiInbox)return familyInbox()
-  if(!page16(inbox?'相框互动':frameTitle,inbox?'只列出家人回应过的分享。红点表示有新回复，打开对应对话后清除。':hasPhotoTabs?'上下滑动看不同家人发来的照片。最近收到的在前，点开可看原图、听原声和查看聊天，返回时保留浏览位置。点「我的喜欢」找收藏的单张照片，点「时光相册」按时间回顾。':pad?'点照片查看聊天，或进入待机相框。下方指令用于模拟老人对小林说话，不启用麦克风。|双端联动|在同一浏览器打开安卓端，选择同一位被看护人。':'接收人沿用 App 首页的选择。|演示方式|选择示例照片与原声，打开同一浏览器的平板端查看送达和回复。'))return
+  if(!page16(inbox?'相框互动':frameTitle,inbox?'只列出家人回应过的分享。红点表示有新回复，打开对应对话后清除。':hasPhotoTabs?'上下滑动看不同家人发来的照片。最近收到的在前，点开可看原图、听原声和查看聊天，返回时保留浏览位置。点「我喜欢的」找收藏的单张照片，点「时光相册」按时间回顾。':pad?'点照片查看聊天，或进入待机相框。下方指令用于模拟老人对小林说话，不启用麦克风。|双端联动|在同一浏览器打开安卓端，选择同一位被看护人。':'接收人沿用 App 首页的选择。|演示方式|选择示例照片与原声，打开同一浏览器的平板端查看送达和回复。'))return
   body.innerHTML='<div>'+row('<h2>'+name()+'</h2>','<small>'+esc(current().name)+'</small>')+'</div>'
   // Replies bump the inbox, but keep the tablet's photo groups in receipt order.
   const orderTime=hasPhotoTabs?received:item=>item.messages.at(-1)?.at||item.at
@@ -417,7 +423,10 @@ window.PhotoFrame=(()=>{
    if(!available())return unavailable()
    const target=pad?senderName(item):name()
    if(!page16('确认回复','可先试听或重录。确认后只发给这段对话的另一方，取消不发送。',prev,'',id))return
-   body.innerHTML='<h3>回复给'+target+'</h3>'+img(item.images[index])+listen(pad?'试听 5 秒':'试听 6 秒',pad?'reply.mp3':'kite.mp3')+button('重新录制',()=>record(null,id,index,backTo))+button('取消回复',prev)
+   const preview=hasPhotoTabs?button('试听回复',b=>play('reply.mp3',b),'ftVoicePreview'):
+    listen(pad?'试听 5 秒':'试听 6 秒',pad?'reply.mp3':'kite.mp3')
+   body.innerHTML='<h3>回复给'+target+'</h3>'+img(item.images[index])+preview+button('重新录制',()=>record(null,id,index,backTo))+button('取消回复',prev)
+   if(hasPhotoTabs)parent.familyTime.replyPreview(body.querySelector('.ftVoicePreview'))
    foot.innerHTML=primary('发给'+target,()=>{
     if(!available())return unavailable()
     sendReply(id,index,backTo,{voice:true},'已发给'+target)
@@ -464,7 +473,7 @@ window.PhotoFrame=(()=>{
    }
    b.textContent=standbyPhotoLabel(!active)
    b.setAttribute('aria-label',b.textContent)
-   note(active?'已取消固定，恢复原主题':'已设为待机图，待机时只显示这张')
+   note(active?'已取消固定，恢复轮播':'已设为待机图，待机时只显示这张')
   },'fixPhoto')
  }
  // Older records have a single favorite flag and no per-photo read history.
@@ -503,7 +512,7 @@ window.PhotoFrame=(()=>{
    b.setAttribute('aria-label',next)
    b.setAttribute('aria-pressed',String(active))
    onChange(active)
-   note(active?'已加入「分享记录」里的「我的喜欢」':'已从「我的喜欢」移除')
+   note(active?'已加入「分享记录」里的「我喜欢的」':'已从「我喜欢的」移除')
   },'plain heart',(liked?'♥ ':'♡ ')+label)
  }
  function sendReply(id,index,backTo,message,status){
@@ -609,6 +618,7 @@ window.PhotoFrame=(()=>{
     foot.classList.add('photoReply')
    }
    foot.innerHTML=button('发个笑脸',()=>smile(item,index,backTo))+primary('回一句',()=>record(null,id,index,backTo))
+   if(hasPhotoTabs)livePhoto(item,index,backTo)
   }else{
    const closeEditor=()=>detail(id,index,backTo)
    if(draft&&canAnswer(item)){
@@ -682,7 +692,7 @@ window.PhotoFrame=(()=>{
  }
  // Bind each spoken intent to the same action as its touch equivalent.
  const heartCommand=active=>active?'取消红心':'收藏这张'
- function reviewCommands(item,index=0,receive,backTo){
+ function reviewCommands(item,index=0,receive,backTo,arrival){
   const target=screen
   const commands=[]
   function add(label,run){
@@ -694,12 +704,19 @@ window.PhotoFrame=(()=>{
   }
   if(item){
    const id=item.id,image=item.images[index]
-   if(target.classList.contains('dark'))add('回看照片',()=>target.querySelector('[aria-label="回看照片"]').click())
    add('打开这张照片',()=>detail(id,index,backTo))
-   const flip=i=>target.classList.contains('dark')?standby(id,false,i):detail(id,i,backTo)
-   if(!target.classList.contains('dailyFrame')&&index>0)add('上一张',()=>flip(index-1))
-   if(!target.classList.contains('dailyFrame')&&index+1<item.images.length)add('下一张',()=>flip(index+1))
+   const flip=i=>{
+    const render=()=>target.classList.contains('dark')?standby(id,false,i):detail(id,i,backTo)
+    return hasPhotoTabs?photoTalk.turn(render):render()
+   }
+   if(arrival){
+    if(arrival.multi)add('下一条分享',()=>arrival.view.nextShare())
+   }else if(!target.classList.contains('dailyFrame')){
+    if(index>0)add('上一张',()=>flip(index-1))
+    if(index+1<item.images.length)add('下一张',()=>flip(index+1))
+   }
    if(item.voice)add('听家人的原声',()=>{
+    if(arrival)return arrival.view.querySelector('[aria-label="听留言"]').click()
     const b=body.querySelector('.voicePlay,[aria-label="新语音 6 秒"],[aria-label="继续听留言"],[aria-label="听原声 6 秒"],[aria-label^="这张的留言"]')
     if(b)b.click()
     else play('kite.mp3',document.createElement('button'),()=>change(id,x=>x.heard=true))
@@ -741,6 +758,7 @@ window.PhotoFrame=(()=>{
    add('看看年度记忆',()=>openPeriod(3,()=>familyAlbum()))
   }else add('讲讲六月的故事',()=>story(1,0,true))
   if(!target.classList.contains('dark'))add('打开待机相框',()=>{stay=false;standby(item?.id,false,index,null,hasPhotoTabs)})
+  if(arrival)return arrival.panel.setCommands(commands)
   return parent.frameRehearsal(commands,receive?()=>{
    if(screen===target&&target.isConnected&&scope===identity())receive()
   }:null)
@@ -749,6 +767,8 @@ window.PhotoFrame=(()=>{
   const id=item.id
   const latest=get(id)
   if(!latest||latest.removed||!canUseShare(latest)||latest.sender!==item.sender||latest.images[index]!==item.images[index])return open()
+  const current=screen.querySelector('.ftPage')
+  if(hasPhotoTabs&&current?.toggleTalk)return current.toggleTalk()
   const conversation=()=>detail(id,index,backTo)
   const sender=senderTitle(latest)
   const replyLabel=sender.length>3?'回一句':'回复'+sender
@@ -769,47 +789,25 @@ window.PhotoFrame=(()=>{
   const photos=playbackMemory(item).photos??={}
   const memory=photos[index]??={}
   const toggleTalk=photoTalk.reader(target,control,{
-   onLabel:label=>control.setAttribute('aria-label',label),onError:note,memory
+   onLabel:label=>control.setAttribute('aria-label',label),onError:note,memory,rate:hasPhotoTabs?liveRate():1
   })
   parent.frameRehearsal(['帮我回一句','回到对话','停止讲解','再讲一遍'].map(label=>[label,()=>{
    if(screen!==target||!target.isConnected)return
    if(label==='帮我回一句')return speak()
    target.querySelector('[aria-label="'+label+'"]')?.click()
   }]))
+  if(hasPhotoTabs)liveTalk(item,index,returnTo||conversation,control,toggleTalk)
   toggleTalk()
  }
  function readText(text,visible=false){
   silence()
   if(!window.speechSynthesis){if(!visible)note(text);return}
   const message=new SpeechSynthesisUtterance(text)
+  if(hasPhotoTabs)message.rate=liveRate()
   const target=screen
   message.lang='zh-CN'
   message.onerror=e=>{if(!visible&&screen===target&&!['canceled','interrupted'].includes(e.error))note(text)}
   speechSynthesis.speak(message)
- }
- // The chooser does not acknowledge a group or start audio. Only opening a photo does.
- function reviewPhotos(currentId,index,pending,daily,paused){
-  const back=()=>standby(currentId,false,index,pending,daily,paused)
-  if(!page16('回看照片','按收到的时间找照片。选中后停在该图，点「返回待机」退出回看。',back))return
-  const rows=(hasPhotoTabs?albumSources():list()).sort((a,b)=>received(b)-received(a))
-  if(!rows.length)return standby()
-  body.innerHTML=rows.map(item=>button('回看'+cover(item),()=>{
-   const group=get(item.id)
-   if(!group||group.removed)return reviewPhotos(currentId,index,pending,daily,paused)
-   const selected=item.id===currentId?index:0
-   markViewed(group,selected)
-   stay=true
-   standby(item.id,false,selected,pending===item.id?null:pending)
-  },'line card',img(item.images[0])+'<span>'+cover(item)+'<small>'+senderName(item)+' · '+stamp(received(item))+
-    ' · '+item.images.length+' 张</small><small>'+(item.id===currentId?'当前照片　':'')+
-    (!item.seen?'新照片　':'')+(item.voice&&!item.heard?'未听语音':'')+'</small></span>›')).join('')
-  foot.innerHTML=button('返回待机',back)
-  refresh=next=>{
-   // Don't reorder buttons under a finger as another member shares a photo.
-   if(next.removed)return reviewPhotos(currentId,index,pending===next.id?null:pending,daily,paused)
-   pending=next.id
-   note('家人发来了新内容，返回待机查看')
-  }
  }
  function liveInbox(){
   // Number consecutive shares from the same family member within one minute.
@@ -840,10 +838,10 @@ window.PhotoFrame=(()=>{
   refresh=update
   update()
  }
- function standbyPhoto(item,index,reviewButton='',slide,fresh){
+ function standbyPhoto(item,index,slide,fresh){
   const now=new Date()
   const clock=row('<div class="time">'+now.toTimeString().slice(0,5)+'</div>',
-   '<small>'+now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'})+'</small>',reviewButton)
+   '<small>'+now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'short'})+'</small>')
   if(!item&&hasPhotoTabs)return clock+button('内置风景',()=>exit(),'scenicPhoto',img(3))+'<div class="gold">内置风景 · 绣球花开</div>'
   if(!item)return clock+'<div class="gold">内置风景 · 等待家人分享</div>'+img(3)
   if(fresh)return clock+row('<div class="gold"><span class="badge">'+(item.seen?'已查看':'新照片')+'</span>　'+senderName(item)+'</div>',fresh.next)+img(item.images[index])+fresh.link
@@ -858,45 +856,22 @@ window.PhotoFrame=(()=>{
   if(!standbyPlayback.has(key))standbyPlayback.set(key,{heard:item.heard})
   return standbyPlayback.get(key)
  }
- // Theme selection is local to the active tablet user and never changes the review list.
- const slideThemes=new Map()
- function dayTheme(item){
-  const date=new Date(received(item))
-  const start=date.setHours(0,0,0,0)
-  return {day:true,start,end:date.setDate(date.getDate()+1),label:new Date(start).toLocaleDateString('zh-CN',{month:'long',day:'numeric'})}
+ function slides(items){
+  return items.flatMap(item=>item.images.map((_,index)=>({item,index})))
  }
- function slides(items,theme){
-  return items.flatMap(item=>{
-   if(theme?.start!=null&&(received(item)<theme.start||received(item)>=theme.end))return []
-   return item.images.flatMap((_,i)=>theme?.liked&&!likedAt(item,i)?[]:[{item,index:i}])
-  })
- }
- function chooseTheme(item,back,apply){
-  if(!page16('换个主题','以当前照片的接收日期为准。选好后回到待机，回看列表仍保留所有照片。',back,'paper'))return
-  body.innerHTML='<h2>想看哪些照片？</h2>'
-  const ranges=[dayTheme(item),albumRange(0,received(item)),albumRange(1,received(item)),{liked:true,label:'只看我喜欢的照片'}]
-  body.innerHTML+=['这一天','这一周','这个月','我的喜欢'].map((label,i)=>{
-   const range=ranges[i]
-   return button(label,()=>apply(range),'line card','<span>'+label+'<small>'+range.label+'</small></span>›')
-  }).join('')
-  foot.innerHTML=primary('显示全部',()=>apply(null))
- }
- function standby(chosen,announce=false,index=0,pendingId,daily=hasPhotoTabs&&!chosen&&!announce,paused=false){
+ function standby(chosen,announce=false,index=0,pendingId,daily=hasPhotoTabs&&!chosen&&!announce,paused=false,arrivalPage){
   const items=hasPhotoTabs?albumSources():list()
   let item=items.find(x=>x.id===chosen)||items[0]
   if(hasPhotoTabs&&!item){
    stay=false
-   slideThemes.delete(identity())
    fixedSlide(items)
   }
   daily=!!(daily&&item&&!stay)
   const fixed=daily&&fixedSlide(items)
-  let theme=daily&&slideThemes.get(identity())
-  let pool=fixed?[fixed]:daily?slides(items,theme):[]
-  if(daily&&!pool.length){
-   slideThemes.delete(identity())
-   theme=null
-   pool=slides(items)
+  let pool=fixed?[fixed]:daily?slides(items):[]
+  if(hasPhotoTabs&&daily&&!fixed&&livePrefs().photos.length){
+   const chosen=pool.filter(row=>livePrefs().photos.includes(photoKey(row)))
+   if(chosen.length)pool=chosen
   }
   const cursor=Math.max(0,pool.findIndex(entry=>entry.item===item&&entry.index===index))
   if(daily){
@@ -905,29 +880,23 @@ window.PhotoFrame=(()=>{
   }
   const fresh=hasPhotoTabs&&item&&!stay&&!pendingId&&!daily
   paused=paused&&daily&&pool.length>1
-  const tip=hasPhotoTabs&&!item?'当前没有可展示的家人照片。「换一张」只换风景，第一组照片送达后会自动显示。':fixed?'已固定当前照片。取消固定可恢复之前的主题，另选主题也会解除固定。':
-   stay&&hasPhotoTabs?'听完留言仍停在原图。点「设为待机图」让待机屏只显示这张，收到新消息时保留当前照片。':stay?'正在回看。点「返回待机」回到轮播，收到新消息时保留当前照片。':daily?'点照片查看留言。多张照片轮播时可点「停在这张」，按日期看请点「换个主题」。':
-   hasPhotoTabs&&item?'点照片查看留言，答「好呀」听小林讲解。空闲后自动回到家人照片，原声由本人点播。':'没有家人照片时显示风景。有照片后点「回看照片」，按日期选一组。'
+  const tip=hasPhotoTabs&&!item?'当前没有可展示的家人照片。左右滑动或点圆点切换风景，第一组照片送达后会自动显示。':fixed?'已固定当前照片。取消固定后恢复轮播。':
+   stay&&hasPhotoTabs?'听完留言仍停在原图。点「设为待机图」让待机屏只显示这张，收到新消息时保留当前照片。':stay?'正在回看。点「返回待机」回到轮播，收到新消息时保留当前照片。':daily?'点照片查看留言。多张照片轮播时可点「停在这张」。':
+   hasPhotoTabs&&item?'点照片查看留言，答「好呀」听小林讲解。空闲后自动回到家人照片，原声由本人点播。':'没有家人照片时显示风景。有照片后点照片查看这组分享。'
   page16('待机相框',tip+'|操作流程|回看时请家人再发一组，或用底部「模拟收到照片」。可以留在原图听新语音，或点「看新照片」。',()=>open(),daily?'dark dailyFrame':fresh?'dark freshFrame':hasPhotoTabs&&!item?'dark sceneryFrame':'dark',item?.id)
   if(item?.images[index]==null)index=0
   let pending
   const backTo=()=>standby(item?.id,false,index,pending,daily,paused)
   const arrival=fresh&&item.voice
-  const review=()=>reviewPhotos(item.id,index,pending,daily,paused)
   function showDaily(){
    stay=false
    standby(item.id,false,index,pending,true)
   }
-  function apply(range){
-   if(range&&!slides(albumSources(),range).length)return note(range.liked?'还没有喜欢的照片，请换个主题':'这段时间没有照片')
-   if(fixed)localStorage.removeItem(standbyKey())
-   if(range)slideThemes.set(identity(),range)
-   else slideThemes.delete(identity())
-   showDaily()
-  }
   function advance(){
    const next=pool[(cursor+1)%pool.length]
-   standby(next.item.id,false,next.index,pending,true,paused)
+   const render=()=>standby(next.item.id,false,next.index,pending,true,paused)
+   if(hasPhotoTabs)photoTalk.turn(render)
+   else render()
   }
   const view=()=>detail(item.id,index,backTo)
   const talk=hasPhotoTabs&&item&&!daily?button(standbyTalk.label,()=>explainPhoto(item,index,backTo,backTo),'arrivalTalk',standbyTalk.hint) : ''
@@ -940,8 +909,7 @@ window.PhotoFrame=(()=>{
      if(fixed){localStorage.removeItem(standbyKey());return showDaily()}
      standby(item.id,false,index,paused?null:pending,true,!paused)
     }
-    const change=button('换个主题',()=>chooseTheme(item,backTo,apply),'arrivalMain',standbyLabel('换个主题'))
-    return row(fixed||pool.length>1?button(label,hold,'arrivalMain primaryPhoto',standbyLabel(label)):'',change)
+    return fixed||pool.length>1?button(label,hold,'arrivalMain primaryPhoto',standbyLabel(label)):''
    }
    if(fresh){
     const listen=b=>play('kite.mp3',b,()=>{
@@ -960,26 +928,24 @@ window.PhotoFrame=(()=>{
    }):'')+row(button('看照片与聊天',view),hasPhotoTabs?standbyButton(item,index):button(stay?'继续轮播':'停在这张',toggle))+talk+
     (hasPhotoTabs?button('返回待机',showDaily,'arrivalAux'):'')
   }
-  const reviewButton=item&&!arrival&&!daily&&(!hasPhotoTabs||stay||pendingId)?button('回看照片',review,'review'):''
   const count=daily?pool.length:item?.images.length
   const number=daily?cursor:index
   const position=count>1?'<span>'+(number+1)+' / '+count+'</span>':''
   const link=()=>button('查看照片',view,'photoLink','<span>查看照片 ›</span>'+position)
   const next=()=>daily?advance():standby(item.id,false,(index+1)%count,pending,true)
   const switchPhoto=(daily||fresh)&&count>1?button('换一张',next,'slideNext',standbyLabel('换一张')):''
-  const slide=daily&&{label:fixed?'已固定待机图':theme?.label||'家人照片',next:switchPhoto,link:link()}
+  const slide=daily&&{label:fixed?'已固定待机图':'家人照片',next:switchPhoto,link:link()}
   const arrivalPhoto=fresh&&{next:switchPhoto,link:link()}
-  body.innerHTML=standbyPhoto(item,index,reviewButton,slide,arrivalPhoto)+'<div class="incoming col"></div>'+controls()
+  body.innerHTML=standbyPhoto(item,index,slide,arrivalPhoto)+'<div class="incoming col"></div>'+controls()
   if(hasPhotoTabs&&(!item||fresh||daily)){
-   const home=button('回到主页',()=>exit(),item?'arrivalAux':'arrivalMain',standbyLabel('回到主页'))
+   const home=button('返回主页',()=>exit(),item?'arrivalAux':'arrivalMain',standbyLabel('返回主页'))
    const changeScenery=()=>{
     const landscape=body.querySelector('.scenicPhoto')
     const mountains=!!landscape.querySelector('img')
     landscape.innerHTML=mountains?'<div class="sunrise" role="img" aria-label="日出远山"></div>':img(3)
     body.querySelector('.gold').textContent='内置风景 · '+(mountains?'日出远山':'绣球花开')
    }
-   foot.innerHTML=(item?button('回看照片',review,'arrivalAux',standbyLabel('回看照片')):
-    button('换一张',changeScenery,'arrivalMain primaryPhoto',standbyLabel('换一张')))+home
+   foot.innerHTML=(item?'':button('换一张',changeScenery,'arrivalMain primaryPhoto',standbyLabel('换一张')))+home
   }
   function syncInbox(){
    if(!hasPhotoTabs||!item||!(fresh||daily))return
@@ -1057,7 +1023,7 @@ window.PhotoFrame=(()=>{
   }
   if(announce&&item&&hasPhotoTabs){
    const sender=item.sender==='admin'?'小敏':contact(Number(item.sender))?.name||'家人'
-   photoTalk.offer(body.querySelector('.arrivalTalk'),sender)
+   if(livePrefs().notify)photoTalk.offer(body.querySelector('.arrivalTalk'),sender,liveRate())
   }else if(announce&&item){
    if(item.voice&&item.images.length===2)play('notice.mp3',document.createElement('button'))
    else readText('家人发来了'+item.images.length+'张照片'+(item.voice?'，还有一条语音。':'。'))
@@ -1072,7 +1038,7 @@ window.PhotoFrame=(()=>{
    if(hasPhotoTabs&&!albumSources().some(v=>v.id===next.id))return
    // The inbox already lists new shares. Protect the current photo and playback.
    if(hasPhotoTabs&&(fresh||daily)&&next.id!==item?.id&&!next.seen&&!next.messages.length&&
-      (paused||fixed||theme||player||body.querySelector('.talkOffer')))return
+      (paused||fixed||player||body.querySelector('.talkOffer')))return
    const incoming=next.messages.at(-1)
    if(incoming?.voice&&!fromElder(incoming)){
     pending=next.id
@@ -1091,7 +1057,7 @@ window.PhotoFrame=(()=>{
     }
     return
    }
-   if(!stay&&!paused&&!fixed&&!theme&&!player&&!pending&&!next.seen&&!next.messages.length&&!body.querySelector('.talkOffer'))return standby(next.id,true)
+   if(!stay&&!paused&&!fixed&&!player&&!pending&&!next.seen&&!next.messages.length&&!body.querySelector('.talkOffer'))return standby(next.id,true)
    if(next.seen||next.messages.length){
     const last=next.messages.at(-1)
     if(!last?.text||fromElder(last))return
@@ -1119,14 +1085,22 @@ window.PhotoFrame=(()=>{
    if(!previous.seen||previous.messages.length)refresh(previous)
    if(pending)return
   }
+  if(hasPhotoTabs&&!item){
+   const ft=parent.familyTime
+   const v=ft.mount(screen,'standby')
+   const now=new Date()
+   ft.scenery(v,asset('3.jpg'),exit,now.toTimeString().slice(0,5),now.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}))
+  }
+  if(hasPhotoTabs&&daily&&!pending)liveStandby(pool,cursor,paused,backTo)
   scheduleRotation()
+  if(fresh&&!pending)liveArrival(item,arrivalPage,voicePanel,scheduleRotation,page=>standby(item.id,false,0,null,false,false,page))
   function scheduleRotation(){
    clearTimeout(rotate)
    if(stay||paused||pending||!item||daily&&pool.length<2)return
-   rotate=setTimeout(rotatePhoto,hasPhotoTabs?standbyIdleMs:15000)
+   rotate=setTimeout(rotatePhoto,hasPhotoTabs&&daily?livePrefs().interval*1000:hasPhotoTabs?standbyIdleMs:15000)
   }
   function rotatePhoto(){
-   if(document.hidden||body.querySelector('.talkOffer')){rotate=setTimeout(rotatePhoto,1000);return}
+   if(document.hidden||body.querySelector('.talkOffer')||hasPhotoTabs&&photoTalk.narrating){rotate=setTimeout(rotatePhoto,1000);return}
    if(player||pending)return
    if(daily)return advance()
    if(hasPhotoTabs)return showDaily()
@@ -1205,18 +1179,5 @@ window.PhotoFrame=(()=>{
   if(!pad)refreshInbox()
  }
  addEventListener('pagehide',stop)
- // Expose only a sample key for a matched, delivered conversation. The guide
- // never receives the phone's draft, the tablet recording or other contacts' text.
- function familyPlanExample(){
-  if(!screen?.isConnected||scope!==identity()||!eligible()||recipient()?.id!==1)return
-  const item=get(screen.dataset.item)
-  if(!item?.received||item.removed||item.sender!=='admin'||!item.images.includes(0))return
-  const prefs=recipient().carePrefs
-  if(prefs?.['41主动关怀']===false||prefs?.familyPlan===false)return
-  const [elder,family]=item.messages.slice(-2)
-  if(!fromElder(elder)||!elder.voice||family?.from!=='app')return
-  if(family.text==='好呀，那就周六见。')return 'original'
-  if(family.text==='好呀，周六下午咱们去公园放风筝。')return 'kite'
- }
- return {open,mount,stop,familyPlanExample}
+ return {open,mount,stop}
 })()

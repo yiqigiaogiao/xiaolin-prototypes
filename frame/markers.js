@@ -59,7 +59,7 @@ const pageMarkers=(()=>{
    if(r.top<top||r.bottom>bottom)notes.scrollTop+=r.top-top-Math.max(0,(bottom-top-r.height)/2)
   }else{
    dismiss()
-   if(!view.guide||anchor.closest('.familyFeed,.threadRows'))anchor.scrollIntoView({block:'nearest',inline:'nearest'})
+   if(!view.guide||anchor.closest('.familyFeed,.threadRows,.ftPage'))anchor.scrollIntoView({block:'nearest',inline:'nearest'})
   }
   highlight(i)
  }
@@ -79,7 +79,7 @@ const pageMarkers=(()=>{
   const used=[]
   entries.forEach(({anchor,pin},i)=>{
    const rect=anchor.getBoundingClientRect()
-   const scroll=anchor.closest('.scroll,.view,.care-body,.threadRows')
+   const scroll=anchor.closest('.scroll,.view,.care-body,.threadRows,.ftScroll')
    const clip=scroll?.getBoundingClientRect()||box
    const l=Math.max(rect.left,box.left,clip.left)-box.left
    const t=Math.max(rect.top,box.top,clip.top)-box.top
@@ -149,7 +149,7 @@ const pageMarkers=(()=>{
    const el=root.querySelector('#frame16')
    const rows=[]
    const add=(selector,label,rule)=>{
-    const anchor=(el||root).querySelector(selector)
+    const anchor=el?.querySelector('.ftPage')?.querySelector(selector)||(el||root).querySelector(selector)
     if(anchor)rows.push({anchor,label,rule})
    }
    if(el){
@@ -217,7 +217,7 @@ const pageMarkers=(()=>{
     break
    case photoViews.title:case '电子相框':case '相框互动':
     to('全部','按时间查看全部家人分享。切换筛选不影响收藏。')
-    to('我的喜欢',photoViews.filterRule)
+    to('我喜欢的',photoViews.filterRule)
     add('.scroll h2','当前家人','当前家人与设备决定可见的分享和聊天。')
     to('待机相框','显示家人照片，没有照片时播放内置风景。')
     add('.card:not(.line)','暂无记录',el.querySelector('.photoNav.filter[aria-pressed=true] span')?'在家人分享中点喜欢，照片会出现在这里。':'首次使用显示引导，收到分享或回复后改为对应的记录。')
@@ -295,10 +295,6 @@ const pageMarkers=(()=>{
     to('取消','保留当前分享并返回原组。')
     to('确认撤回','提交时已满 2 分钟或收到回复则取消撤回。成功后平板切到下一组，没有其他照片时恢复内置风景。')
     break
-   case '回看照片':
-    add('.scroll .line','按日期选照片','按收到时间倒序排列。显示发件人、张数及待看、未听状态。选中后暂停轮播，查看列表不会清除未读。')
-    to('返回待机','回到刚才的照片。期间新到的内容单独提示。')
-    break
    case '新消息':
     add('.inboxRow','待看分享','按分享分组，点开首张未看照片。听完留言只清除未听，返回仍可选择其他组。')
     break
@@ -307,10 +303,9 @@ const pageMarkers=(()=>{
     to(standbyTalk.label,standbyTalk.rule)
     add('.voicePlay','播放语音',standbyVoiceRules.listen+standbyVoiceRules.status)
     to('看新照片','打开这组照片，可放大、听原声或回复。打开照片不会将语音标为已听。')
-    to('回到主页','退出待机。未看的照片和未听完的留言保留在「家人时光」。')
-    to('回看照片','有家人照片时显示。按日期选中一组后停在该组，收到新消息时保留原图。')
+    to('返回主页','退出待机。未看的照片和未听完的留言保留在「家人时光」。')
     if(!el.dataset.item){
-     to('内置风景','轻触风景回到主页。第一组送达后，空闲时自动显示新照片。')
+     to('内置风景','轻触风景返回主页。第一组送达后，空闲时自动显示新照片。')
      to('换一张','切换内置风景，不产生家人消息。')
      break
     }
@@ -321,20 +316,16 @@ const pageMarkers=(()=>{
     to('看照片与聊天','打开对应组，返回后继续查看原图。')
     to('换一张','切换到范围内的下一张。只有一张时停留在原图。空相框只换内置风景。')
     to('停在这张','暂停轮播，新图只提示。离开待机后不再保留这次暂停。')
-    to('继续轮播','从当前照片接着放，保留原主题。')
-    to('返回待机','结束回看，显示已固定的照片或当前主题。')
-    to('取消固定','恢复原主题，保留照片和喜欢标记。')
-    to('显示全部','恢复轮播全部家人照片。')
-    to('换个主题','按接收日期或喜欢标记选择轮播范围。')
-    break
-   case '换个主题':
-    for(const name of ['这一天','这一周','这个月'])to(name,'按当前照片的接收日期选择范围，选好后返回待机。')
-    to('我的喜欢','只轮播您标为喜欢的照片。没有喜欢的照片时可另选主题。')
-    to('显示全部','恢复轮播全部家人照片。')
-    to('返回上级','保留原主题，回到待机。')
+    to('继续轮播','从当前照片接着放。')
+    to('返回待机','结束回看，显示已固定的照片或恢复轮播。')
+    to('取消固定','恢复轮播，保留照片和喜欢标记。')
     break
    case '时光相册':
-    for(const {name,rule} of albumPeriods)to(name,rule)
+    for(const {name,rule,when} of albumPeriods){
+     const row=el.querySelector('.ftPage [aria-label="'+name+'"]')
+     const status=row?.classList.contains('ftAlbumStatus')?row.querySelectorAll('p')[1].textContent:''
+     to(name,status==='待整理'?when+'。整理前没有封面和标题。':status?status+'。可返回分享记录，或在设置里查看记忆范围。':rule+' 卡片标题与详情一致。')
+    }
     to('看本周','直接打开本周，不影响往期故事。')
     add('.line:not(.albumRow)','留下的对话','打开原组与留言，移出时光相册不删除原组。')
     to('这周的故事','按事件串联本周的照片与留言。')
@@ -357,5 +348,14 @@ const pageMarkers=(()=>{
     add('.foot','播放控制','暂停、续听、切换下一段，最后一段可从头重听。')
   }
  }
- return {reset,bind,clear,live,choose}
+ function retarget(root,original,anchor){
+  if(view?.root!==root||!original||!anchor)return
+  const entry=view.entries.find(item=>item.anchor===original)
+  if(!entry)return
+  view.observer.unobserve(original)
+  entry.anchor=anchor
+  view.observer.observe(anchor)
+  schedule()
+ }
+ return {reset,bind,clear,live,choose,retarget}
 })()

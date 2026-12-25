@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="27" height="14" viewBox="0 0 27 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Status/Battery" clip-path="url(#clip0_0_22)">
+<path id="Vector" d="M3.8 0.8H19.8C21.4569 0.8 22.8 2.14315 22.8 3.8V10.2C22.8 11.8569 21.4569 13.2 19.8 13.2H3.8C2.14315 13.2 0.8 11.8569 0.8 10.2V3.8C0.8 2.14315 2.14315 0.8 3.8 0.8Z" stroke-width="1.6" stroke="#111111"/>
+<path id="Vector_2" d="M19 3H4.5C3.67157 3 3 3.67157 3 4.5V9.5C3 10.3284 3.67157 11 4.5 11H19C19.8284 11 20.5 10.3284 20.5 9.5V4.5C20.5 3.67157 19.8284 3 19 3Z" fill="#111111"/>
+<path id="Vector_3" d="M24 4.5V9.5H25.5C26.2 9.5 26.5 9.1 26.5 8.5V5.5C26.5 4.9 26.2 4.5 25.5 4.5H24Z" fill="#111111"/>
+</g>
+<defs>
+<clipPath id="clip0_0_22">
+<rect width="27" height="14" fill="white"/>
+</clipPath>
+</defs>
+</svg>

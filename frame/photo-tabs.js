@@ -40,15 +40,15 @@ const photoViews={
  },
  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="#2276ef" stroke-width="1.8"><rect x="2" y="3" width="20" height="18" rx="4" fill="white"/><circle cx="8" cy="9" r="1.5"/><path d="m3 18 5-5 3 3 5-6 6 7"/></svg>',
  source:['分享记录','时光相册'],
- filter:['全部','我的喜欢'],
- favoriteRule:'只收藏当前这一张，仅本人可见，不通知家人。到「家人时光 → 分享记录 → 我的喜欢」查看。再点取消，原照和聊天仍保留。',
+ filter:['全部','我喜欢的'],
+ favoriteRule:'只收藏当前这一张，仅本人可见，不通知家人。到「家人时光 → 分享记录 → 我喜欢的」查看。再点取消，原照和聊天仍保留。',
  filterRule:'按单张展示，最近收到的分享排在前面，同组按原图顺序排列。点照片回到原组，撤回的分享自动移除。',
  decorate(el,kind,label,selected){
   el.classList.add('photoNav',kind)
   el.setAttribute('aria-pressed',String(selected))
   el.setAttribute('aria-label',label)
   el.textContent=label
-  if(label==='我的喜欢'){
+  if(label==='我喜欢的'){
    const heart=document.createElement('span')
    heart.setAttribute('aria-hidden','true')
    heart.textContent='♥'
