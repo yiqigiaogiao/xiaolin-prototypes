@@ -19,9 +19,12 @@ function drawFlow(message){
  const stepNumber=position-first+1
  $('#flowTitle').textContent=activeFlow.displayName||name;tagVersion($('#flowTitle'),activeFlow)
  $('#flowCount').textContent=stepNumber+' / '+(nodes.length-first)
- $('#flowPrev').disabled=current.id==='1.7'?position<=first&&activeFlow.name===current.features[data.product][0]:!position
- $('#flowNext').disabled=current.id!=='1.7'&&position===nodes.length-1&&activeFlow!==phoneOnly
- $('#flowNext').textContent=activeFlow===phoneOnly?'登录':'下一步'
+ const tour=historyGuide.tour(activeFlow)
+ const end=position===nodes.length-1
+ $('#flowPrev').disabled=position<=first&&!tour?.prev
+ $('#flowNext').disabled=end&&!tour?.next&&activeFlow!==phoneOnly
+ $('#flowNext').textContent=activeFlow===phoneOnly?'登录':end&&tour&&!tour.next?'已完成':'下一步'
+ $('#flowNext').title=end&&tour?.next?'下一场景 · '+tour.next.name:''
  const bar=$('#flowBar')
  bar.max=nodes.length-first;bar.value=stepNumber
  const row=$('#flowSteps')
@@ -75,7 +78,7 @@ function followFlow(step,title){
  }
  if(current.id==='1.8'&&!step){
   const scenes=flows.filter(f=>f.group==='消息通知')
-  const scene=title===pages[homeKey]?scenes[0]:scenes.find(f=>f===activeFlow&&f.nodes.some(n=>n.label===title))||scenes.find(f=>f.nodes.some(n=>n.label===title))
+  const scene=title===pages[homeKey]?(scenes.includes(activeFlow)&&position===0?activeFlow:scenes[0]):scenes.find(f=>f===activeFlow&&f.nodes.some(n=>n.label===title))||scenes.find(f=>f.nodes.some(n=>n.label===title))
   if(scene){
    activeFlow=scene
    position=scene.nodes.findIndex(n=>n.label===title)
@@ -408,9 +411,13 @@ $('#flowPick').onclick=()=>{
 }
 $('.flowHead input').oninput=menuItems
 $('#flowClose').onclick=hideMenu
-$('#flowPrev').onclick=()=>current.id==='1.7'?historyGuide.advance17(-1):frameGuide.active()?frameGuide.move(-1):navigateFlow(activeFlow,position-1)
+$('#flowPrev').onclick=()=>{
+ if(frameGuide.active())return frameGuide.move(-1)
+ if((position===historyGuide.firstStep(activeFlow)||position===0)&&historyGuide.crossScene(-1))return
+ navigateFlow(activeFlow,position-1)
+}
 $('#flowNext').onclick=()=>{
- if(current.id==='1.7')return historyGuide.advance17(1)
+ if(position===activeFlow.nodes.length-1&&historyGuide.crossScene(1))return
  if(frameGuide.active())return frameGuide.move(1)
  const doc=$('iframe').contentDocument
  const layer=doc.querySelector('[data-login-step]')

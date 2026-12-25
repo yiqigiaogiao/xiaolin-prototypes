@@ -99,8 +99,9 @@ const historyGuide=(()=>{
    }
   }
   if(current.id==='1.8'){
-   const f=list.find(x=>encodeURIComponent(x.name)===encoded&&x.group==='消息通知')||list.find(x=>x.name==='消息中心')
-   navigateFlow(f,f.nodes[index]?Number(index):encoded?(f.name==='屏保通知'?2:f.nodes.length-2):0)
+   list=current.features[data.product].map(name=>flows.find(f=>f.group==='消息通知'&&f.name===name))
+   const f=list.find(x=>encodeURIComponent(x.name)===encoded)||list[0]
+   navigateFlow(f,f.nodes[index]?Number(index):encoded?entryStep(f):0)
    return true
   }
   if(current.id==='1.7'){
@@ -163,13 +164,30 @@ const historyGuide=(()=>{
   if(f.group==='健康报表')return f.name==='周期概览'?2:3
   return tabletFlow&&!['设备与数据','解绑设备'].includes(f.name)?2:1
  }
- function advance17(dir){
-  const at=list.indexOf(activeFlow)
-  if(at<0)return
-  const i=position+dir
-  if(i>=start17(activeFlow)&&i<activeFlow.nodes.length)return navigateFlow(activeFlow,i)
-  const f=list[(at+dir+list.length)%list.length]
-  navigateFlow(f,dir<0?f.nodes.length-1:start17(f))
+ // Direct links show the selected feature. Sequential playback skips shared entry screens.
+ function entryStep(f){
+  if(current.id==='1.8')return f.name==='消息中心'?1:2
+  if(current.id==='1.7'||f.walk)return start17(f)
+  return f.nodes.length-1
+ }
+ function tour(f){
+  if(fullMode||!doc||!f||current.id==='1.6')return null
+  const items=releaseItems().filter(x=>!x.contextOnly&&x.nodes.length)
+  const index=items.indexOf(f)
+  if(index<0)return null
+  return {index,total:items.length,prev:items[index-1],next:items[index+1]}
+ }
+ function firstStep(f){
+  if(current.id==='1.8'&&list.includes(f))return f.name==='消息中心'?0:f.name==='屏保通知'?1:2
+  return start17(f)
+ }
+ function crossScene(dir){
+  const route=tour(activeFlow)
+  if(!route)return false
+  const other=dir>0?route.next:route.prev
+  if(!other)return false
+  navigateFlow(other,dir>0?firstStep(other):other.nodes.length-1)
+  return true
  }
  function menu(){
   const q=$('.flowHead input').value.trim().toLowerCase(),box=$('#flowList')
@@ -193,11 +211,11 @@ const historyGuide=(()=>{
    const row=make('div')
    for(const f of releaseItems().filter(f=>f.group===g)){
     if(![g,f.name,'v'+current.id,...f.nodes.map(n=>n.label)].join(' ').toLowerCase().includes(q))continue
-    const b=button(f.name,()=>navigateFlow(f,f.nodes.length-1),f===activeFlow)
+    const b=button(f.name,()=>navigateFlow(f,current.id==='1.8'?entryStep(f):f.nodes.length-1),f===activeFlow)
     tagVersion(b,f)
     row.append(b)
    }
-   if(row.childElementCount)box.append(make('h3',g),row)
+   if(row.childElementCount)box.append(make('h3',current.id==='1.8'?'V1.8 本次更新 · 消息通知':g),row)
   }
  }
  function note(t){title=t;refresh()}
@@ -214,9 +232,13 @@ const historyGuide=(()=>{
   scenes.hidden=false
   const siblings=releaseItems().filter(x=>x.group===f.group)
   if(!siblings.includes(f))siblings.unshift(f)
-  scenes.replaceChildren(...siblings.map(x=>button(x.name,()=>navigateFlow(x,current.id==='1.7'?start17(x):0),x===f)))
+  scenes.replaceChildren(...siblings.map(x=>button(x.name,()=>navigateFlow(x,entryStep(x)),x===f)))
   scenes.scrollLeft=Math.max(0,scenes.querySelector('[aria-current]').offsetLeft-80)
+  const routeInfo=tour(f)
   $('#flowTitle').textContent=f.group||f.name
+  const progress=$('#releaseProgress')
+  progress.hidden=!routeInfo
+  if(routeInfo)progress.textContent='本版场景 '+(routeInfo.index+1)+' / '+routeInfo.total
   if(list.includes(f)&&!f.contextOnly)history.replaceState(null,'','#v'+current.id+'/'+encodeURIComponent(f.name)+'/'+position+(f.walk?'/walk':''))
   const detail=$('#details')
   detail.querySelectorAll('.historyMeta,.historyRoute').forEach(x=>x.remove())
@@ -229,7 +251,7 @@ const historyGuide=(()=>{
   const options=decisions(f).find(([i])=>i===position)?.[1]
   const next=f.name==='屏保通知'&&position===2?'点击通知进入对应服务，关闭则继续屏保。':options?options.map(([label,to])=>label+' → '+(typeof to==='string'?to:to.flow.nodes[to.i].label)).join('；'):f.nodes[position+1]?.label
   const route=make('div','','historyRoute')
-  route.append(make('b','入口　'),f.nodes[position-1]?.label||n.label,make('br'),make('b','去向　'),next||(current.id==='1.7'?'下一场景 · '+list[(list.indexOf(f)+1)%list.length].name:'本场景结束'))
+  route.append(make('b','入口　'),f.nodes[position-1]?.label||n.label,make('br'),make('b','去向　'),next||(routeInfo?.next?'下一场景 · '+routeInfo.next.name:routeInfo?'本版体验完成':'本场景结束'))
   const panel=[...root.querySelectorAll('[role=dialog],#panel,[data-login-step],.artboard,#frame16,.noticeBanner')].filter(x=>x.getBoundingClientRect().width).at(-1)||root
   const rows=[]
   const focus15=f.walk&&target15(f.nodes[position+1]?.control)
@@ -575,5 +597,5 @@ const historyGuide=(()=>{
   dialog.showModal()
   if(items.length)show(overview?null:items.includes(focus)?focus:items[0])
  }
- return {start17,advance17,walk,reset,start,stop,jump,menu,refresh,note,map}
+ return {start17,firstStep,tour,crossScene,walk,reset,start,stop,jump,menu,refresh,note,map}
 })()

@@ -124,7 +124,7 @@ function noticeCenter(filter=-1){
   el.append(b)
  }
  root.append(el)
- parent.describe(0,filter<0?'消息中心':noticeTypes[filter]+'消息列表','按当前登录用户汇总五类服务通知。点击卡片直接进入对应服务，只将该条标为已读。全部已读会清除所有分类的红点，不删除消息。')
+ parent.describe(0,filter<0?'消息中心':noticeTypes[filter].replace(/消息$/,'')+'消息列表','按当前登录用户汇总五类服务通知。点击卡片直接进入对应服务，只将该条标为已读。全部已读会清除所有分类的红点，不删除消息。')
  parent.scenario('进入屏保',window.previewStandby)
 }
 function noticeControls(){

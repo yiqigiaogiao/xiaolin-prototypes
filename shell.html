@@ -191,7 +191,7 @@ function catalogItem(v){
   return '<section class="currentRelease">'+card+'<section><h3>本次更新</h3><p>'+v[data.product][0]+'</p></section><section><h3>各端变化</h3>'+changes('app','家人 App')+changes('tablet','小林平板')+'</section><section><h3>特色功能</h3>'+shortcuts+'</section></section>'
  }
  {
-  const changes=(key,label)=>'<details><summary><b>'+label+'</b>'+v.scope[key]+'</summary><ul>'+
+  const changes=(key,label)=>'<details '+(key===data.product?'open':'')+'><summary><b>'+label+'</b>'+v.scope[key]+'</summary><ul>'+
    v[key].map(text=>'<li>'+text+'</li>').join('')+'</ul></details>'
   const highlights=v.highlights.map(({title,text})=>'<p><b>'+title+'</b>'+text+'</p>').join('')
   return '<section class="currentRelease">'+card+

@@ -6,7 +6,7 @@
  <div class="flowLine">
   <div class="featureLine">
    <button id="flowPick" aria-expanded="false" aria-controls="flowMenu">操作流程 ⌃</button>
-   <b id="flowTitle"></b>
+   <b id="flowTitle"></b><small id="releaseProgress" hidden></small>
   </div>
   <div class="sceneLine"><span>场景</span><div id="chapters" role="group" aria-label="当前功能的场景" hidden></div></div>
   <div class="stepProgress"><small id="flowCount"></small><progress id="flowBar" aria-label="操作流程进度"></progress></div>
@@ -81,6 +81,8 @@ body.guided.walking{--featureH:48px;--sceneH:42px;--stepH:42px;--hintH:30px;--do
 .walking #dock .flowLine{display:contents}
 .walking .featureLine,.walking .sceneLine{display:flex;align-items:center;gap:12px;min-width:0}
 .walking .featureLine{grid-area:feature}
+#releaseProgress{color:#36597f;font-size:13px;white-space:nowrap}
+body:not(.archive) #releaseProgress{display:none}
 .walking #dock #flowPick{display:flex;align-items:center;gap:8px;padding:0 13px;height:34px;font-weight:600;box-shadow:0 2px 5px #216cdb22}
 .walking #flowPick::before{content:"";width:6px;height:6px;margin:-8px 8px 0 0;border-radius:1.5px;background:currentColor;box-shadow:8px 0,0 8px,8px 8px}
 .walking #dock #flowTitle{font-size:18px;letter-spacing:.02em;line-height:26px}
