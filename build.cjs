@@ -14,8 +14,14 @@ const diagrams=require('./frame/diagram-model.cjs')
 require('./frame/check-diagrams.cjs')(diagrams,tour)
 const presenterLines=read('frame/presenter.json').trim()
 const voiceKeys=require('./frame/voice-check.cjs')(tour,JSON.parse(presenterLines))
-const photoStyle=read('frame/photo-tabs.css')+'\n'+read('frame/standby.css')
-const photoViews=read('frame/photo-talk.js')+'\n'+read('frame/photo-tabs.js')+'\n'+read('frame/album.js')+'\n'+read('frame/standby.js')
+// V1.8 embeds the family frame as it shipped with the notification center (4e451c7).
+// Its tablet template is shared with V1.6, but its frame UI and handlers are independent.
+function frameBundle(root){
+ const join=names=>names.map(name=>read(root+name)).join('\n')
+ return {style:join(['photo-tabs.css','standby.css']),views:join(['photo-talk.js','photo-tabs.js','album.js','standby.js'])}
+}
+const familyFrame=frameBundle('frame/'),noticeFrame=frameBundle('frame/v1.8/')
+const {style:photoStyle,views:photoViews}=familyFrame
 
 const releases=JSON.parse(read('versions.json'))
 const fullIndex=require('./full-index.cjs')(read,releases,tour)
@@ -39,9 +45,10 @@ for(const product of ['app','tablet']){
   const v=notice?{...release,id:'1.6'}:release
   const revised=v.id==='1.5',frame=revised||v.id==='1.6'
   // Preserve the original frame embedded in the V1.5 call and health screens.
-  const frameRoot=revised?'frame/v1.5/':'frame/'
+  const frameRoot=revised?'frame/v1.5/':notice?'frame/v1.8/':'frame/'
+  const bundle=notice?noticeFrame:familyFrame
   const photoTabs=product==='tablet'&&v.id==='1.6'
-  const css=(['1.7','1.6'].includes(v.id)?read('report.css'):'')+read('zhl-v1.4.css')+(['1.4','1.6','1.7'].includes(v.id)?read('watch.css'):'')+(frame?read(frameRoot+'frame.css'):'')+(photoTabs?photoStyle:'')+(revised?read('ui17.css'):'')+(v.id==='1.6'&&product==='app'?basicStyle:'')
+  const css=(['1.7','1.6'].includes(v.id)?read('report.css'):'')+read('zhl-v1.4.css')+(['1.4','1.6','1.7'].includes(v.id)?read('watch.css'):'')+(frame?read(frameRoot+'frame.css'):'')+(photoTabs?bundle.style:'')+(revised?read('ui17.css'):'')+(v.id==='1.6'&&product==='app'?basicStyle:'')
   let setup=read('setup-v1.4.js').replace('#v1.4','#v'+release.id)
    .replace('// TABLET_LOGIN',()=>product==='tablet'?read('tablet/login.js'):'').replace('FLOW_SVG',()=>svg)
   // Run the default V1.6 setup before the shell opens its deep link. A later
@@ -60,15 +67,17 @@ for(const product of ['app','tablet']){
   ].join('\n'):''
   const care=read('care-v1.4.html').replace('</style>',()=>css+'</style>')
    .replace('function save(){',revised?'function save(){if(window.walk15?.active&&!window.walk15.bindingClick)return;':'function save(){')
-   .replace('// SETUP_CODE',()=>frame?code+'\n'+combined+'\n'+(photoTabs?photoViews+'\n':'')+read(frameRoot+'frame.js').replace(' // LIVE_ALBUM',()=>photoTabs?read('frame/live-album.js'):'').replace('STORY_DATA',()=>read(frameRoot+'stories.json').trim()):code)
-  let html=read(product+'/v'+(v.id==='1.7'?'1.4':v.id)+'.html').replace('<!--CARE14-->',()=>photoTabs?care.replace('// FAMILY_LIVE',()=>read(familyDir+'live.js')):care)
+   .replace('// SETUP_CODE',()=>frame?code+'\n'+combined+'\n'+(photoTabs?bundle.views+'\n':'')+read(frameRoot+'frame.js').replace(' // LIVE_ALBUM',()=>photoTabs?read(frameRoot+'live-album.js'):'').replace('STORY_DATA',()=>read(frameRoot+'stories.json').trim()):code)
+  let html=read(product+'/v'+(v.id==='1.7'?'1.4':v.id)+'.html').replace('<!--CARE14-->',()=>photoTabs&&!notice?care.replace('// FAMILY_LIVE',()=>read(familyDir+'live.js')):care)
   if(product==='app')html=html.replace('</style>',()=>read('app/peripherals.css')+'</style>')
   if(!html.includes('ASSETS')||!v[product]?.length)throw Error('检查模板和版本说明')
   if(photoTabs){
+   const api=notice?'open,mount,stop,familyPlanExample':'open,mount,stop'
+   const notifyWhen=notice?'screen':'screen&&!parent.inFamilyFrameTour()'
    html=html.replace(/\r\n/g,'\n').replace('</style>',()=>read('notifications.css')+'</style>')
-    .replace('return {open,mount,stop}', 'return {open,mount,stop,standby,latestShare:()=>liveInbox().rows[0]?.item,openShare:id=>detail(id,0,()=>open())}')
+    .replace('return {'+api+'}', 'return {'+api+',standby,latestShare:()=>liveInbox().rows[0]?.item,openShare:id=>detail(id,0,()=>open())}')
     .replace('function mount(n,b){\n parent.explainPage(n)',()=>read('notifications.js')+'\nfunction mount(n,b){\n parent.explainPage(n)\n if([73,74,273].includes(n))notificationHome(b)')
-    .replace('if(item?.images[index]==null)index=0','if(screen)notificationStandby(screen);if(item?.images[index]==null)index=0')
+    .replace('if(item?.images[index]==null)index=0','if('+notifyWhen+')notificationStandby(screen);if(item?.images[index]==null)index=0')
   }
   data.screens[release.id]=frame?html.replace(/\r\n/g,'\n'):html
  }

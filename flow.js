@@ -1,4 +1,6 @@
 function currentNotificationRelease(){return current?.id==='1.8'||fullMode}
+// The full tour also runs V1.6. Its family scenes must not trigger the timed V1.8 demo.
+function inFamilyFrameTour(){return fullMode&&activeFlow?.group==='电子相框'}
 function opensHealthScene(){return current.id==='1.7'}
 function currentHealthRelease(){return opensHealthScene()||currentNotificationRelease()}
 const tabletFlow=data.product==='tablet',pages=tabletFlow?tabletPages:appPages

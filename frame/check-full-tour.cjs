@@ -65,6 +65,10 @@ async function verify(browser){
  await page.reload()
  await active('回看与新消息','待机相框')
  await device()
+ // The notification demo normally starts 1.8 s into its own screen saver.
+ await page.waitForTimeout(2300)
+ assert.equal(await screen.locator('.noticeBanner').count(),0)
+ await active('回看与新消息','待机相框')
  await page.locator('#chapters button').filter({hasText:'时光相册'}).click()
  await page.locator('#flowSteps button').last().click()
  await active('时光相册','时光相册')
