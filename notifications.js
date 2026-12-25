@@ -1,4 +1,4 @@
-// Shared by the tablet dashboard and the standby album. Only store read markers.
+// Shared by the tablet dashboard and the standby album. Keep simulated deliveries and read markers scoped to the device and person.
 const noticeTypes=['安全告警','智能提醒','通话消息','家人分享','健康报表']
 const noticeIcons=[
  'M12 3 2 20h20L12 3ZM12 9v5m0 3v.2',
@@ -16,18 +16,75 @@ function noticeRows(){
  const p=person(),task=(p?.tasks??(p?.id===1?[{name:'早餐',time:'08:00',on:true}]:[])).find(t=>t.on),share=PhotoFrame.latestShare()
  const log=p?.logs?.find(x=>!x.sos)
  const day=new Date().toLocaleDateString()
- const rows=[
-  [p?.alert||'安全告警记录','查看告警记录与处理入口',p?.alert||'none'],
-  [task?task.time+'　'+task.name:p?.tasks?'查看今天的提醒':'今日智能提醒','查看待确认和已确认事项',day+(task?.time||'')],
-  ['家人通话记录',log?.text||'查看最近通话，轻点即可回拨',log?.time||'calls'],
-  [share?'家人发来了新照片':'家人时光','查看家人分享的照片和留言',share?.id||'album'],
-  ['本周健康报表','查看近 7 天的健康变化',day]
+ const scope=noticeScope(),now=Date.now()
+ // Anchor demo history once so a refresh never changes the arrival times.
+ const base=Number(localStorage.getItem(scope+':base'))||now
+ if(!localStorage.getItem(scope+':base'))localStorage.setItem(scope+':base',String(base))
+ const rows=[]
+ function add(i,title,desc,stamp,id,readByDefault=false,period=0){
+  const key=scope+':'+i+':'+id
+  const read=localStorage.getItem(key)==='1'||readByDefault
+  rows.push({i,title,desc,stamp,key,scope,token:'1',read,period})
+ }
+ const currentRows=[
+  [p?.alert||'安全告警记录','查看告警记录与处理入口',p?.alert||'none',47],
+  [task?task.name+'提醒':'今日智能提醒',task?'计划时间 '+task.time+'，点击查看提醒事项':'查看待确认和已确认事项',day+(task?.time||''),18],
+  ['家人通话记录',log?.text||'查看最近通话，轻点即可回拨',log?.time||'calls',6],
+  [share?'家人发来了新照片':'家人时光','查看家人分享的照片和留言',share?.id||'album',0],
+  ['本周健康报表','查看近 7 天的健康变化',day,93]
  ]
- return rows.map(([title,desc,id],i)=>{
-  const key=noticeScope()+':'+i,stamp=localStorage.getItem(key+':at')
-  const token=String(id)+'/'+(stamp||'')
-  return {title,desc,key,token,i,stamp:Number(stamp),read:localStorage.getItem(key)===token}
- }).sort((a,b)=>b.stamp-a.stamp||a.i-b.i)
+ currentRows.forEach(([title,desc,id,minutes],i)=>{
+  const key=scope+':'+i,token=String(id)
+  const prev=localStorage.getItem(key+':source')
+  if(prev!==token){
+   localStorage.setItem(key+':source',token)
+   localStorage.setItem(key+':time',String(prev===null?base-minutes*60000:now))
+  }
+  const legacy=localStorage.getItem(key+':at')
+  add(i,title,desc,Number(localStorage.getItem(key+':time')),'current:'+token,localStorage.getItem(key)===token+'/'+(legacy||''))
+ })
+ const samples=[
+  [1,1,20,30,'睡前提醒','查看晚间提醒安排'],
+  [3,1,19,15,'家人分享了晚餐照片','打开家人时光，看看大家的留言'],
+  [2,1,16,22,'未接视频通话','查看通话记录，给家人回个电话'],
+  [0,1,10,8,'紧急呼叫已结束','家人已接听本次呼叫'],
+  [1,1,8,0,'早餐提醒','查看日常提醒和完成情况'],
+  [0,2,18,45,'手表电量偏低','收到告警时电量为 15%'],
+  [2,2,15,10,'语音通话已结束','与家人通话 6 分钟'],
+  [3,2,9,35,'收到家人的新留言','打开家人时光查看分享'],
+  [3,3,18,16,'家人分享了出游照片','在家人时光中回看照片'],
+  [1,3,14,30,'午后活动提醒','查看已设置的活动提醒'],
+  [2,3,11,26,'未接语音通话','打开通话记录查看详情'],
+  [0,3,7,50,'手表连接已恢复','设备已重新连接到平板'],
+  ...[1,2,3].map(n=>[4,7*n,9,0,'健康周报已生成','查看该周的健康指标与变化',n])
+ ]
+ samples.forEach(([i,days,h,m,title,desc,period],index)=>{
+  const date=new Date(period?now:base)
+  date.setDate(date.getDate()-days)
+  date.setHours(h,m,0,0)
+  if(period){
+   const start=new Date(date)
+   start.setDate(date.getDate()-6)
+   const md=d=>(d.getMonth()+1)+'月'+d.getDate()+'日'
+   desc=md(start)+'至'+md(date)
+  }
+  add(i,title,desc,+date,'sample:'+index,index>=4,period)
+ })
+ for(const [i,stamp] of noticeDeliveries()){
+  const [title,desc]=currentRows[i]
+  add(i,title,desc,stamp,'delivery:'+stamp)
+ }
+ return rows.sort((a,b)=>b.stamp-a.stamp||a.i-b.i)
+}
+function noticeDeliveries(){
+ try{return JSON.parse(localStorage.getItem(noticeScope()+':deliveries')||'[]')}catch{return []}
+}
+function noticeDay(date,today){
+ const yesterday=new Date(today)
+ yesterday.setDate(today.getDate()-1)
+ if(date.toDateString()===today.toDateString())return '今天'
+ if(date.toDateString()===yesterday.toDateString())return '昨天'
+ return (date.getFullYear()===today.getFullYear()?'':date.getFullYear()+'年')+(date.getMonth()+1)+'月'+date.getDate()+'日'
 }
 function noticeButton(label,action,cls=''){
  const b=document.createElement('button')
@@ -67,30 +124,31 @@ function noticeDot(){
 }
 function markNotice(r){localStorage.setItem(r.key,r.token)}
 function noticeOpen(r,fromIdle=false){
- if(r.key!==noticeScope()+':'+r.i)return home()
+ if(r.scope!==noticeScope())return home()
  clearTimeout(noticeTimer)
  markNotice(r)
- const back=fromIdle?()=>home():()=>noticeCenter(noticeFilter)
+ const scroll=root.querySelector('.noticeFeed')?.scrollTop||0
+ const back=fromIdle?()=>home():()=>noticeCenter(noticeFilter,scroll)
  PhotoFrame.stop();close();noticeDot()
  switch(r.i){
   case 0:{
    const p=person()
-   if(!p?.alert)return alarms()
-   show('告警详情',()=>scope()+box(info(p.alert,p.name+' · '+current().name))+wide('健康监测',()=>health(p))+btn('联系家人',calls,'wide'),back)
+   if(!p)return alarms()
+   show('告警详情',()=>scope()+box(info(esc(r.title),esc(r.desc)+' · '+new Date(r.stamp).toLocaleString()))+wide('健康监测',()=>health(p))+btn('联系家人',calls,'wide'),back)
    break
   }
   case 1:go(65);break
   case 2:phoneBook17('通话记录',back);break
   case 3:{
    const share=PhotoFrame.latestShare()
-   if(share)PhotoFrame.openShare(share.id)
+   if(share&&!r.key.includes(':sample:'))PhotoFrame.openShare(share.id)
    else PhotoFrame.open()
    break
   }
-  case 4:openReport(back)
+  case 4:openReport(back,7,r.period)
  }
 }
-function noticeCenter(filter=-1){
+function noticeCenter(filter=-1,scroll=0){
  clearTimeout(noticeIdle)
  PhotoFrame.stop();close()
  noticeFilter=filter
@@ -102,7 +160,7 @@ function noticeCenter(filter=-1){
  const header=document.createElement('header')
  const back=noticeButton('返回上级',route)
  back.textContent='‹'
- const clear=noticeButton('全部已读',()=>{rows.forEach(markNotice);noticeDot();noticeCenter(filter)})
+ const clear=noticeButton('全部已读',()=>{rows.forEach(markNotice);noticeDot();noticeCenter(filter,feed.scrollTop)})
  clear.disabled=!unread
  header.append(back,'消息中心',clear)
  const sub=document.createElement('p')
@@ -114,17 +172,32 @@ function noticeCenter(filter=-1){
   nav.append(b)
  })
  el.append(header,sub,nav)
+ const feed=document.createElement('div'),today=new Date()
+ feed.className='noticeFeed'
+ el.append(feed)
+ let lastDay=''
  for(const r of rows){
   if(filter>=0&&r.i!==filter)continue
+  const date=new Date(r.stamp),day=noticeDay(date,today)
+  if(lastDay!==day){
+   const heading=document.createElement('h3')
+   heading.textContent=lastDay=day
+   feed.append(heading)
+  }
   const b=noticeButton('打开'+noticeTypes[r.i],()=>noticeOpen(r),'noticeRow type'+r.i+(r.read?'':' unread'))
-  b.innerHTML=noticeIcon(r.i)+'<span><small></small><strong></strong><span></span></span><i>›</i>'
-  b.querySelector('small').textContent=noticeTypes[r.i]+'　·　'+(r.read?'已读':'未读')
+  b.innerHTML=noticeIcon(r.i)+'<span><small><time></time></small><strong></strong><span></span></span><i>›</i>'
+  const time=b.querySelector('time')
+  time.dateTime=date.toISOString()
+  time.textContent=date.toTimeString().slice(0,5)
+  b.querySelector('small').prepend(noticeTypes[r.i]+' · '+(r.read?'已读':'未读'))
+  b.setAttribute('aria-description',day+' '+time.textContent+' '+r.title)
   b.querySelector('strong').textContent=r.title
   b.querySelector('span span').textContent=r.desc
-  el.append(b)
+  feed.append(b)
  }
  root.append(el)
- parent.describe(0,filter<0?'消息中心':noticeTypes[filter].replace(/消息$/,'')+'消息列表','按当前登录用户汇总五类服务通知。点击卡片直接进入对应服务，只将该条标为已读。全部已读会清除所有分类的红点，不删除消息。')
+ feed.scrollTop=scroll
+ parent.describe(0,filter<0?'消息中心':noticeTypes[filter].replace(/消息$/,'')+'消息列表','全部和各分类均按接收时间从新到旧排列，按日期分组。已读消息保留在原位置。点击卡片直接进入对应服务，只将该条标为已读。全部已读会清除所有分类的红点，不删除消息。')
  parent.scenario('进入屏保',window.previewStandby)
 }
 function noticeControls(){
@@ -175,7 +248,9 @@ if(noticeEnabled()){
  window.previewStandby=()=>{noticeScreen=null;noticePopup=null;PhotoFrame.standby()}
  window.previewNotice=(i=4)=>{
   if(!noticeScreen?.isConnected)return
-  localStorage.setItem(noticeScope()+':'+i+':at',String(Date.now()))
+  const events=noticeDeliveries()
+  events.unshift([i,Date.now()])
+  localStorage.setItem(noticeScope()+':deliveries',JSON.stringify(events.slice(0,100)))
   noticeDot();noticeBanner(i)
  }
  for(const event of ['pointerdown','keydown'])document.addEventListener(event,noticeReset,true)

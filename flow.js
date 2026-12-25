@@ -203,6 +203,7 @@ function navigateFlow(flow,index){
     else if(control.startsWith('.'))target=doc.querySelector(control)
     else if(control==='查看详情'&&doc.querySelector('.report17'))target=buttons.find(named)
     else if(current.id==='1.7'&&['查看数据','蓝牙连接'].includes(control))target=buttons.find(b=>named(b)&&b.closest('article')?.querySelector('[aria-label^=智能手表]'))||buttons.find(named)
+    else if(flow.group==='消息通知')target=buttons.find(named)
     else target=buttons.reverse().find(named)||[...document.querySelectorAll('#details .frameCommands button')].find(named)
     if(!target||target.getAttribute('aria-disabled')==='true'){
      drawFlow('请在当前页面操作「'+label+'」，部分步骤需要相应权限或已有记录。')
