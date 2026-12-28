@@ -119,26 +119,33 @@ for(const product of ['app','tablet']){
  const out=path.join('dist',product)
  fs.mkdirSync(out,{recursive:true})
  const serialize=value=>JSON.stringify(value).replaceAll('<','\\u003c')
- const shell=read('shell.html')
-  .replace('<script type="text/x-prototype">','<script>')
-  .replace('/* GUIDE_STYLE */',()=>basicStyle+'\n'+read('frame/guide.css')+'\n'+read('frame/presenter.css')+'\n'+read('frame/diagrams.css')+'\n'+read('frame/care.css')+'\n'+photoStyle+read('history.css'))
-  .replace('// FRAME_GUIDE',()=>read('walk15.js')+'\n'+read('history.js').replace('// WALK_CONTROLS',()=>read('walk-controls15.js'))+'\n'+basicPages+'\n'+photoViews+'\n'+read('frame/markers.js')+'\n'+read('frame/guide.js').replace('TOUR_DATA',()=>serialize(tour)).replace('// SCENES',()=>read('frame/scenes.js')+'\n'+read('frame/paths.js')+'\n'+read('frame/care.js')).replace('NARRATION_DATA',()=>read('frame/stories.json')))
-  .replace('// FAMILY_VIEWS',()=>familyViews)
+ const guideCode=basicPages+'\n'+photoViews+'\n'+read('frame/guide.js').replace('TOUR_DATA',()=>serialize(tour)).replace('// SCENES',()=>read('frame/scenes.js')+'\n'+read('frame/paths.js')+'\n'+read('frame/care.js')).replace('NARRATION_DATA',()=>read('frame/stories.json'))
   .replace('// FAMILY_GUIDE',()=>read(familyDir+'walk.js'))
   .replace('// DEMO_SAMPLES',()=>read('frame/samples.js'))
   .replace('// PRESENTER',()=>read('frame/presenter.js').replace('PRESENTER_LINES',()=>presenterLines))
   .replace('// FLOW_DIAGRAMS',()=>read('frame/diagrams.js').replace('DIAGRAM_DATA',()=>serialize(diagrams)))
+ const shell=read('shell.html')
+  .replace('<script type="text/x-prototype">','<script>')
+  .replace('/* GUIDE_STYLE */',()=>basicStyle+'\n'+read('frame/guide.css')+'\n'+read('frame/presenter.css')+'\n'+read('frame/diagrams.css')+'\n'+read('frame/care.css')+'\n'+photoStyle+read('history.css'))
+  .replace('// FRAME_GUIDE',()=>read('walk15.js')+'\n'+read('history.js').replace('// WALK_CONTROLS',()=>read('walk-controls15.js'))+'\n'+read('frame/markers.js')+'\n'+guideCode)
+  .replace('// FAMILY_VIEWS',()=>familyViews)
   .replace('<!--DOCK-->',()=>read('flow-dock.html').replaceAll('.walking',':is(.walking,.archive,.fullTour)')).replace('// FLOW_JS',()=>require('./flow-model.cjs').toString()+'\n'+read('flow.js')).replace('<!--SCAN_GUIDE-->',()=>read('scan-guide.html')).replace('// PAGE_GUIDE',()=>read('page-guide.js')).replace('<!--CLIENT_SWITCH-->',()=>switchBar(product))
  fs.writeFileSync(path.join(out,'index.html'),shell.replace('DATA_HERE',()=>serialize(data)))
  if(process.argv.includes('--pages')){
   const folder=path.join('docs',product,'assets')
   fs.mkdirSync(folder,{recursive:true})
+  // Web-only derivatives are keyed by source digest; changed art falls back to its original.
+  function webImage(buffer){
+   const key=createHash('sha256').update(buffer).digest('hex').slice(0,20)
+   const file=path.join('web-images',key+'.webp')
+   return fs.existsSync(file)?fs.readFileSync(file):buffer
+  }
   function externalize(value){
    if(Array.isArray(value))return value.map(externalize)
    if(typeof value!=='string')return value
    const match=/^data:(?:image|audio)\/([\w+.-]+);base64,(.+)$/.exec(value)
    if(!match)return value
-   const buffer=Buffer.from(match[2],'base64')
+   const buffer=webImage(Buffer.from(match[2],'base64'))
    const name=createHash('sha256').update(buffer).digest('hex').slice(0,20)+'.'+match[1].replace('mpeg','mp3').replace('jpeg','jpg').replace('svg+xml','svg')
    fs.writeFileSync(path.join(folder,name),buffer)
    return './assets/'+name
@@ -148,12 +155,18 @@ for(const product of ['app','tablet']){
   fs.mkdirSync(shared,{recursive:true})
   online.guide={}
   for(const [key,value] of Object.entries(guide)){
-   const content=Buffer.from(value.split(',')[1],'base64')
+   const content=webImage(Buffer.from(value.split(',')[1],'base64'))
    const suffix=value.startsWith('data:audio')?'mp3':value.split(';')[0].split('/')[1].replace('jpeg','jpg').replace('svg+xml','svg')
    const name=createHash('sha256').update(content).digest('hex').slice(0,20)+'.'+suffix
    fs.writeFileSync(path.join(shared,name),content)
    online.guide[key]='../frame/'+name
   }
+  // Share one immutable walkthrough between App and tablet. Keep offline HTML standalone.
+  const guideScript=familyViews+'\n'+guideCode.replace('const frameGuide=','frameGuide=')+'\n'
+  const file='walk-'+createHash('sha256').update(guideScript).digest('hex').slice(0,20)+'.js'
+  fs.writeFileSync(path.join(shared,file),guideScript)
+  online.walk='../frame/'+file
+  const webShell=shell.replace(guideCode,'let frameGuide={active:()=>false,leave(){}}').replace(familyViews,'')
   online.screens={...data.screens}
   for(const v of versions){
    const template=online.screens[v.id]
@@ -181,6 +194,7 @@ for(const product of ['app','tablet']){
     document.head.append(link)
    }
    const version=full?'1.6':Object.hasOwn(screens,id)?id:latest
+   if(version==='1.6')preload(${serialize(online.walk)},'script','high')
    preload(screens[version],'fetch','high')
    // Only predict the health art for the default route. Deep links may open a report.
    const images=new Set()
@@ -195,7 +209,7 @@ for(const product of ['app','tablet']){
    preload(${serialize(online.guide.presenter)},'image','low')
   })()
   </script>`
-  fs.writeFileSync(path.join('docs',product,'index.html'),shell.replace('<title>',()=>early+'<title>').replace('DATA_HERE',()=>serialize(online)))
+  fs.writeFileSync(path.join('docs',product,'index.html'),webShell.replace('<title>',()=>early+'<title>').replace('DATA_HERE',()=>serialize(online)))
  }
 }
 fs.cpSync('admin','dist/admin',{recursive:true})

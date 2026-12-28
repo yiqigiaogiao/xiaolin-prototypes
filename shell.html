@@ -165,6 +165,17 @@ function frameRehearsal(commands,receive,expand=false){
  if(expand)showCommands()
  return section
 }
+let guideRequest
+function ensureGuide(){
+ if(!guideRequest)guideRequest=new Promise((resolve,reject)=>{
+  const script=document.createElement('script')
+  script.src=data.walk
+  script.onload=()=>frameGuide.fromHash?resolve():reject(Error('讲解初始化失败'))
+  script.onerror=()=>{guideRequest=null;script.remove();reject(Error('讲解加载失败'))}
+  document.head.append(script)
+ })
+ return guideRequest
+}
 let generation=0
 // Share in-flight requests when several deep links select the same release.
 const loadingScreens=new Map()
@@ -268,6 +279,16 @@ async function render(){
   history.replaceState(null,'',location.hash.replace('#v1.7','#v1.5'))
  }
  current=fullMode?data.versions.find(v=>v.id==='1.6'):data.versions.find(v=>location.hash.split('/')[0]==='#v'+v.id)||latest
+ if(current.id==='1.6'&&data.walk){
+  const url=data.screens[current.id]
+  try{
+   await Promise.all([ensureGuide(),url.startsWith('./assets/')&&loadScreen(current.id,url)])
+  }catch{
+   if(token===generation)$('#details').textContent='家人时光加载失败，请点击版本重试。'
+   return
+  }
+  if(token!==generation)return
+ }
  historyGuide.reset()
  pageMarkers.reset('1.6')
  selectReleaseFlows()
@@ -288,6 +309,9 @@ async function render(){
   $('nav').innerHTML=data.versions.map(catalogItem).join('')
   alignCatalog()
  }
+ const map=$('#frameMap')
+ map.querySelector('.mapClose').onclick=()=>map.close()
+ map.onclick=e=>{if(e.target===map)map.close()}
  if($('#openFrameMap'))$('#openFrameMap').onclick=current.id==='1.6'?frameGuide.openMap:historyGuide.map
  describe(0,current.title,'选择页面中的功能继续，底部可查看可点区域。')
  const id=current.id
