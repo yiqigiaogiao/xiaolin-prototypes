@@ -193,6 +193,7 @@ const fullMode=new URLSearchParams(location.search).get('full')==='1'
 const demoPrefix=fullMode?'full:':''
 function hasGuide(){return Array.isArray(current.entries[data.product])}
 function catalogItem(v){
+ if(v.id==='1.8'&&!tabletFlow)return '<a href="#v1.8" '+(current===v?'aria-current="true"':'')+'><strong>V1.8</strong>无内容<br><time>'+v.date+'</time></a>'
  const entries=v.entries[data.product]
  const names=v===current&&v.id==='1.5'?(data.product==='tablet'?['音视频通话']:['音视频通话','健康监测','小林外设设备管理']):Array.isArray(entries)?entries:Object.keys(entries)
  const href=name=>(fullMode?location.pathname:'')+'#v'+v.id+'/'+encodeURIComponent(name)
@@ -217,7 +218,7 @@ function catalogItem(v){
   return '<section class="currentRelease">'+card+
    '<section><h3>本次更新</h3><p>'+v.overview+'</p></section>'+
    '<section><h3>各端变化</h3>'+changes('app','家人 App')+changes('tablet','小林平板')+'</section>'+
-   '<section><h3>特色功能</h3>'+(['1.7','1.8'].includes(v.id)?shortcuts:highlights)+'</section></section>'
+   '<section><h3>特色功能</h3>'+(['1.7','1.8','1.9'].includes(v.id)?shortcuts:highlights)+'</section></section>'
  }
 }
 function showEntry(win){
@@ -289,6 +290,8 @@ async function render(){
   }
   if(token!==generation)return
  }
+ document.body.classList.toggle('guardRelease',current.id==='1.9')
+ document.body.classList.toggle('emptyRelease',!tabletFlow&&current.id==='1.8')
  historyGuide.reset()
  pageMarkers.reset('1.6')
  selectReleaseFlows()
@@ -300,7 +303,7 @@ async function render(){
  if(fullMode){
   $('#share').textContent='复制全量体验链接'
  }
- for(const link of document.querySelectorAll('#xl-switch a[href]:not([data-to="admin"])'))link.hash=fullMode?'':'v'+(current.id==='1.8'?'1.7':current.id)
+ for(const link of document.querySelectorAll('#xl-switch a[href]:not([data-to="admin"])'))link.hash=fullMode?'':'v'+current.id
  $('#badge').textContent=document.title
  hideMenu();$('#dock').hidden=false;document.body.classList.add('guided')
  $('#product').textContent=nameOfProduct+' · 共 '+data.versions.length+' 个版本'
@@ -331,6 +334,12 @@ async function render(){
   if(token!==generation||frame.contentDocument.querySelector('main')?.dataset.render!==String(token))return
   frame.onload=null
   frame.contentDocument.addEventListener('pointerdown',hideMenu,true)
+  if(id==='1.8'&&!tabletFlow){
+   document.body.classList.remove('guided');$('#dock').hidden=true
+   $('#chapters').hidden=true
+   describe(0,'安卓 V1.8','无内容')
+   return
+  }
   if(!historyGuide.start(frame.contentWindow))showEntry(frame.contentWindow)
   alignCatalog()
   const url=new URL(location.href)
@@ -349,7 +358,7 @@ async function render(){
  if(!hasGuide())screen=screen.replace('page=n;', 'page=n;document.querySelector("main").dataset.board=n;')
  const start='<script>document.addEventListener("DOMContentLoaded",()=>frameElement.onload?.(),{once:true})<\/script>'
  // Only the V1.6 tablet shares its third home screen with the family photo walkthrough.
- const pics=tabletFlow&&['1.6','1.8'].includes(id)?{...data.pics,family69:[320,data.guide.TF]}:data.pics
+ const pics=tabletFlow&&['1.6','1.8','1.9'].includes(id)?{...data.pics,family69:[320,data.guide.TF]}:data.pics
  frame.srcdoc=screen.replace('<main','<style>body{background:transparent}</style><main data-render="'+token+'"').replace('</html>',start+'</html>').replace('ASSETS',()=>JSON.stringify(pics))
 }
 $('nav').onclick=e=>{const link=e.target.closest('a');if(link){dismiss();if(link.search===location.search&&link.hash===location.hash){e.preventDefault();render()}}}
@@ -361,8 +370,11 @@ $('nav').onclick=e=>{const link=e.target.closest('a');if(link){dismiss();if(link
 // FRAME_GUIDE
 function describe(step,title,tip){
  if(frameGuide.active())return
+ if(current.id==='1.9'){
+  if(title===pages[homeKey])tip='从首页打开「'+(tabletFlow?'健康管理':'健康监测')+'」，选择「手表健康看护」。'
+  else if(title==='健康管理'||title==='健康监测'||title.startsWith('健康监测 · '))tip='点击「手表健康看护」进入当前手表的看护设置。每位使用人的设置与记录独立保存。'
+ }
  const box=$('#details')
-
  if(current.id!=='1.6')historyGuide.note(title)
  box.replaceChildren()
  $('#flowActions').replaceChildren()

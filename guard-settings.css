@@ -1,0 +1,23 @@
+.g19Body .g19Settings{display:grid;gap:3cqw;color:#142b4a;font-size:4cqw;line-height:1.5}
+.g19Body .g19Settings *{box-sizing:border-box}
+.g19Body .g19Panel{padding:4cqw;background:white;border-radius:4cqw;box-shadow:0 1cqw 3cqw #29436308}
+.g19Body .g19Panel p{font-size:3.5cqw;color:#536d8e;margin:2cqw 0 0}
+.g19Body .g19Panel .g19Problem{color:#c43143}
+main .g19Body .g19Settings button{position:static;cursor:pointer;display:flex;justify-content:center;align-items:center;font:inherit;border:none;width:100%;min-height:11cqw;margin:0;padding:2cqw;border-radius:3cqw;color:#1468dd;background:#edf5ff;font-weight:600}
+main .g19Body .g19Settings button:disabled{opacity:.42;cursor:default}
+main .g19Body .g19Settings .g19Save{margin-top:4cqw}
+main .g19Body .g19Settings .g19Save,main .g19Body .g19Settings .g19Measure{background:#217aff;color:#fff;gap:2cqw;padding:3cqw}
+main .g19Body .g19Settings .g19Measure svg{width:5.25cqw;height:5.25cqw}
+main .g19Body .g19Settings:has(.g19Times) .g19Measure{background:#e1eeff;color:#1264d9}
+main .g19Body .g19Settings .g19Auto{justify-content:space-between;background:none;color:inherit;min-height:8cqw;padding:0}
+.g19Body .g19Auto span{background:#b6c5d9;width:13cqw;border-radius:10cqw;padding:.8cqw;display:flex}
+.g19Body .g19Auto span:before{content:"";width:6cqw;height:6cqw;background:#fff;border-radius:50%;box-shadow:0 .4cqw 1cqw #133a6b20}
+.g19Body .g19Auto[aria-checked=true] span{justify-content:flex-end;background:#25bc83}
+.g19Body .g19Heading,.g19Body .g19Times>div{display:flex;align-items:center;justify-content:space-between;gap:2cqw}
+.g19Body .g19Heading{padding-bottom:2.5cqw}
+.g19Body .g19Heading span{color:#176de5;font-size:3.65cqw}
+.g19Body .g19Times>div{min-height:14cqw;border-top:1px solid #e4edf8;padding:1.5cqw 0}
+.g19Body .g19Times span{flex:1}
+main .g19Body .g19Times input{position:static;font:inherit;font-weight:600;font-variant-numeric:tabular-nums;border:none;padding:1.5cqw 2.5cqw;border-radius:2.5cqw;background:#f0f6ff;color:#175bba;width:36cqw;text-align:center}
+main .g19Body .g19Settings .g19Times button{width:13cqw;color:#cf3c4b;background:none;font-size:3.6cqw;padding:0}
+main .g19Body .g19Settings .g19Add{margin-top:1.5cqw}

@@ -30,7 +30,7 @@ const switchBar=product=>read('switch.html').replace('ENDPOINT',product)
  .replace('// FULL_WALK',()=>fullWalk).replace('/* FULL_STYLE */',()=>read('full-walk.css'))
 if(new Set(releases.map(v=>v.id)).size!==releases.length) throw Error('重复版本号')
 for(const product of ['app','tablet']){
- const versions=releases.filter(v=>v.id!=='1.8'||product==='tablet')
+ const versions=releases
  const {nodes,name,svg}=require("./login-paths.cjs")(product)
  const data={product,loginSteps:nodes,loginName:name,flow:svg,versions,pics:JSON.parse(read(product+'/pictures.json')),screens:{}}
  if(product==='tablet'){
@@ -41,7 +41,11 @@ for(const product of ['app','tablet']){
  Object.assign(data.pics,JSON.parse(read(product+'/boards17.json')))
  for(const [key,img] of Object.entries(require('./watch-art.json')))data.pics['watch'+key]='data:image/webp;base64,'+img
  for(const release of versions){
-  const notice=release.id==='1.8'
+  if(product==='app'&&release.id==='1.8'){
+   data.screens[release.id]='<!doctype html><html lang="zh"><meta charset="utf-8"><main style="font:18px system-ui;color:#607590;display:grid;place-content:center;height:95vh">无内容</main></html>'
+   continue
+  }
+  const notice=['1.8','1.9'].includes(release.id)
   const v=notice?{...release,id:'1.6'}:release
   const revised=v.id==='1.5',frame=revised||v.id==='1.6'
   // Preserve the original frame embedded in the V1.5 call and health screens.
@@ -78,6 +82,15 @@ for(const product of ['app','tablet']){
     .replace('return {'+api+'}', 'return {'+api+',standby,latestShare:()=>liveInbox().rows[0]?.item,openShare:id=>detail(id,0,()=>open())}')
     .replace('function mount(n,b){\n parent.explainPage(n)',()=>read('notifications.js')+'\nfunction mount(n,b){\n parent.explainPage(n)\n if([73,74,273].includes(n))notificationHome(b)')
     .replace('if(item?.images[index]==null)index=0','if('+notifyWhen+')notificationStandby(screen);if(item?.images[index]==null)index=0')
+  }
+  if(release.id==='1.9'||release.id==='1.6'){
+   if(product==='app'&&release.id==='1.9')html=html.replace('if(basicPage)parent.mountBasicPages(',()=>basicPages+'\nif(basicPage)mountBasicPages(')
+   const gate=release.id==='1.9'?'true':'parent.fullModeEnabled?.()'
+   html=html.replace('</style>',()=>read('guard19.css')+read('guard-settings.css')+'</style>')
+    .replace('return {boardImage,careSwitch',()=> 'if('+gate+'){\n'+read('guard-rules.js')+'\n'+read('guard-settings.js')+'\n'+read('guard19.js')+'\n}\nreturn {boardImage,careSwitch')
+    .replace('if(!connected)syncMeasurement(p,s)','if(!connected){syncMeasurement(p,s);window.guard19?.reconnect(p,s)}')
+    .replace('list.append(header,row)','list.append(header,row);window.guard19?.entry(list,p,devices.find(isWatch))')
+    .replace("const dates=block('nav','watchDates')","if(!pad)window.guard19?.entry(el,p,s);const dates=block('nav','watchDates')")
   }
   data.screens[release.id]=frame?html.replace(/\r\n/g,'\n'):html
  }

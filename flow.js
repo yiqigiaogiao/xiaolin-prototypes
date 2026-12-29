@@ -1,4 +1,13 @@
-function currentNotificationRelease(){return current?.id==='1.8'||fullMode}
+function fullModeEnabled(){return fullMode}
+function currentNotificationRelease(){return ['1.8','1.9'].includes(current?.id)||fullMode}
+function showGuardStep(view,title,tip){
+ const f=flows.find(f=>f.guard&&f.nodes.some(n=>n.view===view))
+ if(!f)return
+ activeFlow=f;position=f.nodes.findIndex(n=>n.view===view)
+ const old=travel
+ travel=true
+ try{describe(0,title,tip);drawFlow(fullMode?'':tip)}finally{travel=old}
+}
 // The full tour also runs V1.6. Its family scenes must not trigger the timed V1.8 demo.
 function inFamilyFrameTour(){return fullMode&&activeFlow?.group==='电子相框'}
 function opensHealthScene(){return current.id==='1.7'}
@@ -58,6 +67,12 @@ function drawFlow(message){
  if(fullMode)fullWalk.native(activeFlow,position,message)
 }
 function followFlow(step,title){
+ if(!travel&&current.id==='1.9'){
+  if(title===pages[homeKey]||title===(tabletFlow?'健康管理':'健康监测')||title.startsWith('健康监测 · ')){
+   activeFlow=flows.find(f=>f.guard);position=title===pages[homeKey]?0:1;drawFlow()
+   return
+  }
+ }
  if(travel||!hasGuide()||(current.id==='1.5'&&activeFlow?.walk))return
  if(current.id==='1.7'){
   const items=current.features[data.product].map(name=>flows.find(f=>f.name===name))
@@ -131,6 +146,12 @@ function navigateFlow(flow,index){
  if(!flow?.nodes[index]||flow.contextOnly)return
  const win=$('iframe').contentWindow
  hideMenu();dismiss()
+ if(flow.guard){
+  const n=flow.nodes[index]
+  travel=true
+  try{win.guard19.open(n.view)}finally{travel=false}
+  return
+ }
  if(!hasGuide())return historyGuide.jump(flow,index)
  if(typeof win.visitStep!=='function')return
  if(flow===onboarding||flow===faceLogin||flow===phoneOnly){
@@ -223,6 +244,7 @@ function navigateFlow(flow,index){
 }
 
 function enterFeature(f){
+ if(f.guard)return navigateFlow(f,f.nodes[0].view==='home'?2:0)
  if(current.id==='1.6'&&f.group==='电子相框'&&frameGuide.enter(f.name))return
    let at=f.nodes.findIndex(n=>n.label===f.name||n.label===f.name.replace(' SOS',''))
    if(at<0&&f.group!=='硬件绑定')at=f.nodes.findIndex((n,i)=>i>0&&!['11','74','273','63','52','83','77'].includes(n.key)&&f.name.includes(n.label))
@@ -266,7 +288,7 @@ function selectReleaseFlows(){
   f.originalHint??=f.hint
   f.hint=f.originalHint
   if(tabletFlow&&f.group==='硬件绑定')f.hint='在平板搜索附近的设备，核对编号后确认配对。'
-  if(['1.4','1.6','1.7','1.8'].includes(current.id)&&tabletFlow&&f.name==='添加并连接硬件'){
+  if(['1.4','1.6','1.7','1.8','1.9'].includes(current.id)&&tabletFlow&&f.name==='添加并连接硬件'){
    f.nodes=[...flows.find(x=>x.name==='健康管理').nodes,
     {key:'蓝牙添加',label:'蓝牙添加',control:'＋ 添加设备'},
     {key:'设备分类',label:'设备分类',control:'pair:menu'},
@@ -274,7 +296,7 @@ function selectReleaseFlows(){
     {key:'添加成功',label:'添加成功',control:'pair:success'}]
    f.hint='选择分类并搜索蓝牙设备，未找到时可重新搜索。确认添加后点完成返回健康管理。'
   }
-  if(['1.4','1.6','1.7','1.8'].includes(current.id)&&tabletFlow&&['健康监测','健康数据与同步','设备管理','解绑设备','连接已绑定设备'].includes(f.name)){
+  if(['1.4','1.6','1.7','1.8','1.9'].includes(current.id)&&tabletFlow&&['健康监测','健康数据与同步','设备管理','解绑设备','连接已绑定设备'].includes(f.name)){
    f.nodes=flows.find(item=>item.name==='健康管理').nodes.slice()
    if(['健康监测','健康数据与同步'].includes(f.name))f.nodes.push({key:'健康监测',label:'健康监测',control:'查看数据'})
    if(['设备管理','解绑设备'].includes(f.name)){

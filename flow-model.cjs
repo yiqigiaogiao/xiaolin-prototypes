@@ -215,5 +215,17 @@ flow(tabletFlow?'平板首页':'首页',homeKey)
 if(tabletFlow)flow('首页分页','73>74>273')
 else flow('首页服务','10>11')
 const homeFlow=flows.find(f=>f.name===pages[homeKey])
+// Keep historical route indices stable for full-tour links.
+group='AI 手表健康看护'
+function guard(name,hint,...steps){
+ flows.push({name,group,hint,guard:true,nodes:steps.map(([view,label])=>({key:'guard-'+view,view,label}))})
+}
+const hub=['hub','手表健康看护']
+guard('手表健康看护','选中绑定手表的用户，从健康页面进入看护设置。',['home',tabletFlow?'平板首页':'安卓首页'],['health',tabletFlow?'健康管理':'健康监测'],hub)
+guard('动态血压监测','开启定时监测后可增减时间。手动测量可独立使用。',['pressure','血压检测设置'],['before','提前两分钟'],['result','测量结果'])
+guard('体征异常告警','任一指标超限，机器人语音、手表震动与家人推送同步触发。',['alert',tabletFlow?'语音与震动':'异常推送'],['inbox','看护记录'])
+guard('佩戴异常提醒','一小时无有效数据后提醒。确认时再次检查佩戴和数据同步。',['wear',tabletFlow?'未佩戴弹窗':'佩戴提醒'],['recovered','恢复同步'])
+guard('夜间睡眠时段','睡眠时段暂停佩戴提醒，保留基础体征监测。',['sleep','设置睡眠时段'])
+guard('外出模式','外出时暂停佩戴和失联提醒，蓝牙重连自动关闭外出模式。',['away','开启外出模式'],['return','蓝牙重连'])
 return {flows,homeKey,homeFlow,onboarding,faceLogin,phoneOnly}
 }

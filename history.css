@@ -29,3 +29,8 @@
 .archive #frameMap .historyChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:16px 0}
 .archive #frameMap .historyChoices .mapPage::before,.archive #frameMap .historyChoices .mapPage::after,.archive #frameMap.historyPick .mapTip{display:none}
 @media(max-width:760px){.archive #frameMap .historyChoices .mapPage{display:grid;gap:0}}
+
+body.emptyRelease #dock,body.emptyRelease .historyPM,body.emptyRelease #noteToggle{display:none!important}
+body.guardRelease .historyPM small{white-space:nowrap;font-size:11px}
+body.guardRelease .historyPM img{width:50px;height:60px}
+body.guardRelease .historyPM{gap:4px}

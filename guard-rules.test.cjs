@@ -1,0 +1,96 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const {initial,quiet,reduce}=require('./guard-rules.js')
+const at=(h,m=0,d=20)=>new Date(2026,11,d,h,m).getTime()
+function scenario(){
+ let s=initial()
+ return (type,value,now=at(9))=>s=reduce(s,{type,value},now)
+}
+
+test('关闭看护清除外出和待播报状态，保留计划，不产生新事件',()=>{
+ const act=scenario()
+ act('bp',true)
+ act('missing')
+ act('away',true)
+ const off=act('enable',false)
+ assert.equal(off.wear,null)
+ assert.equal(off.away,false)
+ for(const type of ['missing','away','alert','manual','tick','ignore','reconnect']){
+  assert.deepEqual(act(type,true,at(12)),off)
+ }
+ assert.equal(act('enable',true).bp,true)
+})
+
+test('手表连续一小时无有效数据，五分钟后第二次播报，恢复清除',()=>{
+ const act=scenario()
+ act('sample')
+ assert.equal(act('tick',null,at(9,59)).wear,null)
+ const first=act('tick',null,at(10))
+ assert.equal(first.wear.count,1)
+ assert.equal(first.events[0].text,'手表未佩戴/设备离线/电量不足，请确认用户状态')
+ assert.equal(act('tick',null,at(10,4)).wear.count,1)
+ assert.equal(act('tick',null,at(10,5)).wear.count,2)
+ assert.equal(first.wear.count,1)
+ const late=act('tick',null,at(10,10))
+ assert.equal(late.wear.count,2)
+ assert.equal(late.events.length,1)
+ assert.equal(act('recover',null,at(10,11)).wear,null)
+ assert.equal(act('tick',null,at(10,15)).wear,null)
+})
+
+test('一次故障只推一次，滚动一小时内最多三个独立提醒',()=>{
+ const act=scenario()
+ for(let i=0;i<4;i++){
+  const s=act('missing','设备离线',at(9,i))
+  assert.equal(s.events.length,Math.min(i+1,3))
+  assert.equal(s.events[0].text,'设备离线，请确认用户状态')
+  assert.equal(act('missing','设备离线',at(9,i)).events.length,s.events.length)
+  act('sample',null,at(9,i))
+ }
+ assert.equal(act('missing','电量不足',at(10)).events.length,4)
+})
+
+test('忽略仅当日有效，次日夜间结束后再判定',()=>{
+ const act=scenario()
+ act('missing')
+ assert.equal(act('ignore').ignored,'2026-12-20')
+ assert.equal(act('missing','信号中断',at(13)).wear,null)
+ assert.equal(act('alert','心率异常',at(14)).events[0].kind,'alert')
+ const next=act('tick',null,at(5,59,21))
+ assert.equal(next.ignored,'')
+ assert.equal(next.wear,null)
+ assert.equal(act('tick',null,at(6,0,21)).wear.count,1)
+})
+
+test('夜间和外出只阻止佩戴异常，蓝牙重连后只通知家人一次',()=>{
+ const act=scenario()
+ assert.equal(quiet(initial(),at(21,59)),false)
+ assert.equal(quiet(initial(),at(22)),true)
+ assert.equal(quiet(initial(),at(6)),false)
+ assert.equal(act('missing','设备离线',at(23)).wear,null)
+ assert.equal(act('away',true,at(23)).events[0].text,'老人开启了外出模式，请留意')
+ act('away',true,at(23))
+ assert.equal(act('missing','设备离线',at(8,0,21)).wear,null)
+ assert.equal(act('alert','血氧 90%',at(8,1,21)).events[0].text,'血氧 90%')
+ assert.equal(act('reconnect',null,at(9,0,21)).events[0].text,'老人手表已连接，关闭外出模式')
+ const s=act('reconnect',null,at(9,1,21))
+ assert.equal(s.away,false)
+ assert.deepEqual(s.events.map(e=>e.kind),['return','alert','away'])
+})
+
+test('动态血压默认关闭，手动独立；自定义计划去重，提前两分钟提醒，夜间暂停',()=>{
+ const act=scenario()
+ assert.equal(act('tick',null,at(8)).events.length,0)
+ assert.equal(act('manual').events[0].kind,'result')
+ act('bp',true)
+ assert.deepEqual(act('times',['10:00','10:00']).times,['08:00','12:00','18:00'])
+ assert.deepEqual(act('times',['18:00','11:00']).times,['11:00','18:00'])
+ act('tick',null,at(10,58))
+ act('tick',null,at(10,58))
+ act('tick',null,at(11))
+ act('tick',null,at(11))
+ act('sleep',['17:30','19:30'])
+ act('tick',null,at(17,58))
+ const s=act('tick',null,at(18))
+ assert.deepEqual(s.events.map(e=>e.kind),['result','bp','result'])
+})

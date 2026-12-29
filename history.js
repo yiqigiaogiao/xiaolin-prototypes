@@ -98,6 +98,14 @@ const historyGuide=(()=>{
     if(entry)list.push(entry)
    }
   }
+  if(current.id==='1.9'){
+   pm.append(scope15)
+   scope15.onchange=silence
+   list=flows.filter(f=>f.guard)
+   const f=list.find(x=>encodeURIComponent(x.name)===encoded)||list[0]
+   navigateFlow(f,f.nodes[index]?Number(index):entryStep(f))
+   return true
+  }
   if(current.id==='1.8'){
    list=current.features[data.product].map(name=>flows.find(f=>f.group==='消息通知'&&f.name===name))
    const f=list.find(x=>encodeURIComponent(x.name)===encoded)||list[0]
@@ -166,6 +174,7 @@ const historyGuide=(()=>{
  }
  // Direct links show the selected feature. Sequential playback skips shared entry screens.
  function entryStep(f){
+  if(f.guard)return f.nodes[0].view==='home'?2:0
   if(current.id==='1.8')return f.name==='消息中心'?1:2
   if(current.id==='1.7'||f.walk)return start17(f)
   return f.nodes.length-1
@@ -218,7 +227,7 @@ const historyGuide=(()=>{
    if(row.childElementCount)box.append(make('h3',current.id==='1.8'?'V1.8 本次更新 · 消息通知':g),row)
   }
  }
- function note(t){title=t;refresh()}
+ function note(t){if(activeFlow?.guard&&!playing15&&talking)silence();title=t;refresh()}
  function refresh(){
   if(!doc)return
   cancelAnimationFrame(tick)
@@ -227,7 +236,7 @@ const historyGuide=(()=>{
  function update(){
   const f=activeFlow,n=f?.nodes[position]
   if(!doc||!n)return
-  if(!f.walk&&current.id!=='1.7')silence()
+  if(!f.guard&&!f.walk&&current.id!=='1.7')silence()
   const scenes=$('#chapters')
   scenes.hidden=false
   const siblings=releaseItems().filter(x=>x.group===f.group)
@@ -252,6 +261,21 @@ const historyGuide=(()=>{
   const next=f.name==='屏保通知'&&position===2?'点击通知进入对应服务，关闭则继续屏保。':options?options.map(([label,to])=>label+' → '+(typeof to==='string'?to:to.flow.nodes[to.i].label)).join('；'):f.nodes[position+1]?.label
   const route=make('div','','historyRoute')
   route.append(make('b','入口　'),f.nodes[position-1]?.label||n.label,make('br'),make('b','去向　'),next||(routeInfo?.next?'下一场景 · '+routeInfo.next.name:routeInfo?'本版体验完成':'本场景结束'))
+  if(f.guard){
+   const area=root.querySelector('.g19Mask')||root
+   const rows=[...area.querySelectorAll('[data-note]')].filter(a=>a.getBoundingClientRect().width).map(anchor=>{
+    const [label,rule]=anchor.dataset.note.split('|')
+    return {anchor,label,rule}
+   })
+   if(n.view==='home'){
+    const label=tabletFlow?'健康管理':'健康监测'
+    const anchor=root.querySelector('[aria-label="'+label+'"],[title="'+label+'"]')
+    if(anchor)rows.push({anchor,label,rule:'从首页进入'+label+'，选择手表健康看护。'})
+   }
+   pageMarkers.bind(root,rows)
+   detail.append(route)
+   return
+  }
   const panel=[...root.querySelectorAll('[role=dialog],#panel,[data-login-step],.artboard,#frame16,.noticeBanner')].filter(x=>x.getBoundingClientRect().width).at(-1)||root
   const rows=[]
   const focus15=f.walk&&target15(f.nodes[position+1]?.control)
@@ -283,14 +307,14 @@ const historyGuide=(()=>{
   voice.onend=()=>{
    if(voice15!==voice)return
    const scope=scope15.selectedIndex
-   if(!scope||!activeFlow?.walk&&current.id!=='1.7')return silence()
+   if(!scope||!activeFlow?.walk&&!activeFlow?.guard&&current.id!=='1.7')return silence()
    let f=activeFlow,i=position+1
    if(i>=f.nodes.length){
     f=list[list.findIndex(x=>x.name===f.name)+1];i=current.id==='1.7'&&f?start17(f):0
     if(!f||scope===1||scope===2&&f.group!==activeFlow.group)return silence()
    }
    playing15=true
-   try{current.id==='1.7'?navigateFlow(f,i):walk(f,i)}finally{playing15=false}
+   try{current.id==='1.7'||f.guard?navigateFlow(f,i):walk(f,i)}finally{playing15=false}
    if(activeFlow!==f||position!==i)return fallback()
    talking=false
    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(voice15===voice)play()}))
@@ -380,6 +404,18 @@ const historyGuide=(()=>{
  // The guided demo can visit mutually exclusive states. Select the corresponding
  // controls by name, keeping their original indices for previews and narration.
  function businessRows(f){
+  if(f.guard){
+   const [a,b,c]=f.nodes.map((_,i)=>({flow:f,i}))
+   const home={flow:list[0],i:2}
+   switch(f.nodes[0].view){
+    case 'home':return [[[a,b,c],['开启','持续监测心率、呼吸频率和血氧'],['关闭','停止监测与所有提醒']]]
+    case 'pressure':return [[[home,a],['开启计划',b,c],['手动测量',c],['取消修改','保留原计划']]]
+    case 'alert':return [[[home],['任一指标超限',a,'平板语音、手表震动、家人收到数值',b],['未超限','继续同步']]]
+    case 'wear':return [[['连续 1 小时无有效数据'],['白天且未暂停',a,'家人收到一次提醒'],['夜间、外出或已忽略','不提醒']],[[a],['数据恢复',b],['确认但未恢复','保留弹窗，5 分钟后再播报一次'],['忽略今日提醒','次日重新判定']]]
+    case 'sleep':return [[[home,a],['睡眠时段内','保留基础体征监测，暂停佩戴提醒'],['时段结束','重新按当天规则判定']]]
+    case 'away':return [[[home],['手动或语音开启',a,'家人收到外出消息']],[[a],['蓝牙重连',b,'通知家人，沿用今日提醒设置'],['手动关闭','恢复今日规则']]]
+   }
+  }
   const {name,nodes}=f
   const at=(control,label)=>{
    const i=nodes.findIndex(n=>n.control===control||n.key===control)
