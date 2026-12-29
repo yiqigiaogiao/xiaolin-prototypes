@@ -149,7 +149,7 @@ function navigateFlow(flow,index){
  if(flow.guard){
   const n=flow.nodes[index]
   travel=true
-  try{win.guard19.open(n.view)}finally{travel=false}
+  try{win.guard19.walk(n)}finally{travel=false}
   return
  }
  if(!hasGuide())return historyGuide.jump(flow,index)
@@ -244,7 +244,7 @@ function navigateFlow(flow,index){
 }
 
 function enterFeature(f){
- if(f.guard)return navigateFlow(f,f.nodes[0].view==='home'?2:0)
+ if(f.guard)return navigateFlow(f,0)
  if(current.id==='1.6'&&f.group==='电子相框'&&frameGuide.enter(f.name))return
    let at=f.nodes.findIndex(n=>n.label===f.name||n.label===f.name.replace(' SOS',''))
    if(at<0&&f.group!=='硬件绑定')at=f.nodes.findIndex((n,i)=>i>0&&!['11','74','273','63','52','83','77'].includes(n.key)&&f.name.includes(n.label))

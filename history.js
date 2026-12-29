@@ -174,7 +174,7 @@ const historyGuide=(()=>{
  }
  // Direct links show the selected feature. Sequential playback skips shared entry screens.
  function entryStep(f){
-  if(f.guard)return f.nodes[0].view==='home'?2:0
+  if(f.guard)return 0
   if(current.id==='1.8')return f.name==='消息中心'?1:2
   if(current.id==='1.7'||f.walk)return start17(f)
   return f.nodes.length-1
@@ -247,7 +247,10 @@ const historyGuide=(()=>{
   $('#flowTitle').textContent=f.group||f.name
   const progress=$('#releaseProgress')
   progress.hidden=!routeInfo
-  if(routeInfo)progress.textContent='本版场景 '+(routeInfo.index+1)+' / '+routeInfo.total
+  if(f.guard&&routeInfo){
+   const count=items=>items.reduce((sum,item)=>sum+item.nodes.length,0)
+   progress.textContent='本版 '+(count(list.slice(0,routeInfo.index))+position+1)+' / '+count(list)+' 步'
+  }else if(routeInfo)progress.textContent='本版场景 '+(routeInfo.index+1)+' / '+routeInfo.total
   if(list.includes(f)&&!f.contextOnly)history.replaceState(null,'','#v'+current.id+'/'+encodeURIComponent(f.name)+'/'+position+(f.walk?'/walk':''))
   const detail=$('#details')
   detail.querySelectorAll('.historyMeta,.historyRoute').forEach(x=>x.remove())
@@ -260,7 +263,7 @@ const historyGuide=(()=>{
   const options=decisions(f).find(([i])=>i===position)?.[1]
   const next=f.name==='屏保通知'&&position===2?'点击通知进入对应服务，关闭则继续屏保。':options?options.map(([label,to])=>label+' → '+(typeof to==='string'?to:to.flow.nodes[to.i].label)).join('；'):f.nodes[position+1]?.label
   const route=make('div','','historyRoute')
-  route.append(make('b','入口　'),f.nodes[position-1]?.label||n.label,make('br'),make('b','去向　'),next||(routeInfo?.next?'下一场景 · '+routeInfo.next.name:routeInfo?'本版体验完成':'本场景结束'))
+  route.append(make('b',f.guard?'当前角色　':'入口　'),f.guard?(tabletFlow?'手表佩戴者 · 平板':'监护人 · 安卓 App'):f.nodes[position-1]?.label||n.label,make('br'),make('b',f.guard?'下步演示　':'去向　'),next||(routeInfo?.next?'下一场景 · '+routeInfo.next.name:routeInfo?'本版体验完成':'本场景结束'))
   if(f.guard){
    const area=root.querySelector('.g19Mask')||root
    const rows=[...area.querySelectorAll('[data-note]')].filter(a=>a.getBoundingClientRect().width).map(anchor=>{
@@ -405,15 +408,25 @@ const historyGuide=(()=>{
  // controls by name, keeping their original indices for previews and narration.
  function businessRows(f){
   if(f.guard){
-   const [a,b,c]=f.nodes.map((_,i)=>({flow:f,i}))
+   const steps=Object.fromEntries(f.nodes.map(({view},i)=>[view,{flow:f,i}]))
    const home={flow:list[0],i:2}
+   const g=steps
    switch(f.nodes[0].view){
-    case 'home':return [[[a,b,c],['开启','持续监测心率、呼吸频率和血氧'],['关闭','停止监测与所有提醒']]]
-    case 'pressure':return [[[home,a],['开启计划',b,c],['手动测量',c],['取消修改','保留原计划']]]
-    case 'alert':return [[[home],['任一指标超限',a,'平板语音、手表震动、家人收到数值',b],['未超限','继续同步']]]
-    case 'wear':return [[['连续 1 小时无有效数据'],['白天且未暂停',a,'家人收到一次提醒'],['夜间、外出或已忽略','不提醒']],[[a],['数据恢复',b],['确认但未恢复','保留弹窗，5 分钟后再播报一次'],['忽略今日提醒','次日重新判定']]]
-    case 'sleep':return [[[home,a],['睡眠时段内','保留基础体征监测，暂停佩戴提醒'],['时段结束','重新按当天规则判定']]]
-    case 'away':return [[[home],['手动或语音开启',a,'家人收到外出消息']],[[a],['蓝牙重连',b,'通知家人，沿用今日提醒设置'],['手动关闭','恢复今日规则']]]
+    case 'home':return [[[g.home,g.health,g.hub],['关闭',g.disabled],['开启',g.enabled]]]
+    case 'pressure':return [
+     [[home,g.pressure],['立即测量',g.manual,g.manualResult],['开启定时',g.scheduled],['取消','保留原计划']],
+     [[g.scheduled],['重复时间',g.duplicate,g.edited],['有效时间',g.edited]],
+     [[g.edited,g.saved],['到达测量前两分钟',g.before,g.autoMeasure,g.result],['睡眠时段','跳过此次定时测量']]]
+    case 'alert':return [[[home],...[g.alert,g.respiration,g.oxygen,g.hypertension].map(step=>['独立超限',step,g.inbox])]]
+    case 'wear':return tabletFlow?[
+     [['持续一小时无有效数据'],['允许提醒',g.wear],['夜间、外出或已忽略','暂停佩戴提醒']],
+     [[g.wear],['数据恢复',g.recovered],['确认未恢复',g.retry,g.second],['忽略今日',g.ignored]],
+     [[g.again],['选择忽略',g.ignored,g.tomorrow],['恢复同步',g.recovered]]
+    ]:[[['连续一小时无有效数据'],...f.nodes.map(n=>[n.label,g[n.view],'通知家人确认状态'])]]
+    case 'sleep':return [[[home,g.sleep],['保存新时段',g.sleepEdit,g.night,g.morning],['取消','保留原睡眠时段']]]
+    case 'away':return [
+     [[home],['手动开启',g.awayOn], [tabletFlow?'语音开启':'老人开启',g.away]],
+     [[g.awayOn],['手动关闭',g.awayOff],['蓝牙重连',g.return,g.finish]]]
    }
   }
   const {name,nodes}=f

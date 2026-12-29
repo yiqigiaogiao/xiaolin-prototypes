@@ -86,8 +86,8 @@ for(const product of ['app','tablet']){
   if(release.id==='1.9'||release.id==='1.6'){
    if(product==='app'&&release.id==='1.9')html=html.replace('if(basicPage)parent.mountBasicPages(',()=>basicPages+'\nif(basicPage)mountBasicPages(')
    const gate=release.id==='1.9'?'true':'parent.fullModeEnabled?.()'
-   html=html.replace('</style>',()=>read('guard19.css')+read('guard-settings.css')+'</style>')
-    .replace('return {boardImage,careSwitch',()=> 'if('+gate+'){\n'+read('guard-rules.js')+'\n'+read('guard-settings.js')+'\n'+read('guard19.js')+'\n}\nreturn {boardImage,careSwitch')
+   html=html.replace('</style>',()=>read('guard19.css')+(product==='tablet'?read('guard-settings.css'):'')+'</style>')
+    .replace('return {boardImage,careSwitch',()=> 'if('+gate+'){\n'+read('guard-rules.js')+'\n'+(product==='tablet'?read('guard-settings.js'):'')+'\n'+read('guard19.js')+'\n}\nreturn {boardImage,careSwitch')
     .replace('if(!connected)syncMeasurement(p,s)','if(!connected){syncMeasurement(p,s);window.guard19?.reconnect(p,s)}')
     .replace('list.append(header,row)','list.append(header,row);window.guard19?.entry(list,p,devices.find(isWatch))')
     .replace("const dates=block('nav','watchDates')","if(!pad)window.guard19?.entry(el,p,s);const dates=block('nav','watchDates')")

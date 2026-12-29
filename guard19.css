@@ -53,3 +53,4 @@ main .watchView.watchPaper button.g19Entry{position:absolute;top:12.9cqw;left:11
 main .watchView.watchPaper button.g19Entry:after{display:none}
 main .artboard.g19Locked{overflow:hidden}
 main button.g19Banner{position:absolute;inset:4cqw 3cqw auto;z-index:90;width:94cqw;height:auto;text-align:left;background:white;color:#1e4277;padding:4cqw;border:0;border-radius:4cqw;box-shadow:0 2cqw 7cqw #18346433;font:600 4cqw/1.5 sans-serif}
+.g19 .g19Status{padding:2.6cqw 3.5cqw;margin-bottom:3cqw;background:#e4f8f1;color:#066952;border-radius:3cqw;font-size:3.8cqw;font-weight:600}

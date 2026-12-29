@@ -218,14 +218,51 @@ const homeFlow=flows.find(f=>f.name===pages[homeKey])
 // Keep historical route indices stable for full-tour links.
 group='AI 手表健康看护'
 function guard(name,hint,...steps){
- flows.push({name,group,hint,guard:true,nodes:steps.map(([view,label])=>({key:'guard-'+view,view,label}))})
+ flows.push({name,group,hint,guard:true,nodes:steps.map(([view,label,tip,screen=view])=>({key:'guard-'+view,view,label,tip,screen}))})
 }
-const hub=['hub','手表健康看护']
-guard('手表健康看护','选中绑定手表的用户，从健康页面进入看护设置。',['home',tabletFlow?'平板首页':'安卓首页'],['health',tabletFlow?'健康管理':'健康监测'],hub)
-guard('动态血压监测','开启定时监测后可增减时间。手动测量可独立使用。',['pressure','血压检测设置'],['before','提前两分钟'],['result','测量结果'])
-guard('体征异常告警','任一指标超限，机器人语音、手表震动与家人推送同步触发。',['alert',tabletFlow?'语音与震动':'异常推送'],['inbox','看护记录'])
-guard('佩戴异常提醒','一小时无有效数据后提醒。确认时再次检查佩戴和数据同步。',['wear',tabletFlow?'未佩戴弹窗':'佩戴提醒'],['recovered','恢复同步'])
-guard('夜间睡眠时段','睡眠时段暂停佩戴提醒，保留基础体征监测。',['sleep','设置睡眠时段'])
-guard('外出模式','外出时暂停佩戴和失联提醒，蓝牙重连自动关闭外出模式。',['away','开启外出模式'],['return','蓝牙重连'])
+guard('手表健康看护','从首页进入当前手表，查看开关和基础体征。',
+ ['home',tabletFlow?'平板首页':'安卓首页'],['health',tabletFlow?'健康管理':'健康监测'],['hub','看护设置'],
+ ['disabled','关闭看护','关闭后停止监测和全部提醒，外出模式随之隐藏。','hub'],
+ ['enabled',tabletFlow?'语音开启看护':'重新开启',tabletFlow?'老人说“小林，开启手表健康看护”。看护恢复，外出模式默认关闭。':'监护人重新开启看护，查看心率、呼吸频率与血氧。','hub'])
+if(tabletFlow)guard('动态血压监测','在平板单独设置血压测量。',
+ ['pressure','血压检测设置','定时测量默认关闭。您也可以随时点击立即测量血压。'],
+ ['manual','手动测量','老人点击立即测量血压，本次测量不改变定时计划。','measuring'],
+ ['manualResult','手动结果','本次测量已完成。返回血压检测设置后，可另外开启定时测量。','result'],
+ ['scheduled','开启定时','开启动态血压监测，默认每天 08:00、12:00 和 18:00 各测一次。','pressure'],
+ ['duplicate','添加时间','新增第四次测量。若时间重复，保存按钮不可用。','pressure'],
+ ['edited','调整次数与时间','把重复的时间改为 15:00，检查每天四次的计划。','pressure'],
+ ['saved','保存计划','保存后返回看护页，血压检测设置显示每天四次。','hub'],
+ ['before','提前两分钟','07:58 小林语音提醒，准备进行 08:00 的测量。'],
+ ['autoMeasure','定时测量','08:00 手表自动开始测量，无需手动操作。','measuring'],
+ ['result','定时结果','测量结果同步到机器人本地和云端。若血压超限，立即触发异常告警。'])
+guard('体征异常告警','四种独立超限示例，任一项异常即可触发。',
+ ...['心率','呼吸频率','血氧','血压'].map((metric,i)=>[['alert','respiration','oxygen','hypertension'][i],metric+'异常',
+  metric+'超出阈值。'+(tabletFlow?'机器人立即播报，手表同时震动，监护人收到指标和数值。':'监护人立即收到异常指标和数值。请及时确认家人状态。'),'alert']),
+ ['inbox','查看记录','按接收时间从新到旧查看四条独立告警。'])
+if(tabletFlow){
+ guard('佩戴异常提醒','持续一小时无有效数据才提醒。确认、恢复与忽略分别演示。',
+  ['wear','首次提醒','连续一小时没有有效数据，平板弹窗并首次播报，家人收到一次提醒。'],
+  ['retry','确认未恢复','点击「我已佩戴」后复查，尚无有效数据时保留弹窗。','wear'],
+  ['second','五分钟后','仍无数据，小林第二次语音提醒。家人不会重复收到同一条消息。','wear'],
+  ['recovered','恢复同步','重新佩戴且数据同步正常，弹窗自动消失。','hub'],
+  ['again','再次中断','另一种情况，设备离线一小时，老人可选择忽略今日提醒。','wear'],
+  ['ignored','忽略今日','当天不再弹出佩戴提醒。体征超限仍立即告警。','hub'],
+  ['tomorrow','次日重判','次日睡眠时段结束，仍连续一小时没有体征，重新提醒。','wear'])
+ guard('夜间睡眠时段','老人可在平板调整夜间时段。',
+  ['sleep','默认时段','默认从 22:00 到次日 06:00。'],
+  ['sleepEdit','调整时段','将睡眠时段调整为 23:00 至次日 07:00。','sleep'],
+  ['night','夜间静默','设置已保存。夜间暂停佩戴提醒和定时血压测量，保持基础体征监测。','hub'],
+  ['morning','次日恢复','07:00 睡眠时段结束，按当天规则恢复看护。','hub'])
+}else{
+ guard('佩戴异常提醒','以下为不同原因导致一小时无有效体征的独立推送示例。',
+  ...['手表未佩戴','设备离线','电量不足','信号中断'].map((reason,i)=>[['wear','offline','low','signal'][i],reason,
+   reason+'导致连续一小时没有有效体征。家人收到一次提醒，请确认老人状态。','wear']))
+}
+guard('外出模式','临时暂停佩戴、失联提醒。蓝牙重连后自动恢复。',
+ ['awayOn','手动开启','打开外出模式，暂停佩戴和失联提醒。基础体征超限仍告警。','hub'],
+ ['awayOff','手动关闭','手动关闭外出模式，恢复当天的提醒规则。','hub'],
+ ['away',tabletFlow?'语音开启':'收到外出消息',tabletFlow?'老人说“小林小林，我要外出”。开启外出模式，同时通知家人。':'老人通过平板开启外出模式，监护人收到外出通知。',tabletFlow?'hub':'away'],
+ ['return','蓝牙重连',tabletFlow?'老人回家，手表与小林蓝牙重连，自动关闭外出模式并通知家人。':'手表蓝牙重新连接，外出模式自动关闭，家人收到恢复通知。',tabletFlow?'hub':'return'],
+ ['finish',tabletFlow?'恢复看护':'消息记录',tabletFlow?'手表已连接，按原计划继续监测。当天的忽略设置仍然有效。':'按时间查看蓝牙重连和外出两条消息，确认家人已经回来。',tabletFlow?'hub':'inbox'])
 return {flows,homeKey,homeFlow,onboarding,faceLogin,phoneOnly}
 }
