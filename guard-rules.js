@@ -1,6 +1,14 @@
 // One serializable state per person and watch. The caller supplies the demo clock.
 const guardRules=(()=>{
  const minute=60000,hour=60*minute
+ const wearWindow=8*hour,wearLimit=3
+ // Count incidents, including earlier reminders from before the window was extended.
+ function recentWear(s,now){
+  const within=at=>at>now-wearWindow&&at<=now
+  const times=s.wearTimes.filter(within)
+  const history=s.events.filter(e=>e.kind==='wear'&&within(e.at)).map(e=>e.at).reverse()
+  return history.length>times.length?history:times
+ }
  const clock=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)
  const two=n=>String(n).padStart(2,'0')
  const day=d=>[d.getFullYear(),two(d.getMonth()+1),two(d.getDate())].join('-')
@@ -113,8 +121,8 @@ const guardRules=(()=>{
    if(s.wear){
     if(s.wear.count===1&&now-s.wear.at>=5*minute)s.wear={...s.wear,count:2}
    }else if(s.lastValid!=null&&now-s.lastValid>=hour){
-    const recent=s.wearTimes.filter(at=>at>now-hour&&at<=now)
-    if(recent.length<3){
+    const recent=recentWear(s,now)
+    if(recent.length<wearLimit){
      const reason=s.reason||unknown
      s.wear={at:now,reason,count:1}
      s.wearTimes=[...recent,now]

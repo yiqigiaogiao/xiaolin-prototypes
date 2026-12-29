@@ -16,6 +16,7 @@ async function expectStep(page,end,node){
   assert.equal(await frame.locator('.g19Settings,[data-g="pressure"],[data-g="sleep"],[data-g="check"],[data-g="ignore"],.g19Measure').count(),0)
   assert.doesNotMatch(await page.locator('#chapters').innerText(),/动态血压监测|夜间睡眠/)
  }
+ if(node.view==='wear')assert.match(await page.locator('#details').innerText(),/8 小时内最多提醒 3 次/)
  if(node.view==='home')return frame.locator('[title="'+(end==='app'?'健康监测':'健康管理')+'"]').first().waitFor()
  if(node.view==='health')return frame.locator('.g19Entry').waitFor()
  const pad=end==='tablet'
@@ -231,12 +232,28 @@ async function directRoutes(pages){
  await dismissed(app)
  await scenario(tablet,'佩戴及数据恢复')
  await dismissed(tablet)
+ // Simulate new incidents after recovery. At the fourth, neither end should show a notification.
+ for(const h of [12,14]){
+  await tablet.clock.setFixedTime(new Date(2026,11,29,h,25))
+  await scenario(tablet,'连续 1 小时无数据')
+  await control(app,'ack').click()
+  await scenario(tablet,'佩戴及数据恢复')
+  await dismissed(tablet)
+ }
+ await tablet.clock.setFixedTime(new Date(2026,11,29,18,24))
  await scenario(tablet,'连续 1 小时无数据')
+ await tablet.locator('#details').getByText(/8 小时内已提醒 3 次/).waitFor()
+ await dismissed(app)
+ await dismissed(tablet)
+ assert.equal(await counts('wear'),3)
+ await tablet.clock.setFixedTime(new Date(2026,11,29,18,25))
+ await scenario(tablet,'连续 1 小时无数据')
+ await control(app,'ack').click()
  await control(tablet,'ignore').click()
  await dismissed(tablet)
  await scenario(tablet,'连续 1 小时无数据')
  assert.equal(await control(tablet,'ignore').count(),0)
- assert.equal(await counts('wear'),2)
+ assert.equal(await counts('wear'),4)
  await scenario(tablet,'模拟体征异常')
  await screen(app).locator('.g19Dialog [data-g=inbox]').click()
  await screen(app).locator('.g19MsgDetail').getByText('心率 128 次/分').waitFor()

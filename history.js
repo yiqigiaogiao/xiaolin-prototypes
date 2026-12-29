@@ -424,10 +424,10 @@ const historyGuide=(()=>{
       [[g.inbox],['点开告警',g.messageDetail,g.messageRead],['直接返回','保留未读']]])
     ]
     case 'wear':return tabletFlow?[
-     [['持续一小时无有效数据'],['允许提醒',g.wear],['夜间、外出或已忽略','暂停佩戴提醒']],
+     [['持续一小时无有效数据'],['允许提醒',g.wear],['近 8 小时已提醒 3 次','本次不再提醒'],['夜间、外出或已忽略','暂停佩戴提醒']],
      [[g.wear],['数据恢复',g.recovered],['确认未恢复',g.retry,g.second],['忽略今日',g.ignored]],
      [[g.again],['选择忽略',g.ignored,g.tomorrow],['恢复同步',g.recovered]]
-    ]:[[['连续一小时无有效数据'],...f.nodes.map(n=>[n.label,g[n.view],'通知家人确认状态'])]]
+    ]:[[['连续一小时无有效数据'],['近 8 小时已提醒 3 次','本次不再通知'],...f.nodes.map(n=>[n.label,g[n.view],'通知家人确认状态'])]]
     case 'sleep':return [[[home,g.sleep],['保存新时段',g.sleepEdit,g.night,g.morning],['取消','保留原睡眠时段']]]
     case 'away':return [
      [[home],['手动开启',g.awayOn], [tabletFlow?'语音开启':'老人开启',g.away]],

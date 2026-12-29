@@ -11,7 +11,7 @@ window.guard19=(()=>{
   result:['血压检测结果','测量结果同步至机器人本地与云端。超限时同时提醒本人和监护人。'],
   alert:['体征异常告警','任一指标超限立即告警。平板弹窗、小林播报和手表振动同步触发。家人 App 弹窗显示异常指标与数值，并保留一条消息。'],
   inbox:['看护记录','按接收时间从新到旧展示当前用户的看护记录。'],
-  wear:['手表佩戴提醒','连续 1 小时没有有效体征时，家人收到 1 条提醒。小林播报 2 次，间隔 5 分钟。每小时最多触发 3 次。'],
+  wear:['手表佩戴提醒','连续 1 小时没有有效体征时，家人收到 1 条提醒。小林播报 2 次，间隔 5 分钟。8 小时内最多提醒 3 次。'],
   recovered:['恢复同步','检测到正常佩戴且体征数据恢复同步，自动关闭佩戴提醒。'],
   away:['外出模式','外出期间暂停佩戴提醒和失联告警。家人收到开启消息。'],
   return:['手表已连接','蓝牙重新连接，自动关闭外出模式并通知家人。已忽略的今日提醒仍保持静默。']
@@ -312,12 +312,17 @@ window.guard19=(()=>{
   const state=load(key)
   if(state.away||state.ignored||guardRules.quiet(state)){
    const page=active()?view:'home'
-   parent.showGuardStep(page,views[page][0],(state.away?'外出中':state.ignored?'今日已忽略':'当前为睡眠时段')+'，未触发佩戴提醒。')
+   parent.showGuardStep(page,'佩戴提醒已暂停',(state.away?'外出中':state.ignored?'今日已忽略':'当前为睡眠时段')+'，未触发佩戴提醒。')
    homeControls()
    return
   }
   if(state.wear)return notify('wear',state,null,{speak:false})
   send('missing',reason)
+  if(!load(key).wear){
+   const page=active()?view:'home'
+   parent.showGuardStep(page,'佩戴提醒已达上限','这块手表在过去 8 小时内已提醒 3 次，本次不再发出佩戴提醒。体征异常仍会立即告警。')
+   homeControls()
+  }
  }
  window.addEventListener('storage',e=>{
   const p=person(),s=currentWatch()

@@ -38,16 +38,45 @@ test('手表连续一小时无有效数据，五分钟后第二次播报，恢�
  assert.equal(act('tick',null,at(10,15)).wear,null)
 })
 
-test('一次故障只推一次，滚动一小时内最多三个独立提醒',()=>{
+test('滚动 8 小时内最多三次佩戴提醒，首条满 8 小时后只释放一次',()=>{
  const act=scenario()
- for(let i=0;i<4;i++){
-  const s=act('missing','设备离线',at(9,i))
-  assert.equal(s.events.length,Math.min(i+1,3))
-  assert.equal(s.events[0].text,'设备离线，请确认用户状态')
-  assert.equal(act('missing','设备离线',at(9,i)).events.length,s.events.length)
-  act('sample',null,at(9,i))
+ for(const [i,h] of [8,10,12].entries()){
+  act('sample',null,at(h-1))
+  const s=act('tick',null,at(h))
+  assert.equal(s.events.length,i+1)
+  assert.equal(s.wear.count,1)
+  const repeat=act('tick',null,at(h,5))
+  assert.equal(repeat.wear.count,2)
+  assert.equal(repeat.events.length,i+1)
+  act('recover',null,at(h,6))
  }
- assert.equal(act('missing','电量不足',at(10)).events.length,4)
+ const fourth=act('loss','设备离线',at(14))
+ assert.equal(fourth.wear,null)
+ assert.equal(fourth.events.length,3)
+ assert.equal(act('alert','心率异常',at(14,10)).events[0].kind,'alert')
+ assert.equal(act('tick',null,at(16)-1).wear,null)
+ const resumed=act('tick',null,at(16))
+ assert.equal(resumed.wear.reason,'设备离线')
+ assert.deepEqual(resumed.wearTimes,[at(10),at(12),at(16)])
+ assert.equal(resumed.events.filter(e=>e.kind==='wear').length,4)
+ act('recover',null,at(16,1))
+ assert.equal(act('tick',null,at(17,1)).wear,null)
+})
+
+test('佩戴提醒跨午夜累计，切换开关和旧版记录都不能重置次数',()=>{
+ const act=scenario()
+ act('sleep',['13:00','14:00'])
+ for(const h of [18,20,22]){
+  act('missing','手表未佩戴',at(h))
+  act('recover',null,at(h,6))
+ }
+ act('enable',false,at(23))
+ const s=act('enable',true,at(23,1))
+ const legacy={...s,wearTimes:[at(22)]}
+ const blocked=reduce(legacy,{type:'missing',value:'电量不足'},at(0,10,21))
+ assert.equal(blocked.wear,null)
+ assert.equal(blocked.events.length,3)
+ assert.equal(reduce(blocked,{type:'tick'},at(2,0,21)).wear.reason,'电量不足')
 })
 
 test('忽略仅当日有效，次日夜间结束后再判定',()=>{
