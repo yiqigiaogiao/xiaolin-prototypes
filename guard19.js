@@ -2,7 +2,7 @@
 window.guard19=(()=>{
  const views={
   home:[pad?'平板首页':'安卓首页','打开'+(pad?'健康管理':'健康监测')+'，查看本人已绑定的手表。'],
-  health:[pad?'健康管理':'健康监测','打开手表健康看护。切换使用人或设备后，各自的设置和提醒分开保存。'],
+  health:[pad?'健康管理':'健康监测',pad?'在目标手表卡片右侧点击「手表健康看护」。点击手表图片或名称可查看设备详情、解绑。':'打开手表健康看护。切换使用人或设备后，各自的设置和提醒分开保存。'],
   hub:['手表健康看护',pad?'看护默认开启。外出模式仅在开启看护时可见。血压检测单独设置。':'监护人可以开关看护和外出模式，查看家人体征与提醒记录。'],
   measuring:['正在测量血压','测量完成后自动显示本次结果。'],
   pressure:['血压检测设置','动态血压监测默认关闭。可单独手动测量，也可开启定时测量并调整次数和时间。'],
@@ -25,14 +25,25 @@ window.guard19=(()=>{
  const sample=(kind,title,text,at=Date.now())=>({kind,title,text,at})
  let watch='',key='',view='hub',screen,preview=null,selected=null
  const active=()=>screen?.isConnected&&person()&&person().hw.includes(watch)&&key===keyFor(person(),watch)
+ let listOffset=0
  function entry(host,p,s){
   if(!s||!isWatch(s)||!p.hw.includes(s)||!allowed('health',p))return
   const button=document.createElement('button')
   button.className='g19Entry'
   button.textContent='手表健康看护'
   button.dataset.note='手表健康看护|'+views.hub[1]
-  button.onclick=()=>open('hub',s)
+  if(pad){
+   host.classList.add('g19WatchCard')
+   button.dataset.note='手表健康看护|打开'+s+' 的看护设置，其他手表的设置不变。'
+   button.setAttribute('aria-label',s+' 手表健康看护')
+   host.querySelector('.healthDevice').dataset.note='设备详情|点击手表图片或名称查看 '+s+' 的详情，也可在详情中解绑。'
+  }
+  button.onclick=()=>{
+   if(pad)listOffset=host.parentElement.scrollTop
+   open('hub',s)
+  }
   host.append(button)
+  return true
  }
  // DELIVERY
  function send(type,value,time=Date.now()){
@@ -95,7 +106,7 @@ window.guard19=(()=>{
   if(['home','health'].includes(id))return open(id)
   const p=person()
   if(!p||!allowed('health',p))return users()
-  watch=p.hw.find(isWatch)
+  watch=currentWatch()
   if(!watch)return open('hub')
   key=keyFor(p,watch)
   const live=load(key)
@@ -184,7 +195,12 @@ window.guard19=(()=>{
   if(pad&&state.enabled&&state.wear)notify('wear',state,null,{speak:false})
  }
  function goBack(){
-  if(view==='hub')return open('health')
+  if(view==='hub'){
+   open('health')
+   const list=root.querySelector('.healthDevices')
+   if(list)list.scrollTop=listOffset
+   return
+  }
   if(pad&&['result','before','measuring'].includes(view))return open('pressure',watch)
   open('hub',watch)
  }

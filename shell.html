@@ -372,7 +372,7 @@ function describe(step,title,tip){
  if(frameGuide.active())return
  if(current.id==='1.9'){
   if(title===pages[homeKey])tip='从首页打开「'+(tabletFlow?'健康管理':'健康监测')+'」，选择「手表健康看护」。'
-  else if(title==='健康管理'||title==='健康监测'||title.startsWith('健康监测 · '))tip='点击「手表健康看护」进入当前手表的看护设置。每位使用人的设置与记录独立保存。'
+  else if(title==='健康管理'||title==='健康监测'||title.startsWith('健康监测 · '))tip=tabletFlow?'在目标手表卡片右侧点击「手表健康看护」。点击手表图片或名称可查看设备详情、解绑。':'点击「手表健康看护」进入当前手表的看护设置。每位使用人的设置与记录独立保存。'
  }
  const box=$('#details')
  if(current.id!=='1.6')historyGuide.note(title)

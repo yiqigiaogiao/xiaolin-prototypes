@@ -100,6 +100,41 @@ async function open(page,end,id='1.9',home=false){
  }
 }
 
+async function watchCards(context){
+ const p=await context.newPage()
+ const issues=[]
+ p.on('pageerror',e=>issues.push(e.message))
+ try{
+  await p.addInitScript(()=>{
+   if(!/^https?:$/.test(location.protocol))return
+   const hw=['智能手表 S5','智能手表 S6','血压计 B1']
+   const person={id:5,name:'林奶奶',dev:4,hw,logs:[],contacts:[],reports:[],limits:{},instruments:Object.fromEntries(hw.map(s=>[s,{robot:4,rows:[]}]))}
+   if(!localStorage.getItem('xiaolin-v14-demo-2'))localStorage.setItem('xiaolin-v14-demo-2',JSON.stringify({devs:[{id:4,name:'小林 4',admin:true,def:5}],people:[person],pad:4,app:4,view:{4:5},login:{4:5},contacts:[],removed:[],persona:{},hardwareRevision:1}))
+  })
+  await open(p,'tablet','1.9',true)
+  const f=screen(p),cards=f.locator('.healthDevices article')
+  await p.locator('#flowNext').click()
+  await cards.nth(2).waitFor()
+  assert.equal(await f.locator('.healthDevices>.g19Entry').count(),0)
+  assert.equal(await f.locator('.g19Entry').count(),2)
+  assert.equal(await cards.nth(2).locator('.g19Entry').count(),0)
+  for(const i of [1,0,1]){
+   const card=cards.nth(i)
+   await card.locator('.g19Entry').click()
+   assert.ok((await f.locator('.g19Summary').innerText()).includes(i?'智能手表 S6':'智能手表 S5'))
+   const enabled=control(p,'enable')
+   if(i===1&&await enabled.getAttribute('aria-checked')==='true')await enabled.click()
+   assert.equal(await enabled.getAttribute('aria-checked'),i?'false':'true')
+   await f.locator('.g19 header button').click()
+   await card.waitFor()
+  }
+  await cards.nth(1).locator('button.healthDevice').click()
+  await f.getByText('解绑设备',{exact:true}).waitFor()
+  assert.deepEqual(issues,[])
+  console.log('S5 / S6 independent settings, details, non-watch cards passed')
+ }finally{await p.close()}
+}
+
 async function switches(pages){
  async function check(enabled,away=false){
   for(const page of pages){
@@ -359,6 +394,8 @@ async function walkthrough(page,end){
    await page.locator('#flowMenu [data-version="V1.9"]').first().click()
    await page.locator('#flowMenu').waitFor({state:'hidden'})
   }
+  const separate=await browser.newContext({viewport:{width:1440,height:960}})
+  try{await watchCards(separate)}finally{await separate.close()}
   assert.deepEqual(errors,[])
   console.log('Watch care switches, settings, map, markers, releases and mobile passed')
  }catch(error){

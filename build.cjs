@@ -94,7 +94,8 @@ for(const product of ['app','tablet']){
     .replace('PhotoFrame.mount(n,b)','PhotoFrame.mount(n,b);window.guard19?.mount(n)')
     .replace("!root.querySelector('#care,.artboard,#frame16')","!root.querySelector('#care,.artboard,#frame16,.g19Overlay')")
     .replace('if(!connected)syncMeasurement(p,s)','if(!connected)syncMeasurement(p,s);window.guard19?.link(p,s,!connected)')
-    .replace('list.append(header,row)','list.append(header,row);window.guard19?.entry(list,p,devices.find(isWatch))')
+    .replace("main.append(photo,text,'›')","main.append(photo,text)")
+    .replace('card.append(main,actions)',"card.append(main);if(!window.guard19?.entry(card,p,s))main.append('›');card.append(actions)")
     .replace("const dates=block('nav','watchDates')","if(!pad)window.guard19?.entry(el,p,s);const dates=block('nav','watchDates')")
   }
   data.screens[release.id]=frame?html.replace(/\r\n/g,'\n'):html
