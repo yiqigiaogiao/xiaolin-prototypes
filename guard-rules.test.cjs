@@ -1,6 +1,6 @@
 const {test}=require('node:test')
 const assert=require('node:assert/strict')
-const {initial,quiet,reduce}=require('./guard-rules.js')
+const {initial,quiet,reduce,added}=require('./guard-rules.js')
 const at=(h,m=0,d=20)=>new Date(2026,11,d,h,m).getTime()
 function scenario(){
  let s=initial()
@@ -15,7 +15,7 @@ test('关闭看护清除外出和待播报状态，保留计划，不产生新�
  const off=act('enable',false)
  assert.equal(off.wear,null)
  assert.equal(off.away,false)
- for(const type of ['missing','away','alert','manual','tick','ignore','reconnect']){
+ for(const type of ['loss','missing','away','alert','manual','tick','ignore','reconnect','sample','confirm','recover']){
   assert.deepEqual(act(type,true,at(12)),off)
  }
  assert.equal(act('enable',true).bp,true)
@@ -93,4 +93,105 @@ test('动态血压默认关闭，手动独立；自定义计划去重，提前�
  act('tick',null,at(17,58))
  const s=act('tick',null,at(18))
  assert.deepEqual(s.events.map(e=>e.kind),['result','bp','result'])
+})
+
+test('无数据从上次有效样本计时，确认按钮和重复离线报告不是恢复',()=>{
+ const act=scenario()
+ act('sample',null,at(9))
+ act('loss','设备离线',at(9,20))
+ act('loss','设备离线',at(9,50))
+ assert.equal(act('tick',null,at(10)-1).wear,null)
+ const first=act('tick',null,at(10))
+ assert.equal(first.wear.reason,'设备离线')
+ assert.equal(act('confirm',null,at(10,2)).wear.count,1)
+ assert.equal(act('tick',null,at(10,5)-1).wear.count,1)
+ const second=act('tick',null,at(10,5))
+ assert.equal(second.wear.count,2)
+ assert.deepEqual(added(first,second),[])
+ assert.deepEqual(act('confirm',true,at(13)).wear,second.wear)
+ assert.equal(act('recover',null,at(13,1)).wear,null)
+})
+
+test('没有历史数据时从首次中断开始计时，样本恢复后重新判定',()=>{
+ const act=scenario()
+ act('loss','信号中断',at(8))
+ assert.equal(act('tick',null,at(9)-1).wear,null)
+ act('sample',null,at(9))
+ act('loss','电量不足',at(9,10))
+ assert.equal(act('tick',null,at(9,59)).wear,null)
+ const s=act('tick',null,at(10))
+ assert.equal(s.wear.reason,'电量不足')
+ assert.equal(s.events[0].text,'电量不足，请确认用户状态')
+})
+
+test('同一次失效经过外出和睡眠时段不重推，蓝牙重连不视为体征恢复',()=>{
+ const act=scenario()
+ act('missing','设备离线',at(15))
+ const before=act('tick',null,at(15,5))
+ assert.equal(act('away',true,at(15,7)).wear,null)
+ const resumed=act('reconnect',null,at(16))
+ assert.deepEqual(resumed.wear,before.wear)
+ assert.equal(resumed.lastValid,before.lastValid)
+ assert.deepEqual(added(before,resumed).map(e=>e.kind),['return','away'])
+ assert.equal(act('tick',null,at(22)).wear,null)
+ const morning=act('tick',null,at(6,0,21))
+ assert.deepEqual(morning.wear,before.wear)
+ assert.equal(morning.events.filter(e=>e.kind==='wear').length,1)
+ act('sample',null,at(6,5,21))
+ assert.equal(act('tick',null,at(6,9,21)).wear,null)
+})
+
+test('夜间或外出中收到有效样本后不复现旧弹窗，忽略今日在重连后仍有效',()=>{
+ const act=scenario()
+ act('missing','手表未佩戴',at(8))
+ act('away',true,at(8,1))
+ act('sample',null,at(8,5))
+ assert.equal(act('reconnect',null,at(8,6)).wear,null)
+ act('missing','手表未佩戴',at(10))
+ act('ignore',null,at(10,1))
+ act('away',true,at(10,3))
+ const s=act('reconnect',null,at(11))
+ assert.equal(s.ignored,'2026-12-20')
+ assert.equal(act('tick',null,at(15)).wear,null)
+ assert.equal(act('alert','呼吸频率异常',at(15)).events[0].kind,'alert')
+ assert.ok(act('tick',null,at(6,0,21)).wear)
+})
+
+test('跨午夜提示与当日测量依次触发，取消计划后停止后续测量',()=>{
+ const act=scenario()
+ act('sleep',['13:00','14:00'])
+ act('times',['00:01','00:05'])
+ act('bp',true)
+ const pre=act('tick',null,at(23,59))
+ assert.equal(pre.prompted,'2026-12-21 00:01')
+ assert.match(pre.events[0].text,/2 分钟.*00:01/)
+ assert.equal(act('tick',null,at(0,1,21)).events[0].kind,'result')
+ const last=act('tick',null,at(0,3,21))
+ act('bp',false,at(0,4,21))
+ assert.deepEqual(added(last,act('tick',null,at(0,5,21))),[])
+})
+
+test('多个事件同分钟分别保留，重复时钟不重复提示或测量',()=>{
+ const act=scenario()
+ act('bp',true)
+ act('times',['12:00','12:02'])
+ const first=act('loss','设备离线',at(11))
+ const next=act('tick',null,at(12))
+ assert.deepEqual(added(first,next).map(e=>e.kind),['wear','bp','result'])
+ const latest=act('tick',null,at(12)+45000)
+ assert.deepEqual(added(next,latest),[])
+ const alert=act('alert','心率异常',at(12)+45000)
+ assert.deepEqual(added(next,alert).map(e=>e.kind),['alert'])
+})
+
+test('同毫秒同数值的独立告警有独立编号，兼容无编号的旧存档',()=>{
+ const old={...initial(),events:[{kind:'wear',title:'手表佩戴提醒',text:'设备离线',at:at(8)}]}
+ delete old.pausedWear
+ delete old.sequence
+ const step=s=>reduce(s,{type:'alert',value:'血氧异常'},at(10))
+ const first=step(old),second=step(first)
+ assert.notEqual(first.events[0].id,second.events[0].id)
+ assert.equal(added(old,second).length,2)
+ assert.deepEqual(added(first,JSON.parse(JSON.stringify(second))),[second.events[0]])
+ assert.deepEqual(added(first,JSON.parse(JSON.stringify(first))),[])
 })

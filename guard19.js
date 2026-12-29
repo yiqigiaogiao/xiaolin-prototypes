@@ -7,9 +7,9 @@ window.guard19=(()=>{
   measuring:['正在测量血压','测量完成后自动显示本次结果。'],
   pressure:['血压检测设置','动态血压监测默认关闭。可单独手动测量，也可开启定时测量并调整次数和时间。'],
   sleep:['夜间睡眠时段','睡眠期间只保留基础体征监测和异常告警，暂停佩戴提醒和定时血压测量。'],
-  before:['血压测量提醒','小林在每次计划测量前 2 分钟语音提醒。下方可预览测量完成。'],
+  before:['血压测量提醒','每次计划测量前 2 分钟，小林会提前播报。下方可预览测量完成。'],
   result:['血压检测结果','测量结果同步至机器人本地与云端。超限时同时提醒本人和监护人。'],
-  alert:['体征异常告警','任一指标超限立即告警。机器人语音和手表震动同步触发，家人 App 收到异常指标和数值。'],
+  alert:['体征异常告警','任一指标超限立即告警。平板弹窗、小林播报和手表振动同步触发。家人 App 弹窗显示异常指标与数值，并保留一条消息。'],
   inbox:['看护记录','按接收时间从新到旧展示当前用户的看护记录。'],
   wear:['手表佩戴提醒','连续 1 小时没有有效体征时，家人收到 1 条提醒。小林播报 2 次，间隔 5 分钟。每小时最多触发 3 次。'],
   recovered:['恢复同步','检测到正常佩戴且体征数据恢复同步，自动关闭佩戴提醒。'],
@@ -23,10 +23,10 @@ window.guard19=(()=>{
  const load=k=>JSON.parse(localStorage.getItem(k)||'null')||guardRules.initial()
  const stamp=t=>new Date(t).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false})
  const sample=(kind,title,text,at=Date.now())=>({kind,title,text,at})
- let watch='',key='',view='hub',screen,preview=null,selected=null,checking=false
+ let watch='',key='',view='hub',screen,preview=null,selected=null
  const active=()=>screen?.isConnected&&person()&&person().hw.includes(watch)&&key===keyFor(person(),watch)
  function entry(host,p,s){
-  if(!isWatch(s)||!p.hw.includes(s)||!allowed('health',p))return
+  if(!s||!isWatch(s)||!p.hw.includes(s)||!allowed('health',p))return
   const button=document.createElement('button')
   button.className='g19Entry'
   button.textContent='手表健康看护'
@@ -34,50 +34,62 @@ window.guard19=(()=>{
   button.onclick=()=>open('hub',s)
   host.append(button)
  }
- function voice(text){
-  if(!pad||!window.speechSynthesis)return
-  const utter=new SpeechSynthesisUtterance(text)
-  utter.lang='zh-CN'
-  speechSynthesis.speak(utter)
- }
+ // DELIVERY
  function send(type,value,time=Date.now()){
-  if(!active()||!write()||(!pad&&!['enable','away'].includes(type)))return
+  const p=person()
+  if(!watch||!p?.hw.includes(watch)||key!==keyFor(p,watch)||!write()||(!pad&&!['enable','away'].includes(type)))return false
   const prior=load(key)
   const state=guardRules.reduce(prior,{type,value},time)
-  if(JSON.stringify(state)===JSON.stringify(prior)){
+  const different=JSON.stringify(state)!==JSON.stringify(prior)
+  if(!different){
    if(preview&&['enable','away','bp'].includes(type)){
     preview=null;render(state.enabled?view:'hub')
    }
    return false
   }
   localStorage.setItem(key,JSON.stringify(state))
-  if(type==='times'||type==='sleep')return true
-  const fresh=prior.events[0]!==state.events[0]?state.events[0]:null
-  changed(prior,state,fresh)
+  if(type!=='times'&&type!=='sleep')changed(prior,state,type)
   return true
  }
- function changed(prior,state,fresh){
-  if(!active())return
-  preview=null;selected=null;checking=false
-  if(state.wear&&prior.wear?.count!==state.wear.count)voice(wearText)
-  if(!state.enabled)return render('hub')
-  if(fresh){
-   if(pad&&fresh.kind==='return')return render('hub')
-   if(!pad&&fresh.kind==='away'&&view==='hub')banner(fresh)
-   if(fresh.kind==='alert'||fresh.kind==='bp')voice(fresh.text)
-   if(fresh.kind==='away'&&view==='hub')return render('hub')
-   if(fresh.kind==='away'&&pad)return render('hub')
-   if(fresh.kind==='bp'&&!pad)return
-   selected=fresh
-   return render(fresh.kind==='bp'?'before':fresh.kind)
+ function changed(prior,state,type='remote'){
+  const fresh=guardRules.added(prior,state)
+  const find=kind=>fresh.find(e=>e.kind===kind)
+  const alert=find('alert'),wear=find('wear'),bp=find('bp'),result=find('result')
+  const status=find('away')||find('return')
+  const switches=prior.enabled!==state.enabled||prior.away!==state.away
+  const wasWear=prior.wear||prior.pausedWear
+  const second=state.wear?.count===2&&wasWear?.count===1
+  if(!pad&&!switches&&!alert&&!wear&&!status&&!prior.wear&&!state.wear&&!prior.reason&&!state.reason)return
+  preview=null;selected=null
+  inbox?.refresh()
+  if(popup&&(!state.enabled||popup.kind==='wear'&&!state.wear||popup.kind==='bp'&&(!state.bp||result)))hidePopup()
+  // An incoming alarm must leave the current board and unsaved form controls intact.
+  if(!popup&&!root.querySelector('.g19Inbox')){
+   if(active()){
+    if(!state.enabled||switches&&view==='hub')render('hub')
+    else if(pad&&type==='bp')render('pressure')
+    else if(pad&&result&&type==='manual'){selected=result;render('result')}
+    else if(view==='inbox'&&fresh.length)render('inbox')
+    else if(view==='hub'&&(prior.reason!==state.reason||state.ignored!==prior.ignored)){
+     const body=screen.querySelector('.g19Body')
+     hub(body,state)
+    }
+   }else if(pad&&switches&&parent.guardOnHome()){
+    parent.showGuardStep('home',...views.home)
+    homeControls()
+   }
   }
-  if(pad&&state.wear)return render('wear')
-  if(view==='wear'||view==='away'||view==='return'||view==='hub')return render('hub')
-  render(view)
+  if(!state.enabled)return
+  if(!pad&&status&&canReceive(person()))banner(status)
+  if(alert)return notify('alert',state,alert)
+  if(pad&&popup?.kind==='alert')return
+  if(wear||pad&&state.wear&&(second||!prior.wear))return notify('wear',state,wear,{speak:!!wear||second})
+  if(pad&&bp&&!state.wear)notify('bp',state,bp)
  }
  // Each guided step rebuilds a local example. Previous, next and deep links never
  // commit the example or deliver a second alert to another browser tab.
  function walk(node){
+  resetPresentation();preview=null;inbox?.resetExample()
   const id=node.view
   if(!pad&&!appViews.has(node.screen))return open('hub')
   if(['home','health'].includes(id))return open(id)
@@ -96,7 +108,7 @@ window.guard19=(()=>{
   }
   const act=(type,value,at=time(10))=>state=guardRules.reduce(state,{type,value},at)
   selected=null
-  checking=id==='retry'
+
   const reasons={wear:'手表未佩戴',offline:'设备离线',low:'电量不足',signal:'信号中断',again:'设备离线'}
   if(id==='disabled')act('enable',false)
   if(id==='manualResult')act('manual')
@@ -107,8 +119,11 @@ window.guard19=(()=>{
    if(id==='result')act('tick',null,time(8))
    if(id==='before')selected=state.events[0]
   }
-  if(node.screen==='alert')act('alert',alerts[['alert','respiration','oxygen','hypertension'].indexOf(id)])
-  if(id==='inbox')alerts.forEach((value,i)=>act('alert',value,time(9,i*12)))
+  if(node.screen==='alert'){
+   const index=['alert','respiration','oxygen','hypertension'].indexOf(id)
+   alerts.slice(0,index+1).forEach((value,i)=>act('alert',value,time(9,i*12)))
+  }
+  if(node.screen==='inbox'&&id!=='finish')alerts.forEach((value,i)=>act('alert',value,time(9,i*12)))
   if(node.screen==='wear'||id==='ignored'||id==='recovered'){
    act('missing',reasons[id]||'手表未佩戴')
    if(id==='second')act('tick',null,time(10,5))
@@ -123,40 +138,50 @@ window.guard19=(()=>{
    if(id==='return'||id==='finish')act('reconnect',null,time(10))
   }
   preview=state
+  if(['alert','wear','before'].includes(node.screen)){
+   backdrop()
+   parent.showGuardStep('home',...views.home)
+   notify(node.screen==='before'?'bp':node.screen,state,selected,{node,example:true,check:id==='retry',speak:id!=='retry'})
+   return
+  }
+  if(!pad&&node.screen==='inbox'){
+   backdrop(id==='messageHome'?10:77)
+   parent.showGuardStep(id,node.label,node.tip)
+   if(id==='messageHome'||id==='messageBoard')return
+   if(id==='messageRead')inbox.readExample(state.events[0])
+   return showInbox(id==='messageDetail'?state.events[0]:null,node)
+  }
+  if(!pad&&['away','return'].includes(id)){
+   backdrop()
+   banner(state.events[0])
+   parent.showGuardStep(id,node.label,node.tip)
+   return
+  }
+  if(pad&&['recovered','ignored'].includes(id)){
+   backdrop()
+   return explainDismissed(id,node.label,node.tip)
+  }
   render(node.screen,node)
  }
  function open(which,s){
   if(!pad&&!appViews.has(which))which='hub'
+  if(!pad&&which==='inbox')return showInbox()
+  resetPresentation()
   close()
+  preview=null;selected=null
   const p=person()
-  const home=()=>window.previewBoard(pad?73:10,true)
-  if(which==='home'){home();parent.showGuardStep(which,...views.home);return}
-  if(which==='health'){
-   home()
-   pad?healthDevices():health(person(),watch||undefined,repaint)
-   parent.showGuardStep(which,...views.health)
+  if(which==='home'||which==='health'){
+   window.previewBoard(pad?73:10,true)
+   if(which==='health')pad?healthDevices():health(person(),currentWatch(),repaint)
+   parent.showGuardStep(which,...views[which])
    return
   }
   if(!p||!allowed('health',p))return users()
   watch=s||p.hw.find(isWatch)
   key=keyFor(p,watch)
   const state=load(key)
-  preview=null;selected=null;checking=false
-  // Direct links and diagram nodes preview outcomes without writing to the shared watch.
-  if(state.enabled&&watch){
-   if(which==='wear'&&!state.wear){
-    const midday=new Date();midday.setHours(12,0,0,0)
-    preview=guardRules.reduce(state,{type:'missing'},+midday)
-    if(!preview.wear)preview=null
-   }
-   if(which==='away'&&!state.away)preview=guardRules.reduce(state,{type:'away',value:true})
-   if(which==='return')preview=guardRules.reduce({...state,away:true},{type:'reconnect'})
-   if(which==='alert')selected=state.events.find(e=>e.kind==='alert')||sample('alert','体征异常告警',alerts[0])
-   if(which==='before')selected=sample('bp','血压测量提醒','还有 2 分钟就要测量血压了，请提前做好准备。测量时间 '+state.times[0])
-   if(which==='result')selected=state.events.find(e=>e.kind==='result')||sample('result','血压测量完成','血压 123/79 mmHg')
-   if(which==='hub'&&state.wear&&pad)which='wear'
-  }
   render(which)
+  if(pad&&state.enabled&&state.wear)notify('wear',state,null,{speak:false})
  }
  function goBack(){
   if(view==='hub')return open('health')
@@ -186,32 +211,13 @@ window.guard19=(()=>{
    (s.enabled?toggle('away','外出模式',s.away,s.away?'手表重新连接后自动关闭':'外出时暂停佩戴和失联提醒','默认关闭。开启与蓝牙重连时分别通知家人。'):'')+'</article>'+
    (s.enabled?'<article>'+(pad?link('pressure','血压检测设置',s.bp?'每天 '+s.times.length+' 次':'手动测量','手动测量或独立设置动态血压计划。')+
    link('sleep','夜间睡眠时段',s.start+' – '+s.end,'夜间不触发佩戴提醒，保留基础体征监测。'):'')+
-   link('inbox','看护记录',messages(s).length?messages(s).length+' 条':'','按时间查看本人看护消息。')+'</article>':'')+
+   (canReceive(person())?link('inbox',pad?'看护记录':'看护消息',messages(s).length?messages(s).length+' 条':'','按时间查看本人看护消息。'):'')+'</article>':'')+
    '<p>'+(pad&&s.ignored?'今日已忽略佩戴提醒，次日重新判断。':s.away?(pad?'已通知家人。外出期间仍保留体征异常告警。':'已暂停佩戴和失联提醒，体征异常仍会通知您。'):s.enabled?'数据同步至机器人本地与云端。':'开启后恢复已保存的测量计划。')+'</p>'
   body.querySelector('.g19Watch').style.backgroundImage='url("'+ (pics.healthDevices||pics[55]) +'")'
  }
  function outcome(body,s){
-  const e=selected||s.events.find(item=>item.kind===view)
-  const wear=view==='wear',warning=wear||view==='alert'
-  if(wear&&!s.wear){
-   body.innerHTML='<article class="g19Notice"><strong>佩戴提醒已暂停</strong><p>'+(s.away?'外出模式已开启':s.ignored?'今日已忽略佩戴提醒':'当前处于睡眠时段或已达到提醒上限')+'</p>'+action('back','返回看护')+'</article>'
-   return
-  }
-  const message=wear?(pad?wearText:(s.wear.reason+'，请确认用户状态')):view==='recovered'?'手表已正常佩戴，体征数据已同步。':e?.text||views[view][0]
-  const note=wear?(pad?(checking?'暂未收到有效体征，请检查佩戴和蓝牙连接。':s.wear.count===2?'小林已完成两次语音提醒':'若未恢复，5 分钟后小林将再次提醒'):'连续 1 小时未收到有效体征数据'):view==='alert'?(pad?'小林语音提醒 · 手表震动 · 已通知家人':'小林已语音提醒，手表已震动'):view==='result'?'已同步至机器人和云端':view==='before'?'小林语音提醒':''
-  const popup=pad&&(wear||view==='alert')
-  if(popup)hub(body,s)
-  const panel=document.createElement('div')
-  panel.className=popup?'g19Mask':''
-  if(popup){panel.setAttribute('role','dialog');panel.setAttribute('aria-label',views[view][0]);body.querySelectorAll('button').forEach(el=>el.disabled=true);screen.classList.add('g19Locked')}
-  panel.innerHTML='<article class="g19Notice '+(warning?'warning':'')+'"><em>'+icon(icons[warning?'alert':'ok'])+'</em>'+
-   '<span>'+short(person())+' · '+esc(watch)+'</span><strong data-note="'+views[view][0]+'|'+views[view][1]+'">'+esc(message)+'</strong><p aria-live="polite">'+note+'</p>'+
-   (wear&&pad?action('check','我已佩戴')+action('ignore','忽略今日提醒','soft'):action('back',view==='before'||view==='result'?'返回血压设置':'我知道了'))+'</article>'
-  body.append(panel)
-  if(wear&&pad){
-   body.querySelector('[data-g="check"]').dataset.note='我已佩戴|再次检测手表，只有佩戴正常且数据同步成功才会关闭。'
-   body.querySelector('[data-g="ignore"]').dataset.note='忽略今日提醒|当日不再触发佩戴提醒，体征超限仍立即告警。'
-  }
+  const result=selected||s.events.find(item=>item.kind==='result')
+  body.innerHTML='<article class="g19Notice"><em>'+icon(icons.ok)+'</em><span>'+short(person())+' · '+esc(watch)+'</span><strong data-note="血压检测结果|测量完成后，结果同步到本地与云端。">'+esc(result?.text||'暂无检测结果')+'</strong><p>已同步至机器人和云端</p>'+action('back','返回血压设置')+'</article>'
  }
  function render(which,node=null){
   if(!pad&&!appViews.has(which))return open('hub')
@@ -269,101 +275,48 @@ window.guard19=(()=>{
    if(id==='back')return goBack()
    if(id==='hub')return open(watch?'hub':'health',watch)
    if(id==='enable'||id==='away')return send(id,!(id==='enable'?s.enabled:s.away))
-   if(id==='ignore')return send('ignore')
-   if(id==='check'){
-    if(!load(key).wear&&!preview)return open('hub',watch)
-    checking=true;return render('wear')
-   }
    open(id,watch)
-  }
-  if(node&&pad&&view==='wear'&&!blocked){
-   const info=body.querySelector('.g19Notice span')
-   if(info)info.textContent+=' · '+({wear:'10:00',retry:'10:01',second:'10:05',again:'另一次中断',tomorrow:'次日 08:00'}[node.view]||'')
   }
   const tip=blocked?body.querySelector('strong').textContent:node?.tip||views[view][1]
    +(preview||view==='before'||view==='result'&&!s.events.includes(selected)?' 当前为场景预览，不改变已保存的设置。':'')
   parent.showGuardStep(node?.view||view,node?.label||title,tip)
   if(!pad||!watch||!write())return
-  const demo=parent.scenario
-  if(view==='hub'){
-   demo(s.enabled?'语音关闭看护':'语音开启看护',()=>send('enable',!s.enabled))
-   if(s.enabled)demo(s.away?'语音关闭外出':'语音「小林小林，我要外出」',()=>send('away',!s.away))
-  }
-  if(!s.enabled)return
-  if(view==='hub'||view==='away'||view==='return'){
-   if(s.away)demo('模拟蓝牙重连',()=>preview?open('return'):send('reconnect'))
-   else demo('模拟外出',()=>send('away',true))
-   demo('模拟体征异常',()=>send('alert',alerts[0]))
-   demo('连续 1 小时无数据',()=>missing())
-  }
-  if(view==='alert')alerts.forEach(text=>demo(text.split(' ')[0]+'超限',()=>send('alert',text)))
-  if(view==='wear'){
-   if(s.wear&&s.wear.count===1)demo('快进 5 分钟',()=>{
-    const time=s.wear.at+300000
-    if(preview){checking=false;preview=guardRules.reduce(preview,{type:'tick'},time);if(preview.wear)voice(wearText);render('wear')}
-    else send('tick',null,time)
-   })
-   demo('佩戴及数据恢复',()=>{
-    if(!preview)send('recover')
-    open('recovered',watch)
-   })
-   for(const reason of ['手表未佩戴','设备离线','电量不足','信号中断'])demo(reason,()=>missing(reason))
-  }
-  if(view==='before')demo('快进 2 分钟',()=>open('result',watch))
-  if(view==='pressure'&&s.bp)demo('预览提前提醒',()=>open('before',watch))
+  if(view==='hub')homeControls(s)
+  if(view==='pressure'&&s.bp)parent.scenario('预览提前提醒',()=>{
+   const time=new Date()
+   const [h,m]=s.times[0].split(':')
+   time.setHours(+h,+m-2,0,0)
+   const demo=guardRules.reduce({...s,prompted:''},{type:'tick'},+time)
+   const e=demo.events.find(e=>e.kind==='bp'&&e.at===+time)
+   if(e)return notify('bp',demo,e,{example:true})
+   parent.showGuardStep('pressure',views.pressure[0],'本次提醒或测量在睡眠时段内，将跳过。')
+  })
  }
  function missing(reason){
   const state=load(key)
   if(state.away||state.ignored||guardRules.quiet(state)){
-   parent.showGuardStep(view,views[view][0],(state.away?'外出中':state.ignored?'今日已忽略':'当前为睡眠时段')+'，未触发佩戴提醒。')
-   renderActions()
+   const page=active()?view:'home'
+   parent.showGuardStep(page,views[page][0],(state.away?'外出中':state.ignored?'今日已忽略':'当前为睡眠时段')+'，未触发佩戴提醒。')
+   homeControls()
    return
   }
-  if(state.wear){preview=null;return render('wear')}
+  if(state.wear)return notify('wear',state,null,{speak:false})
   send('missing',reason)
  }
- function renderActions(){parent.scenario('返回看护设置',()=>open('hub',watch))}
- function banner(event){
-  root.querySelector('.g19Banner')?.remove()
-  const el=document.createElement('button')
-  el.className='g19Banner'
-  el.textContent=event.text
-  el.onclick=()=>{el.remove();open('inbox',watch)}
-  root.append(el)
-  setTimeout(()=>el.remove(),5500)
- }
  window.addEventListener('storage',e=>{
-  const p=person()
-  if(!p||!e.newValue||!allowed('health',p))return
-  const source=p.hw.find(s=>isWatch(s)&&e.key===keyFor(p,s))
-  if(!source)return
-  if(!active()){
-   const state=JSON.parse(e.newValue),fresh=state.events[0]
-   if(!fresh||JSON.stringify(fresh)===JSON.stringify(JSON.parse(e.oldValue||'{}').events?.[0]))return
-   if(pad&&['wear','alert','bp'].includes(fresh.kind)){
-    voice(fresh.kind==='wear'?wearText:fresh.text)
-    open(fresh.kind==='bp'?'before':fresh.kind,source)
-   }else if(!pad&&['wear','alert','away','return'].includes(fresh.kind)){
-    watch=source
-    banner(fresh)
-   }
-   return
-  }
-  if(e.key!==key)return
-  const prior=JSON.parse(e.oldValue||'null')||guardRules.initial(),state=JSON.parse(e.newValue)
-  const fresh=JSON.stringify(prior.events[0])!==JSON.stringify(state.events[0])?state.events[0]:null
-  if(!pad&&(!fresh?prior.enabled===state.enabled&&prior.away===state.away:['result','bp'].includes(fresh.kind)))return
-  if(fresh?.kind==='result'&&view!=='before'&&view!=='inbox')return
-  changed(prior,state,fresh)
+  const p=person(),s=currentWatch()
+  if(!s||!e.newValue||!allowed('health',p)||e.key!==keyFor(p,s))return
+  key=e.key;watch=s
+  const prior=JSON.parse(e.oldValue||'null')||guardRules.initial()
+  changed(prior,JSON.parse(e.newValue))
  })
- setInterval(()=>{
-  if(!pad||preview||!active()||!write())return
-  const state=load(key)
-  if(state.enabled&&(state.bp||state.wear||state.reason||state.ignored))send('tick')
- },15000)
- return {open,walk,entry,reconnect(p,s){
-  if(!isWatch(s))return
-  const k=keyFor(p,s),state=load(k)
-  if(state.away)localStorage.setItem(k,JSON.stringify(guardRules.reduce(state,{type:'reconnect'})))
- }}
+ function link(p,s,connected){
+  if(!pad||!isWatch(s)||p?.id!==person()?.id||!p.hw.includes(s))return
+  watch=s;key=keyFor(p,s)
+  if(!connected)return send('loss','设备离线')
+  send('reconnect')
+  // This action follows a successful simulated measurement, not just pairing.
+  send('sample')
+ }
+ return {open,walk,entry,mount:onMount,back:backFromAlert,previewing:()=>!!preview,link}
 })()

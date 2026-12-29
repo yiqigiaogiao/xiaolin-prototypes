@@ -1,0 +1,89 @@
+/* Device-local overlays stay above the current screen, including the standby frame. */
+main .g19Overlay{
+ position:absolute;inset:0;z-index:360;display:flex;flex-direction:column;align-items:center;
+ box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+ padding:5.25cqw 3.4cqw;background:rgba(12,27,53,.48);color:#142b49;
+ text-align:center;font:4cqw/1.5 "Microsoft YaHei",sans-serif;overflow-wrap:anywhere;
+}
+main .g19Overlay:focus{outline:none}
+.g19Overlay *{box-sizing:border-box}
+.g19Overlay svg{display:block;width:100%;height:auto}
+main .g19Overlay button{
+ display:flex;align-items:center;justify-content:center;position:static;inset:auto;
+ width:auto;height:auto;background:none;box-shadow:none;border:0;padding:0;margin:0;
+ color:inherit;cursor:pointer;font:inherit;text-align:inherit;touch-action:manipulation;
+}
+main .g19Overlay button:focus-visible{outline:2px solid #146be0;outline-offset:2px}
+main .g19Overlay button:active{filter:brightness(.93)}
+.g19Overlay .g19Dialog{
+ flex:none;margin:auto;width:92%;padding:5.8cqw 5cqw 5cqw;
+ border-radius:5.4cqw;background:linear-gradient(#edf6ff,#fff 34cqw);
+ box-shadow:0 3cqw 10cqw #0c27412e;
+}
+.g19Overlay .g19Dialog[data-kind=alert]{background:linear-gradient(#fff0ed,#fff 34cqw)}
+.g19Overlay.g19Tablet .g19Dialog{width:96%;padding:5cqw}
+.g19Overlay .g19DialogTitle{font-size:5.65cqw;line-height:1.35;margin:2.3cqw 0 1.25cqw;font-weight:700}
+.g19Overlay .g19Owner{font-size:3.65cqw;color:#526a88}
+.g19Overlay .g19Symbol{display:block;width:18cqw;margin:auto;padding:2.3cqw;border-radius:50%;background:#dcecff}
+.g19Overlay [data-kind=alert] .g19Symbol{background:#ffe1dd}
+.g19Overlay .g19Reading{margin:4.5cqw 0 0;background:#fff1ef;border-radius:3.4cqw;color:#ca3130;font-size:5cqw;font-weight:600;line-height:1.2;padding:3.8cqw 1cqw}
+.g19Overlay .g19Metric{font-size:4.45cqw;margin-right:1.6cqw}
+.g19Overlay .g19Value{font:700 8.4cqw/1.12 Arial,sans-serif}
+.g19Overlay .g19Unit{font:500 3.8cqw/1.2 "Microsoft YaHei",sans-serif;margin-left:1cqw}
+.g19Overlay .g19Due{font-size:5.6cqw;font-weight:700;margin-top:4.5cqw;color:#156ce3}
+.g19Overlay .g19Prompt{font-size:3.85cqw;color:#526a88;margin:3cqw auto 0;text-wrap:balance}
+.g19Overlay .g19Actions{display:flex;gap:2.8cqw;margin-top:5cqw}
+.g19Overlay.g19Tablet .g19Actions{flex-direction:column}
+main .g19Overlay button.g19Btn{
+ flex:1;min-height:12cqw;padding:2.8cqw 2cqw;
+ color:white;background:#217aff;border-radius:3.2cqw;font-size:4.4cqw;font-weight:600
+}
+main .g19Overlay button.g19Quiet{background:#eaf3ff;color:#1565cf}
+main .g19Overlay.g19Tablet button.g19Btn{font-size:4.95cqw;min-height:13.1cqw}
+.g19Overlay.g19Tablet .g19DialogTitle{font-size:6cqw}
+.g19Overlay.g19Tablet .g19Owner{font-size:3.95cqw}
+.g19Overlay.g19Tablet .g19Prompt{font-size:4.1cqw}
+main .g19Overlay button.g19Speak{display:flex;width:100%;gap:3.3cqw;margin-top:4.65cqw;text-align:left}
+.g19Overlay .g19Face{display:block;width:11.8cqw;flex:none}
+.g19Overlay .g19Bubble{
+ position:relative;flex:1;display:flex;align-items:center;gap:2cqw;border-radius:3.8cqw;
+ background:#eaf3ff;padding:3.5cqw 3cqw 3.5cqw 3.7cqw;color:#133e78;
+ font-size:4.45cqw;font-weight:500;line-height:1.55;text-wrap:balance;
+}
+.g19Overlay .g19Bubble:before{
+ content:"";position:absolute;left:-1.15cqw;top:calc(50% - 1.45cqw);width:2.9cqw;height:2.9cqw;
+ transform:rotate(45deg);background:#eaf3ff;border-radius:.65cqw;
+}
+.g19Overlay .g19Phrase{flex:1;min-width:0}
+.g19Overlay .g19Clause{display:inline-block;max-width:100%;text-wrap:balance}
+.g19Overlay .g19Wave{display:flex;align-items:center;height:6cqw;gap:.55cqw;flex:none}
+.g19Overlay .g19Wave i{border-radius:1cqw;background:#277afd;width:.78cqw;height:2cqw}
+.g19Overlay .g19Wave i:nth-child(2n){height:4cqw;animation-delay:-.35s}
+.g19Overlay .g19Wave i:nth-child(3){height:6cqw;animation-delay:-.6s}
+.g19Overlay .g19Wrist{display:block;margin:0 auto;width:34cqw}
+.g19Overlay .g19WatchCase{transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+ .g19Overlay .vibrating .g19WatchCase{animation:g19WatchBuzz 1.65s ease-in-out infinite}
+ .g19Overlay .vibrating .g19Waves{animation:g19WatchWaves 1.65s ease-in-out infinite}
+ .g19Overlay .g19Wave i{animation:g19SoundBars .85s ease-in-out infinite}
+}
+@keyframes g19WatchBuzz{
+ 0%,40%,100%{transform:none}
+ 5%,15%,25%,35%{transform:translateX(1.6px) rotate(2deg)}
+ 10%,20%,30%{transform:translateX(-1.6px) rotate(-2deg)}
+}
+@keyframes g19WatchWaves{0%,40%,100%{opacity:1}65%{opacity:.45}}
+@keyframes g19SoundBars{50%{transform:scaleY(.5)}}
+/* A wear notification is nonmodal. It should not block interaction under the banner. */
+main .g19Overlay.g19Floating{background:none;pointer-events:none}
+.g19Overlay .g19Push{
+ display:flex;align-items:center;flex:none;width:100%;background:#fffffffa;
+ pointer-events:auto;box-shadow:0 1.5cqw 7cqw #162f5333;border-radius:4.7cqw;
+}
+main .g19Overlay button.g19PushBody{flex:1;min-width:0;gap:2.5cqw;padding:3.6cqw;text-align:left;border-radius:4.7cqw}
+.g19Overlay .g19PushContent{display:block;flex:1;min-width:0}
+.g19Overlay .g19PushHeading{display:flex;align-items:center;justify-content:space-between;gap:1.8cqw;font-size:4.05cqw;font-weight:700}
+.g19Overlay .g19PushHeading small{color:#62738d;font-size:3.3cqw;font-weight:400}
+.g19Overlay .g19PushDetail{display:block;color:#324969;font-size:3.68cqw;line-height:1.5;margin-top:.55cqw}
+main .g19Overlay .g19PushClose{flex:none;width:10cqw;height:10cqw;margin-right:2cqw;border-radius:50%;font:6cqw/1 Arial;color:#5a708c}
+.g19Overlay .g19Push+.g19Dialog{margin-top:auto;margin-bottom:auto;transform:translateY(-7cqw)}

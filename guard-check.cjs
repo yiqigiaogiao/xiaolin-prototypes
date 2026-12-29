@@ -18,13 +18,59 @@ async function expectStep(page,end,node){
  }
  if(node.view==='home')return frame.locator('[title="'+(end==='app'?'健康监测':'健康管理')+'"]').first().waitFor()
  if(node.view==='health')return frame.locator('.g19Entry').waitFor()
+ const pad=end==='tablet'
+ assert.doesNotMatch(await page.locator('#details').innerText(),/语音提醒/)
+ if(['wear','alert','before'].includes(node.screen)){
+  const kind=node.screen==='before'?'bp':node.screen
+  const layer=frame.locator('.g19Overlay[data-kind="'+kind+'"]')
+  await layer.waitFor()
+  assert.equal(await layer.getAttribute('data-step'),node.view)
+  const flat=(await layer.textContent()).replace(/\s+/g,'')
+  assert.doesNotMatch(flat,/语音提醒/)
+  assert.equal(await frame.locator('.g19').count(),0)
+  await frame.locator('[title="'+(pad?'健康管理':'健康监测')+'"]').first().waitFor()
+  if(kind==='alert'){
+   const expected={alert:'心率128次/分',respiration:'呼吸频率30次/分',oxygen:'血氧89%',hypertension:'血压162/98mmHg'}[node.view]
+   assert.ok((await layer.locator('.g19Reading').textContent()).replace(/\s+/g,'').includes(expected),flat)
+   if(pad)await layer.locator('.g19Wrist.vibrating svg').waitFor()
+   else assert.ok((await layer.locator('.g19Push').textContent()).replace(/\s+/g,'').includes(expected))
+  }
+  if(pad){
+   await layer.locator('.g19Speak .g19Bubble').waitFor()
+   if(kind==='bp')assert.ok(flat.includes('还有2分钟')&&flat.includes('08:00'))
+   if(kind==='wear'){
+    assert.ok(flat.includes('检测到手表未佩戴，请佩戴好后点击确认')&&flat.includes('我已佩戴')&&flat.includes('忽略今日提醒'))
+    if(node.view==='retry')assert.ok(flat.includes('暂未收到有效体征'))
+    if(node.view==='second')assert.ok(flat.includes('5分钟后'))
+   }
+  }else if(kind==='wear'){
+   assert.equal(await layer.locator('.g19Dialog').count(),0)
+   assert.ok(flat.includes(node.label+'，请确认用户状态'),flat)
+  }
+  return
+ }
+ if(pad&&['ignored','recovered'].includes(node.view)){
+  assert.equal(await frame.locator('.g19Overlay').count(),0)
+  return frame.locator('[title="健康管理"]').first().waitFor()
+ }
+ if(!pad){
+  if(node.screen==='away'||node.screen==='return')return frame.locator('.g19Banner').filter({hasText:node.screen==='away'?'老人开启了外出模式，请留意':'老人手表已连接，关闭外出模式'}).waitFor()
+  if(node.view==='messageHome')return frame.locator('[aria-label="消息"][data-guard-unread="4"]').waitFor()
+  if(node.view==='messageBoard')return frame.locator('[data-guard-inbox][data-unread="4"]').waitFor()
+  if(node.view==='messageDetail')return frame.locator('.g19Inbox[data-view=detail]').getByText('血压 162/98 mmHg').waitFor()
+  if(node.screen==='inbox'){
+   await frame.locator('.g19Inbox[data-view=list]').waitFor()
+   assert.equal(await control(page,'message').count(),node.view==='finish'?2:4)
+   if(node.view==='messageRead')assert.equal(await frame.locator('[data-g="message"][data-read="true"]').count(),1)
+   return
+  }
+ }
  const panel=frame.locator('.g19')
  assert.equal(await panel.getAttribute('data-view'),node.screen,node.view)
  assert.equal(await panel.getAttribute('data-step'),node.view,node.view)
  const text=await panel.innerText()
- const visible={alert:'心率 128',respiration:'呼吸频率 30',oxygen:'血氧 89%',hypertension:'血压 162/98',manual:'手动测量中',manualResult:'123/79',before:'还有 2 分钟',autoMeasure:'08:00 定时',result:'123/79',retry:'暂未收到有效体征',second:'已完成两次',ignored:'今日已忽略',recovered:'恢复同步',saved:'每天 4 次',night:'23:00',morning:'07:00',low:'电量不足',offline:'设备离线',signal:'信号中断',return:end==='app'?'老人手表已连接':'手表蓝牙已连接',away:end==='app'?'老人开启了外出模式':'小林已开启外出模式'}
+ const visible={manual:'手动测量中',manualResult:'123/79',autoMeasure:'08:00 定时',result:'123/79',saved:'每天 4 次',night:'23:00',morning:'07:00',return:'手表蓝牙已连接',away:'小林已开启外出模式'}
  if(visible[node.view])assert.ok(text.includes(visible[node.view]),node.view+' '+text)
- if(node.screen==='wear'&&end==='tablet')assert.ok(text.includes('我已佩戴')&&text.includes('忽略今日提醒'))
  if(node.view==='disabled'){
   assert.equal(await control(page,'enable').getAttribute('aria-checked'),'false')
   assert.equal(await control(page,'away').count(),0)
@@ -100,31 +146,66 @@ async function directRoutes(pages){
  }
  const [app,tablet]=pages
  const scenario=(p,label)=>p.locator('#flowActions button').filter({hasText:label}).first().click()
+ const dismissed=async p=>screen(p).locator('.g19Overlay').waitFor({state:'hidden'})
+ // A modal sits above the unmodified settings page, not a new destination.
+ for(const p of pages)await screen(p).locator('.g19').evaluate(el=>{el.dataset.keep='yes'})
  await scenario(tablet,'模拟体征异常')
- for(const p of pages)await screen(p).locator('.g19[data-view=alert]').getByText('心率 128 次/分',{exact:true}).waitFor()
+ for(const p of pages)await screen(p).locator('.g19Dialog .g19Value').filter({hasText:'128'}).waitFor()
+ await screen(tablet).locator('.g19Wrist.vibrating').waitFor()
+ await screen(app).locator('.g19Push').getByText(/心率 128/).waitFor()
  await scenario(tablet,'呼吸频率超限')
- await screen(app).getByText('呼吸频率 30 次/分',{exact:true}).waitFor()
- for(const p of pages)await screen(p).locator('.g19Notice .g19Btn').click()
+ await screen(app).locator('.g19Push').getByText(/呼吸频率 30/).waitFor()
+ for(const p of pages){
+  await control(p,'ack').click()
+  await dismissed(p)
+  assert.equal(await screen(p).locator('.g19[data-keep=yes]').count(),1)
+ }
  await scenario(tablet,'语音「小林小林')
  await screen(app).locator('.g19Banner').filter({hasText:'老人开启了外出模式，请留意'}).waitFor()
  await scenario(tablet,'模拟蓝牙重连')
- await screen(app).getByText('老人手表已连接，关闭外出模式',{exact:true}).waitFor()
- await screen(app).locator('.g19Notice .g19Btn').click()
+ await screen(app).locator('.g19Banner').filter({hasText:'老人手表已连接，关闭外出模式'}).waitFor()
  assert.equal(await control(tablet,'away').getAttribute('aria-checked'),'false')
- await tablet.locator('#chapters button').filter({hasText:'佩戴异常提醒'}).click()
+ for(const p of pages)await p.locator('#chapters button').first().click()
+ await screen(app).locator('[aria-label="消息"][data-guard-unread]').waitFor()
+ await scenario(tablet,'模拟体征异常')
+ for(const p of pages)await screen(p).locator('.g19Overlay').waitFor()
+ const counts=async kind=>tablet.evaluate(k=>JSON.parse(localStorage[Object.keys(localStorage).find(key=>key.startsWith('xl-guard19:'))]).events.filter(e=>e.kind===k).length,kind)
+ await control(tablet,'replay').click()
+ assert.equal(await counts('alert'),3)
+ for(const p of pages)await control(p,'ack').click()
+ const msg=screen(app).locator('[aria-label="消息"]')
+ const unread=Number(await msg.getAttribute('data-guard-unread'))
+ assert.ok(unread>=3)
+ await msg.click()
+ const entry=screen(app).locator('[data-guard-inbox]')
+ await entry.click()
+ await control(app,'message').first().click()
+ await screen(app).locator('.g19MsgDetail').getByText('心率 128 次/分').waitFor()
+ await control(app,'messageBack').click()
+ assert.equal(await control(app,'message').first().getAttribute('data-read'),'true')
+ await control(app,'messageBack').click()
+ assert.equal(await entry.getAttribute('data-unread'),String(unread-1))
+ await scenario(tablet,'连续 1 小时无数据')
+ await screen(app).locator('.g19Push').getByText(/手表未佩戴\/设备离线\/电量不足，请确认用户状态/).waitFor()
+ await control(app,'ack').click()
  await control(tablet,'check').click()
  await screen(tablet).getByText(/暂未收到有效体征/).waitFor()
  await scenario(tablet,'快进 5 分钟')
- await screen(tablet).getByText(/已完成两次语音/).waitFor()
+ await screen(tablet).getByText(/5 分钟后/).waitFor()
+ assert.equal(await counts('wear'),1)
+ await dismissed(app)
  await scenario(tablet,'佩戴及数据恢复')
- await screen(tablet).locator('.g19[data-view=recovered]').waitFor()
- await screen(tablet).locator('.g19Notice .g19Btn').click()
+ await dismissed(tablet)
  await scenario(tablet,'连续 1 小时无数据')
- await screen(app).getByText(/电量不足，请确认用户状态/).waitFor()
  await control(tablet,'ignore').click()
- await screen(tablet).getByText(/今日已忽略佩戴提醒/).waitFor()
+ await dismissed(tablet)
  await scenario(tablet,'连续 1 小时无数据')
  assert.equal(await control(tablet,'ignore').count(),0)
+ assert.equal(await counts('wear'),2)
+ await scenario(tablet,'模拟体征异常')
+ await screen(app).locator('.g19Dialog [data-g=inbox]').click()
+ await screen(app).locator('.g19MsgDetail').getByText('心率 128 次/分').waitFor()
+ await control(tablet,'ack').click()
  await tablet.evaluate(()=>{
   for(const k of Object.keys(localStorage))if(k.startsWith('xl-guard19:'))localStorage.removeItem(k)
  })

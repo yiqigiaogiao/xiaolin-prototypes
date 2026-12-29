@@ -32,10 +32,8 @@ main .g19 button.g19Row+.g19Row{border-top:1px solid #edf1f8}
 .g19 .g19Row[data-g=sleep] em{color:#7661e7;background:#f1edff}
 .g19 em svg{width:62%;height:62%}
 .g19 .g19Row b{color:#8599b7;font:5.7cqw/1 Arial}
-.g19 .g19Mask{display:grid;align-items:center;position:absolute;inset:0;padding:5cqw;background:#0a1b3866}
 .g19 .g19Body .g19Notice{padding:6cqw;text-align:center;margin:0;border-radius:5cqw}
 .g19 .g19Notice em{width:16cqw;height:16cqw;border-radius:50%;margin:0 auto 4cqw}
-.g19 .g19Notice.warning em{color:#ef553c;background:#fff0eb}
 .g19 .g19Notice span,.g19 .g19Log small{font-size:3.5cqw;color:#58708f}
 .g19 .g19Notice strong{display:block;font-size:5.5cqw;line-height:1.55;margin:3cqw 0}
 .g19 .g19Notice p,.g19 .g19Log p{font-size:3.9cqw;color:#456083;margin:2cqw 0 4cqw}
@@ -51,6 +49,5 @@ main .g19 .g19Body,main .g19 .g19Body article{width:100%;max-width:none}main .g1
 main .watchView button.g19Entry{border:0}
 main .watchView.watchPaper button.g19Entry{position:absolute;top:12.9cqw;left:11.7cqw;width:24cqw;height:10cqw;padding:0;margin:0;z-index:2;background:transparent;color:#126ce5;font-size:3.45cqw;justify-content:center}
 main .watchView.watchPaper button.g19Entry:after{display:none}
-main .artboard.g19Locked{overflow:hidden}
 main button.g19Banner{position:absolute;inset:4cqw 3cqw auto;z-index:90;width:94cqw;height:auto;text-align:left;background:white;color:#1e4277;padding:4cqw;border:0;border-radius:4cqw;box-shadow:0 2cqw 7cqw #18346433;font:600 4cqw/1.5 sans-serif}
 .g19 .g19Status{padding:2.6cqw 3.5cqw;margin-bottom:3cqw;background:#e4f8f1;color:#066952;border-radius:3cqw;font-size:3.8cqw;font-weight:600}

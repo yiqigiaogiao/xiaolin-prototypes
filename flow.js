@@ -1,5 +1,15 @@
 function fullModeEnabled(){return fullMode}
 function currentNotificationRelease(){return ['1.8','1.9'].includes(current?.id)||fullMode}
+function guardSpeaking(){return historyGuide.speaking()}
+function guardOnHome(){return current.id==='1.9'&&activeFlow?.nodes[position]?.view==='home'}
+function guardReturn(){
+ const restore=captureNotes()
+ return ()=>{
+  restore()
+  $('#details').querySelectorAll('.numberedNotes,.historyMeta,.historyRoute').forEach(n=>n.remove())
+  historyGuide.refresh()
+ }
+}
 function showGuardStep(view,title,tip){
  const f=flows.find(f=>f.guard&&f.nodes.some(n=>n.view===view))
  if(!f)return
@@ -60,7 +70,8 @@ function drawFlow(message){
   row.append(button)
  })
  const focus=row.children[position-first]
- row.scrollLeft=focus.offsetLeft-row.offsetLeft-(row.clientWidth-focus.clientWidth)/2
+ const left=focus.getBoundingClientRect().left-row.getBoundingClientRect().left
+ row.scrollLeft+=left-(row.clientWidth-focus.clientWidth)/2
  const atShares=fullMode&&tabletFlow&&nodes[position]?.key==='电子相框'
  const shareHint=atShares?'点照片看原图和聊天，或切换到「我的喜欢」「时光相册」。':''
  $('#flowHint').textContent=message||shareHint||hint||nodes[position]?.tip||'点击步骤可预览页面，具体操作在设备内完成。'

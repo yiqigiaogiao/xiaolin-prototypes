@@ -86,9 +86,14 @@ for(const product of ['app','tablet']){
   if(release.id==='1.9'||release.id==='1.6'){
    if(product==='app'&&release.id==='1.9')html=html.replace('if(basicPage)parent.mountBasicPages(',()=>basicPages+'\nif(basicPage)mountBasicPages(')
    const gate=release.id==='1.9'?'true':'parent.fullModeEnabled?.()'
-   html=html.replace('</style>',()=>read('guard19.css')+(product==='tablet'?read('guard-settings.css'):'')+'</style>')
-    .replace('return {boardImage,careSwitch',()=> 'if('+gate+'){\n'+read('guard-rules.js')+'\n'+(product==='tablet'?read('guard-settings.js'):'')+'\n'+read('guard19.js')+'\n}\nreturn {boardImage,careSwitch')
-    .replace('if(!connected)syncMeasurement(p,s)','if(!connected){syncMeasurement(p,s);window.guard19?.reconnect(p,s)}')
+   const guardCode=['guard-rules.js','guard-popup.js',product==='tablet'?'guard-settings.js':'guard-inbox.js'].map(read).join('\n')+'\n'+read('guard19.js').replace('// DELIVERY',()=>read('guard-delivery.js'))
+   html=html.replace('</style>',()=>read('guard19.css')+read('guard-popup.css')+read(product==='tablet'?'guard-settings.css':'guard-inbox.css')+'</style>')
+    .replace('return {boardImage,careSwitch',()=> 'if('+gate+'){\n'+guardCode+'\n}\nreturn {boardImage,careSwitch')
+    .replace('if(!noticeHomeVisible())return\n  noticeReset()', 'if(!noticeHomeVisible()||window.guard19?.previewing())return\n  noticeReset()')
+    .replace('function back(){if(Care.back())','function back(){if(window.guard19?.back()||Care.back())')
+    .replace('PhotoFrame.mount(n,b)','PhotoFrame.mount(n,b);window.guard19?.mount(n)')
+    .replace("!root.querySelector('#care,.artboard,#frame16')","!root.querySelector('#care,.artboard,#frame16,.g19Overlay')")
+    .replace('if(!connected)syncMeasurement(p,s)','if(!connected)syncMeasurement(p,s);window.guard19?.link(p,s,!connected)')
     .replace('list.append(header,row)','list.append(header,row);window.guard19?.entry(list,p,devices.find(isWatch))')
     .replace("const dates=block('nav','watchDates')","if(!pad)window.guard19?.entry(el,p,s);const dates=block('nav','watchDates')")
   }

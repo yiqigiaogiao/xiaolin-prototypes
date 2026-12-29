@@ -265,7 +265,7 @@ const historyGuide=(()=>{
   const route=make('div','','historyRoute')
   route.append(make('b',f.guard?'当前角色　':'入口　'),f.guard?(tabletFlow?'手表佩戴者 · 平板':'监护人 · 安卓 App'):f.nodes[position-1]?.label||n.label,make('br'),make('b',f.guard?'下步演示　':'去向　'),next||(routeInfo?.next?'下一场景 · '+routeInfo.next.name:routeInfo?'本版体验完成':'本场景结束'))
   if(f.guard){
-   const area=root.querySelector('.g19Mask')||root
+   const area=root.querySelector('.g19Overlay')||root.querySelector('.g19Inbox')||root.querySelector('.g19')||root
    const rows=[...area.querySelectorAll('[data-note]')].filter(a=>a.getBoundingClientRect().width).map(anchor=>{
     const [label,rule]=anchor.dataset.note.split('|')
     return {anchor,label,rule}
@@ -417,7 +417,12 @@ const historyGuide=(()=>{
      [[home,g.pressure],['立即测量',g.manual,g.manualResult],['开启定时',g.scheduled],['取消','保留原计划']],
      [[g.scheduled],['重复时间',g.duplicate,g.edited],['有效时间',g.edited]],
      [[g.edited,g.saved],['到达测量前两分钟',g.before,g.autoMeasure,g.result],['睡眠时段','跳过此次定时测量']]]
-    case 'alert':return [[[home],...[g.alert,g.respiration,g.oxygen,g.hypertension].map(step=>['独立超限',step,g.inbox])]]
+    case 'alert':return [
+     [['任一体征超限'],...[g.alert,g.respiration,g.oxygen,g.hypertension].map(step=>[step.flow.nodes[step.i].label,step,tabletFlow?g.inbox:'弹窗与通知同步送达'])],
+     ...(tabletFlow?[]:[
+      [['手机告警'],['查看消息',g.messageDetail,g.messageRead],['关闭弹窗',g.messageHome,g.messageBoard,g.inbox]],
+      [[g.inbox],['点开告警',g.messageDetail,g.messageRead],['直接返回','保留未读']]])
+    ]
     case 'wear':return tabletFlow?[
      [['持续一小时无有效数据'],['允许提醒',g.wear],['夜间、外出或已忽略','暂停佩戴提醒']],
      [[g.wear],['数据恢复',g.recovered],['确认未恢复',g.retry,g.second],['忽略今日',g.ignored]],
@@ -646,5 +651,5 @@ const historyGuide=(()=>{
   dialog.showModal()
   if(items.length)show(overview?null:items.includes(focus)?focus:items[0])
  }
- return {start17,firstStep,tour,crossScene,walk,reset,start,stop,jump,menu,refresh,note,map}
+ return {speaking:()=>talking||playing15,start17,firstStep,tour,crossScene,walk,reset,start,stop,jump,menu,refresh,note,map}
 })()

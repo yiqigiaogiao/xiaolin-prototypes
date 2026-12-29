@@ -14,7 +14,7 @@ function guardSettings(host,kind,state,send,back){
  if(pressure){
   form.innerHTML='<div class="g19Panel">'+
    '<button type="button" class="g19Auto" role="switch" aria-checked="'+state.bp+'" data-note="动态血压监测|默认关闭。开启后每天按计划自动测量，关闭仍可手动测量。">动态血压监测<span></span></button>'+
-   '<p>'+(state.bp?'每次自动测量前 2 分钟，小林会语音提醒您。':'开启后每天定时测量，小林会提前 2 分钟提醒您。')+'</p></div>'+manual
+   '<p>'+(state.bp?'小林会在每次测量前 2 分钟提醒您。':'开启后每天定时测量，小林会提前 2 分钟提醒您。')+'</p></div>'+manual
   form.querySelector('.g19Auto').onclick=()=>send('bp',!state.bp)
   form.querySelector('.g19Measure').onclick=()=>send('manual')
   if(!state.bp)return

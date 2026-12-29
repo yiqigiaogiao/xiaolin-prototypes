@@ -1,0 +1,41 @@
+/* Match the fifth message card to the 200 × 432 App artboard. Existing
+   system, emergency, call and family-frame entries keep their own hit areas. */
+main button[data-guard-unread]:not(.frameReplyDot,.g19MessagesTab)::after{content:"";position:absolute;right:29%;top:9%;width:2.5cqw;height:2.5cqw;background:#ee3947;border:.45cqw solid white;border-radius:50%}
+main button[data-guard-inbox],main .g19Inbox .g19MsgButton{display:flex;align-items:center;text-align:left;color:#142948;font:4cqw/1.45 "Microsoft YaHei",sans-serif;background:white;border:0;box-shadow:0 1cqw 3cqw #295e9610;cursor:pointer;box-sizing:border-box}
+main button[data-guard-inbox]{position:absolute;top:65.28%;left:4.5%;width:91%;height:11.57%;border-radius:4cqw;padding:0 4cqw;gap:4.1cqw}
+.g19MsgIcon{display:grid;place-items:center;width:13.4cqw;height:13.4cqw;border-radius:50%;color:#00a782;background:#dcf8f1;flex:none}
+.g19MsgIcon svg{width:57%;height:57%}
+.g19MsgIcon.alert{color:#ed5365;background:#ffe9ed}
+.g19MsgIcon.wear{color:#ec881c;background:#fff0dd}
+.g19MsgIcon.away{color:#337df2;background:#e6f1ff}
+.g19MsgLines{display:block;min-width:0;flex:1}
+.g19MsgLines strong,.g19MsgLines>span{display:block}
+.g19MsgLines strong{font-size:4.15cqw}
+.g19MsgLines>span{font-size:3.45cqw;margin-top:1cqw;color:#687e98}
+main button[data-guard-inbox] .g19MsgLines>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g19MsgArrow{font-size:6cqw;color:#8da3ba;line-height:1}
+.g19MsgMeta{display:grid;justify-items:end;align-items:center;gap:1.5cqw;margin-right:-1cqw}
+.g19MsgMeta time,.g19Inbox time{font-size:3cqw;color:#758ca8}
+.g19MsgBadge{background:#f13747;color:white;line-height:4.8cqw;padding:0 1.25cqw;border-radius:9cqw;min-width:4.8cqw;box-sizing:border-box;text-align:center;font-size:3cqw}
+main button[data-guard-inbox][data-unread="0"] .g19MsgBadge{visibility:hidden}
+main .artboard.g19Inbox{position:absolute;inset:0;display:flex;flex-direction:column;z-index:18;background:linear-gradient(#d6ebff,#f4f8fd 25%,#f1f6fd);font:4cqw/1.48 "Microsoft YaHei",sans-serif;color:#142948;padding:5cqw 4.5cqw 6cqw;overflow:hidden;text-align:left;box-sizing:border-box}
+.g19Inbox *{box-sizing:border-box}
+.g19Inbox header{position:relative;display:flex;justify-content:center;align-items:center;min-height:11cqw;font-size:5cqw}
+main .g19Inbox .g19MsgButton[data-g="messageBack"]{position:absolute;inset:0 auto 0 0;background:transparent;font:8cqw/1 Arial;width:12cqw;padding:0 0 1cqw 0;box-shadow:none}
+.g19Inbox .g19MsgBody{overflow:auto;scrollbar-width:none;flex:1;min-height:0;padding:2cqw 0 6cqw}
+.g19MsgWho{font-size:3.7cqw;color:#47668b;margin:2cqw 1cqw 4cqw}
+main .g19Inbox button[data-g="message"]{position:relative;width:100%;border-radius:4cqw;margin:0 0 3cqw;padding:4.25cqw 3.4cqw;gap:3cqw}
+main .g19Inbox button[data-g="message"] .g19MsgLines strong{padding-right:18cqw}
+main .g19Inbox button[data-g="message"] .g19MsgLines>span{color:#385473;font-size:3.65cqw;line-height:1.55;overflow-wrap:anywhere}
+main .g19Inbox button[data-g="message"] time{position:absolute;top:5cqw;right:4cqw}
+main .g19Inbox button[data-read="false"] .g19MsgIcon{position:relative}
+main .g19Inbox button[data-read="false"] .g19MsgIcon::after{content:"";position:absolute;right:0;top:0;background:#f13747;border:.55cqw solid white;border-radius:50%;width:2.45cqw;height:2.45cqw}
+.g19Inbox .g19MsgDetail,.g19Inbox .g19MsgEmpty{background:white;border-radius:4.5cqw;margin-top:4cqw;padding:7cqw 5cqw;text-align:center;box-shadow:0 1cqw 4cqw #295e960c}
+.g19MsgDetail .g19MsgIcon{width:17cqw;height:17cqw;margin:0 auto 3cqw}
+.g19MsgDetail strong{display:block;font-size:5cqw}
+.g19MsgDetail time{display:block;margin-top:2cqw;font-size:3.4cqw}
+.g19MsgDetail p{padding:4.6cqw 3cqw;border-radius:3cqw;background:#edf5ff;color:#1e66c5;overflow-wrap:anywhere;font-weight:600;font-size:4.5cqw;margin:5cqw 0}
+.g19MsgDetail[data-kind="alert"] p{color:#d83a4c;background:#fff1f2;font-size:5.2cqw}
+.g19MsgDetail dl{display:grid;grid-template-columns:auto 1fr;gap:3cqw;font-size:3.8cqw;margin:0}
+.g19MsgDetail dt{color:#6b819c;text-align:left}
+.g19MsgDetail dd{text-align:right;overflow-wrap:anywhere;margin:0}
