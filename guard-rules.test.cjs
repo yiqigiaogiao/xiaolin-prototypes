@@ -107,6 +107,23 @@ test('夜间和外出只阻止佩戴异常，蓝牙重连后只通知家人一�
  assert.deepEqual(s.events.map(e=>e.kind),['return','alert','away'])
 })
 
+test('定时关闭时可预存测量时间，保存和手动测量都不会启用自动测量',()=>{
+ const act=scenario()
+ const plan=['07:33','12:00','18:00']
+ const saved=act('times',plan,at(7))
+ assert.deepEqual(saved.times,plan)
+ assert.equal(saved.bp,false)
+ assert.equal(act('tick',null,at(7,31)).events.length,0)
+ assert.equal(act('tick',null,at(7,33)).events.length,0)
+ const manual=act('manual',null,at(8))
+ assert.equal(manual.bp,false)
+ assert.deepEqual(manual.times,plan)
+ assert.deepEqual(manual.events.map(e=>e.kind),['result'])
+ act('bp',true,at(9))
+ assert.equal(act('tick',null,at(11,58)).events[0].kind,'bp')
+ assert.deepEqual(act('bp',false,at(12,30)).times,plan)
+})
+
 test('动态血压默认关闭，手动独立；自定义计划去重，提前两分钟提醒，夜间暂停',()=>{
  const act=scenario()
  assert.equal(act('tick',null,at(8)).events.length,0)

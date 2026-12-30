@@ -1,5 +1,5 @@
 // The switch takes effect immediately. Schedule edits stay local until saved.
-function guardSettings(host,kind,state,send,back){
+function guardSettings(host,kind,state,send,back,draft){
  const pressure=kind==='pressure'
  const form=document.createElement('div')
  form.className='g19Settings'
@@ -13,14 +13,13 @@ function guardSettings(host,kind,state,send,back){
   '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>立即测量血压</button>'
  if(pressure){
   form.innerHTML='<div class="g19Panel">'+
-   '<button type="button" class="g19Auto" role="switch" aria-checked="'+state.bp+'" data-note="动态血压监测|默认关闭。开启后每天按计划自动测量，关闭仍可手动测量。">动态血压监测<span></span></button>'+
-   '<p>'+(state.bp?'小林会在每次测量前 2 分钟提醒您。':'开启后每天定时测量，小林会提前 2 分钟提醒您。')+'</p></div>'+manual
+   '<button type="button" class="g19Auto" role="switch" aria-checked="'+state.bp+'" data-note="动态血压监测|开关只控制定时测量。关闭时仍可编辑并保存计划，也能立即测量。">动态血压监测<span></span></button>'+
+   '<p>'+(state.bp?'小林会在每次测量前 2 分钟提醒您。':'可先保存测量时间，开启后按计划测量。')+'</p></div>'+manual
   form.querySelector('.g19Auto').onclick=()=>send('bp',!state.bp)
   form.querySelector('.g19Measure').onclick=()=>send('manual')
-  if(!state.bp)return
  }
  const editor=document.createElement('div')
- editor.innerHTML='<div class="g19Panel" data-note="'+(pressure?'测量计划|默认每天 08:00、12:00 和 18:00 各一次。可增删时间，至少保留一次。':'睡眠时段|默认 22:00 至次日 06:00。结束时间早于开始时间时按跨天计算。')+'">'+
+ editor.innerHTML='<div class="g19Panel" data-note="'+(pressure?'测量计划|默认每天 08:00、12:00、18:00 各一次。可调整时间和次数，至少保留一次。':'睡眠时段|默认 22:00 至次日 06:00。结束时间早于开始时间时按跨天计算。')+'">'+
   '<div class="g19Heading"><strong>'+(pressure?'测量时间':'夜间睡眠时段')+'</strong><span></span></div>'+
   '<div class="g19Times"></div>'+
   (pressure?'<button type="button" class="g19Add">＋ 添加测量时间</button><p class="g19Skip" hidden></p>':'<p>睡眠时段内暂停佩戴提醒和定时血压测量，继续监测心率、呼吸频率和血氧。</p>')+
@@ -67,7 +66,7 @@ function guardSettings(host,kind,state,send,back){
   list.append(row)
   return field
  }
- const defaults=pressure?state.times:[state.start,state.end]
+ const defaults=pressure?(draft?.times||state.times):[state.start,state.end]
  defaults.forEach(add)
  update()
  if(pressure)editor.querySelector('.g19Add').onclick=()=>{

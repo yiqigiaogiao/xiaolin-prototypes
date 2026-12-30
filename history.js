@@ -414,7 +414,7 @@ const historyGuide=(()=>{
    switch(f.nodes[0].view){
     case 'home':return [[[g.home,g.health,g.hub],['关闭',g.disabled],['开启',g.enabled]]]
     case 'pressure':return [
-     [[home,g.pressure],['立即测量',g.manual,g.manualResult],['开启定时',g.scheduled],['取消','保留原计划']],
+     [[home,g.pressure],['立即测量',g.manual,g.manualResult,g.pressure],['先保存时间','定时开关保持原状态'],['开启定时',g.scheduled],['取消','保留原计划']],
      [[g.scheduled],['重复时间',g.duplicate,g.edited],['有效时间',g.edited]],
      [[g.edited,g.saved],['到达测量前两分钟',g.before,g.autoMeasure,g.result],['睡眠时段','跳过此次定时测量']]]
     case 'alert':return [

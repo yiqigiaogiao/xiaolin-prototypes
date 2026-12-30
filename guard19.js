@@ -5,7 +5,7 @@ window.guard19=(()=>{
   health:[pad?'健康管理':'健康监测',pad?'在目标手表卡片右侧点击「手表健康看护」。点击手表图片或名称可查看设备详情、解绑。':'打开手表健康看护。切换使用人或设备后，各自的设置和提醒分开保存。'],
   hub:['手表健康看护',pad?'看护默认开启。外出模式仅在开启看护时可见。血压检测单独设置。':'监护人可以开关看护和外出模式，查看家人体征与提醒记录。'],
   measuring:['正在测量血压','测量完成后自动显示本次结果。'],
-  pressure:['血压检测设置','动态血压监测默认关闭。可单独手动测量，也可开启定时测量并调整次数和时间。'],
+  pressure:['血压检测设置','开关只控制定时测量。关闭时也能调整测量次数和时间、保存计划，或立即测量一次。'],
   sleep:['夜间睡眠时段','睡眠期间只保留基础体征监测和异常告警，暂停佩戴提醒和定时血压测量。'],
   before:['血压测量提醒','每次计划测量前 2 分钟，小林会提前播报。下方可预览测量完成。'],
   result:['血压检测结果','测量结果同步至机器人本地与云端。超限时同时提醒本人和监护人。'],
@@ -25,7 +25,13 @@ window.guard19=(()=>{
  const sample=(kind,title,text,at=Date.now())=>({kind,title,text,at})
  let watch='',key='',view='hub',screen,preview=null,selected=null
  const active=()=>screen?.isConnected&&person()&&person().hw.includes(watch)&&key===keyFor(person(),watch)
- let listOffset=0
+ let listOffset=0,pressureDraft=null
+ // Keep this form's unsaved rows across a switch change or a single reading.
+ function rememberPressure(){
+  if(!pad||view!=='pressure'||!active())return
+  const inputs=screen.querySelectorAll('.g19Times input')
+  if(inputs.length)pressureDraft={key,preview,times:Array.from(inputs,input=>input.value),top:screen.scrollTop}
+ }
  function entry(host,p,s){
   if(!s||!isWatch(s)||!p.hw.includes(s)||!allowed('health',p))return
   const button=document.createElement('button')
@@ -49,6 +55,7 @@ window.guard19=(()=>{
  function send(type,value,time=Date.now()){
   const p=person()
   if(!watch||!p?.hw.includes(watch)||key!==keyFor(p,watch)||!write()||(!pad&&!['enable','away'].includes(type)))return false
+  if(type==='manual'||type==='bp')rememberPressure()
   const prior=load(key)
   const state=guardRules.reduce(prior,{type,value},time)
   const different=JSON.stringify(state)!==JSON.stringify(prior)
@@ -79,7 +86,7 @@ window.guard19=(()=>{
    if(active()){
     if(!state.enabled||switches&&view==='hub')render('hub')
     else if(pad&&type==='bp')render('pressure')
-    else if(pad&&result&&type==='manual'){selected=result;render('result')}
+    else if(pad&&result&&type==='manual'){selected=result;render('result',{view:'manualResult',label:'手动结果',tip:'测量已完成。返回后保留原来的开关和正在编辑的时间。'})}
     else if(view==='inbox'&&fresh.length)render('inbox')
     else if(view==='hub'&&(prior.reason!==state.reason||state.ignored!==prior.ignored)){
      const body=screen.querySelector('.g19Body')
@@ -100,8 +107,10 @@ window.guard19=(()=>{
  // Each guided step rebuilds a local example. Previous, next and deep links never
  // commit the example or deliver a second alert to another browser tab.
  function walk(node){
-  resetPresentation();preview=null;inbox?.resetExample()
   const id=node.view
+  if(['manual','manualResult'].includes(id))rememberPressure()
+  else pressureDraft=null
+  resetPresentation();preview=null;inbox?.resetExample()
   if(!pad&&!appViews.has(node.screen))return open('hub')
   if(['home','health'].includes(id))return open(id)
   const p=person()
@@ -110,7 +119,7 @@ window.guard19=(()=>{
   if(!watch)return open('hub')
   key=keyFor(p,watch)
   const live=load(key)
-  if(id==='hub'&&live.enabled&&!live.wear)return open('hub',watch)
+  if((id==='hub'||id==='pressure')&&live.enabled&&!live.wear)return open(id,watch)
   let state=guardRules.initial()
   const time=(h,m=0,days=0)=>{
    const date=new Date()
@@ -179,7 +188,7 @@ window.guard19=(()=>{
   if(!pad&&which==='inbox')return showInbox()
   resetPresentation()
   close()
-  preview=null;selected=null
+  preview=null;selected=null;pressureDraft=null
   const p=person()
   if(which==='home'||which==='health'){
    window.previewBoard(pad?73:10,true)
@@ -201,7 +210,14 @@ window.guard19=(()=>{
    if(list)list.scrollTop=listOffset
    return
   }
-  if(pad&&['result','before','measuring'].includes(view))return open('pressure',watch)
+  if(pad&&['result','before','measuring'].includes(view)){
+   selected=null
+   if(active()&&pressureDraft?.key===key){
+    preview=pressureDraft.preview
+    return render('pressure')
+   }
+   return open('pressure',watch)
+  }
   open('hub',watch)
  }
  const icon=(path)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+path+'"/></svg>'
@@ -256,7 +272,10 @@ window.guard19=(()=>{
    body.innerHTML='<article class="g19Notice"><em>'+icon(icons.pressure)+'</em><strong data-note="测量中|测量完成后展示结果，超限同步告警。">'+(node.view==='manual'?'手动测量中':'08:00 定时测量中')+'</strong><progress aria-label="测量进度"></progress><p>正在读取手表数据</p>'+action('back','取消测量','soft')+'</article>'
   }
   else if(pad&&['pressure','sleep'].includes(view)){
-   guardSettings(body,view,s,send,goBack)
+   const draft=view==='pressure'&&pressureDraft?.key===key?pressureDraft:null
+   pressureDraft=null
+   guardSettings(body,view,s,send,goBack,draft)
+   if(draft)screen.scrollTop=draft.top
    if(node?.view==='duplicate'){
     body.querySelector('.g19Add').click()
     const field=body.querySelector('.g19Times div:last-child input')
@@ -299,6 +318,7 @@ window.guard19=(()=>{
   if(!pad||!watch||!write())return
   if(view==='hub')homeControls(s)
   if(view==='pressure'&&s.bp)parent.scenario('预览提前提醒',()=>{
+   rememberPressure()
    const time=new Date()
    const [h,m]=s.times[0].split(':')
    time.setHours(+h,+m-2,0,0)

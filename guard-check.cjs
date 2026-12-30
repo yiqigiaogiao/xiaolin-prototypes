@@ -78,6 +78,12 @@ async function expectStep(page,end,node){
  }
  if(node.view==='enabled')assert.equal(await control(page,'enable').getAttribute('aria-checked'),'true')
  if(['awayOn','awayOff'].includes(node.view))assert.equal(await control(page,'away').getAttribute('aria-checked'),String(node.view==='awayOn'))
+ if(node.screen==='pressure'){
+  assert.ok(await frame.locator('.g19Measure').isVisible())
+  assert.ok(await frame.locator('.g19Save').isVisible())
+  assert.ok(await frame.locator('.g19Add').isVisible())
+  assert.ok(await frame.locator('.g19Times input').count()>=1)
+ }
  if(node.view==='duplicate')assert.ok(await frame.locator('.g19Save').isDisabled())
  if(node.view==='edited')assert.equal(await frame.locator('.g19Times input').count(),4)
  if(node.view==='sleepEdit')assert.equal(await frame.locator('.g19Times input').first().inputValue(),'23:00')
@@ -279,10 +285,40 @@ async function settings(page,end){
  await pressure.waitFor()
  assert.match(await pressure.innerText(),/动态血压监测/)
  const toggle=view.locator('.g19Auto')
- assert.equal(await toggle.getAttribute('aria-checked'),'false')
+ const expectPlan=async (on,plan)=>{
+  await times.first().waitFor()
+  assert.equal(await toggle.getAttribute('aria-checked'),String(on))
+  assert.deepEqual(await values(),plan)
+  assert.equal(await view.locator('.g19Times button').count(),plan.length)
+  for(const id of ['.g19Add','.g19Measure','.g19Save'])assert.ok(await view.locator(id).isVisible())
+ }
+ const initial=['08:00','12:00','18:00']
+ const draft=['07:33','12:00','18:00']
+ const readAndReturn=async()=>{
+  await view.locator('.g19Measure').click()
+  await view.locator('.g19[data-step="manualResult"] .g19Btn').click()
+ }
+ await expectPlan(false,initial)
+ await times.first().fill('07:33')
+ await readAndReturn()
+ await expectPlan(false,draft)
  await toggle.click()
- await times.nth(2).waitFor()
- assert.deepEqual(await values(),['08:00','12:00','18:00'])
+ await expectPlan(true,draft)
+ await readAndReturn()
+ await expectPlan(true,draft)
+ await toggle.click()
+ await view.locator('.g19Save').click()
+ await control(page,'pressure').click()
+ await expectPlan(false,draft)
+ await toggle.click()
+ await page.locator('#chapters button').filter({hasText:'动态血压监测'}).click()
+ await expectPlan(true,draft)
+ for(const index of [2,9]){
+  await page.locator('#flowSteps button').nth(index).click()
+  await view.locator('.g19Notice .g19Btn').click()
+  await expectPlan(true,draft)
+ }
+ await times.first().fill('08:00')
  await view.locator('.g19Add').click()
  await times.last().fill('12:00')
  assert.ok(await view.locator('.g19Save').isDisabled())
