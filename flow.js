@@ -16,7 +16,7 @@ function showGuardStep(view,title,tip){
  activeFlow=f;position=f.nodes.findIndex(n=>n.view===view)
  const old=travel
  travel=true
- try{describe(0,title,tip);drawFlow(fullMode?'':tip)}finally{travel=old}
+ tip=tip||f.nodes[position].tip;try{describe(0,title,tip);drawFlow(fullMode?'':tip)}finally{travel=old}
 }
 // The full tour also runs V1.6. Its family scenes must not trigger the timed V1.8 demo.
 function inFamilyFrameTour(){return fullMode&&activeFlow?.group==='电子相框'}
@@ -160,7 +160,7 @@ function navigateFlow(flow,index){
  if(flow.guard){
   const n=flow.nodes[index]
   travel=true
-  try{win.guard19.walk(n)}finally{travel=false}
+  try{(flow.points?win.points:win.guard19).walk(n)}finally{travel=false}
   return
  }
  if(!hasGuide())return historyGuide.jump(flow,index)

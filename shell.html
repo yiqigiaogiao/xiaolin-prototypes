@@ -218,7 +218,7 @@ function catalogItem(v){
   return '<section class="currentRelease">'+card+
    '<section><h3>本次更新</h3><p>'+v.overview+'</p></section>'+
    '<section><h3>各端变化</h3>'+changes('app','家人 App')+changes('tablet','小林平板')+'</section>'+
-   '<section><h3>特色功能</h3>'+(['1.7','1.8','1.9'].includes(v.id)?shortcuts:highlights)+'</section></section>'
+   '<section><h3>特色功能</h3>'+(['1.7','1.8','1.9','2.0'].includes(v.id)?shortcuts:highlights)+'</section></section>'
  }
 }
 function showEntry(win){
@@ -290,7 +290,7 @@ async function render(){
   }
   if(token!==generation)return
  }
- document.body.classList.toggle('guardRelease',current.id==='1.9')
+ document.body.classList.toggle('guardRelease',['1.9','2.0'].includes(current.id))
  document.body.classList.toggle('emptyRelease',!tabletFlow&&current.id==='1.8')
  historyGuide.reset()
  pageMarkers.reset('1.6')
@@ -307,6 +307,8 @@ async function render(){
  $('#badge').textContent=document.title
  hideMenu();$('#dock').hidden=false;document.body.classList.add('guided')
  $('#product').textContent=nameOfProduct+' · 共 '+data.versions.length+' 个版本'
+ const adminLink=document.querySelector('#xl-switch a[data-to="admin"]')
+ if(adminLink&&!fullMode)adminLink.href=new URL(current.id==='2.0'?'points.html':'./',adminLink.href).href
  $('#product').hidden=fullMode
  if(!fullMode){
   $('nav').innerHTML=data.versions.map(catalogItem).join('')

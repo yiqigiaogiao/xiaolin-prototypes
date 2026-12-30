@@ -4,6 +4,12 @@
 
 [开发规范与 Agent 指引](AGENTS.md) · [成员协作流程](CONTRIBUTING.md) · [PR 模板](.github/pull_request_template.md)
 
+## V2.0 积分生成
+
+[家人 App](https://yiqigiaogiao.github.io/xiaolin-prototypes/app/#v2.0) 从「我的」进入积分中心。[平板](https://yiqigiaogiao.github.io/xiaolin-prototypes/tablet/#v2.0) 从首页第二屏进入任务大厅。[积分管理](https://yiqigiaogiao.github.io/xiaolin-prototypes/admin/points.html) 可发布活动、设置每日登录分值、发布有奖问卷和查询发放记录。
+
+使用同一浏览器的同一站点演示。按「下一步」只预览，实际点击完成才记账。绑定数量按模拟操作累计，前 N 名按参与顺序，分享和自定义活动按模拟成功发放。每项活动或任务仅一次，每日登录按本地日期计算。运行 `node --test points.test.cjs` 检查边界。
+
 ## V1.9 手表健康看护
 
 [安卓监护人](https://yiqigiaogiao.github.io/xiaolin-prototypes/app/#v1.9) 从首页「健康监测」进入，[平板本人](https://yiqigiaogiao.github.io/xiaolin-prototypes/tablet/#v1.9) 从首页「健康管理」进入对应手表卡片右侧的「手表健康看护」。点击手表图片或名称仍可查看详情、解绑。版本入口从各自首页开始。只点底部「下一步」可依次走完安卓 4 个场景 23 步、平板 6 个场景 36 步。选择场景或点击流程图节点可直接预览指定状态。安卓只提供两个开关、告警与记录。设置测量计划、手动测量、设置睡眠时段和处理佩戴弹窗仅在平板提供。安卓可接收血压异常数值。体征异常在手机同时显示告警弹窗与通知，关闭后可进入「消息 → 看护消息」查看详情。平板在原页面弹窗，小林用说话气泡提示，手表用振动波表示告警。安卓 V1.8 显示「无内容」，平板 V1.8 保留原消息通知。

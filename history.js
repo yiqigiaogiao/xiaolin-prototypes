@@ -98,10 +98,10 @@ const historyGuide=(()=>{
     if(entry)list.push(entry)
    }
   }
-  if(current.id==='1.9'){
+  if(['1.9','2.0'].includes(current.id)){
    pm.append(scope15)
    scope15.onchange=silence
-   list=flows.filter(f=>f.guard)
+   list=flows.filter(f=>f.guard&&!!f.points===(current.id==="2.0"))
    const f=list.find(x=>encodeURIComponent(x.name)===encoded)||list[0]
    navigateFlow(f,f.nodes[index]?Number(index):entryStep(f))
    return true
@@ -263,7 +263,7 @@ const historyGuide=(()=>{
   const options=decisions(f).find(([i])=>i===position)?.[1]
   const next=f.name==='屏保通知'&&position===2?'点击通知进入对应服务，关闭则继续屏保。':options?options.map(([label,to])=>label+' → '+(typeof to==='string'?to:to.flow.nodes[to.i].label)).join('；'):f.nodes[position+1]?.label
   const route=make('div','','historyRoute')
-  route.append(make('b',f.guard?'当前角色　':'入口　'),f.guard?(tabletFlow?'手表佩戴者 · 平板':'监护人 · 安卓 App'):f.nodes[position-1]?.label||n.label,make('br'),make('b',f.guard?'下步演示　':'去向　'),next||(routeInfo?.next?'下一场景 · '+routeInfo.next.name:routeInfo?'本版体验完成':'本场景结束'))
+  route.append(make('b',f.guard?'当前角色　':'入口　'),f.points?(tabletFlow?'任务参与者 · 平板':'家庭用户 · 安卓 App'):f.guard?(tabletFlow?'手表佩戴者 · 平板':'监护人 · 安卓 App'):f.nodes[position-1]?.label||n.label,make('br'),make('b',f.guard?'下步演示　':'去向　'),next||(routeInfo?.next?'下一场景 · '+routeInfo.next.name:routeInfo?'本版体验完成':'本场景结束'))
   if(f.guard){
    const area=root.querySelector('.g19Overlay')||root.querySelector('.g19Inbox')||root.querySelector('.g19')||root
    const rows=[...area.querySelectorAll('[data-note]')].filter(a=>a.getBoundingClientRect().width).map(anchor=>{
@@ -411,6 +411,11 @@ const historyGuide=(()=>{
    const steps=Object.fromEntries(f.nodes.map(({view},i)=>[view,{flow:f,i}]))
    const home={flow:list[0],i:2}
    const g=steps
+   if(f.points){
+    if(g.ptDetail)return [[[g.ptEntry,g.ptHome],['累计绑定',g.ptBind],['限额活动',g.ptRank],['分享',g.ptShare],['自定义',g.ptCustom]],[[g.ptDetail],['满足条件',g.ptAward],['进度不足','继续参与'],['名额已满或已奖励','不发放']]]
+    if(g.ptLogin)return [[[g.ptLogin],['首次登录',g.ptLoginAward],['当日已领',g.ptAgain],['未启用','不发放']]]
+    return [[[(g.ptEntry||g.ptTasks),...(g.ptEntry?[g.ptTasks]:[]),g.ptTaskForm],['提交成功',g.ptTaskAward,g.ptLog],['未完成','补充回答'],['已完成',g.ptLog]]]
+   }
    switch(f.nodes[0].view){
     case 'home':return [[[g.home,g.health,g.hub],['关闭',g.disabled],['开启',g.enabled]]]
     case 'pressure':return [

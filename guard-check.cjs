@@ -8,7 +8,7 @@ const screen=page=>page.frameLocator('iframe[title="交互模拟器"]')
 const control=(page,name)=>screen(page).locator('[data-g="'+name+'"]')
 const errors=[]
 
-const routes=end=>require('./flow-model.cjs')({product:end,loginSteps:[]}).flows.filter(f=>f.guard)
+const routes=end=>require('./flow-model.cjs')({product:end,loginSteps:[]}).flows.filter(f=>f.guard&&!f.points)
 const planned=end=>routes(end).flatMap(f=>f.nodes)
 async function expectStep(page,end,node){
  const frame=screen(page)

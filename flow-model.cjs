@@ -269,5 +269,30 @@ guard('外出模式','临时暂停佩戴、失联提醒。蓝牙重连后自动�
  ['away',tabletFlow?'语音开启':'收到外出消息',tabletFlow?'老人说“小林小林，我要外出”。开启外出模式，同时通知家人。':'老人通过平板开启外出模式，监护人收到外出通知。',tabletFlow?'hub':'away'],
  ['return','蓝牙重连',tabletFlow?'老人回家，手表与小林蓝牙重连，自动关闭外出模式并通知家人。':'手表蓝牙重新连接，外出模式自动关闭，家人收到恢复通知。',tabletFlow?'hub':'return'],
  ['finish',tabletFlow?'恢复看护':'消息记录',tabletFlow?'手表已连接，按原计划继续监测。当天的忽略设置仍然有效。':'按时间查看蓝牙重连和外出两条消息，确认家人已经回来。',tabletFlow?'hub':'inbox'])
+group='积分生成'
+function reward(name,...steps){
+ flows.push({name,group,hint:steps[0][2],guard:true,points:true,nodes:steps.map(([view,label,tip])=>({key:view,view,label,tip}))})
+}
+if(!tabletFlow){
+ reward('活动积分',
+ ['ptEntry','我的','点击个人资料下方的「积分中心」，查看余额和可参与的活动。'],
+ ['ptHome','积分中心','选择活动查看条件。每个活动只奖励一次，已停用的活动会从列表移除。'],
+ ['ptBind','累计绑定','每次模拟绑定一台设备。累计数量达标后自动获得奖励。'],
+ ['ptRank','前 N 名','按后台名额上限判断，满额后无法继续参与。'],
+ ['ptShare','分享活动','模拟成功分享一次活动，完成后自动到账。'],
+ ['ptCustom','自定义活动','按后台配置的活动要求完成打卡，确认后发放积分。'],
+ ['ptDetail','新发布的活动','查看后台新发布的活动。尚未新建时展示列表首项。'],
+ ['ptAward','活动到账','实际完成活动后，积分立即计入余额。走查示例不会改变余额。'])
+ reward('登录积分',
+ ['ptLogin','每日登录','模拟当天首次登录。积分由后台设置，未启用时不发放。'],
+ ['ptLoginAward','登录到账','登录成功自动发放，无需再次领取。'],
+ ['ptAgain','当日再次登录','当天已经领过的账号不重复发放，次日重新计算。'])
+}
+reward('任务积分',
+ ...(tabletFlow?[['ptEntry','首页第二屏','点击任务大厅，完成后台发布的有奖问卷。']]:[]),
+ ['ptTasks','任务大厅','任务卡展示完成奖励。选择未完成的任务查看问卷。'],
+ ['ptTaskForm','填写问卷','填写答案并提交。未完成、重复提交不会发放积分。'],
+ ['ptTaskAward','任务到账','按发布任务时设置的分值自动到账。App 与平板共用同一份示例积分。'],
+ ['ptLog','积分明细','按时间倒序核对每笔积分的来源、名称和金额。只有实际完成操作才写入记录。'])
 return {flows,homeKey,homeFlow,onboarding,faceLogin,phoneOnly}
 }

@@ -45,7 +45,7 @@ for(const product of ['app','tablet']){
    data.screens[release.id]='<!doctype html><html lang="zh"><meta charset="utf-8"><main style="font:18px system-ui;color:#607590;display:grid;place-content:center;height:95vh">无内容</main></html>'
    continue
   }
-  const notice=['1.8','1.9'].includes(release.id)
+  const notice=['1.8','1.9','2.0'].includes(release.id)
   const v=notice?{...release,id:'1.6'}:release
   const revised=v.id==='1.5',frame=revised||v.id==='1.6'
   // Preserve the original frame embedded in the V1.5 call and health screens.
@@ -97,6 +97,16 @@ for(const product of ['app','tablet']){
     .replace("main.append(photo,text,'›')","main.append(photo,text)")
     .replace('card.append(main,actions)',"card.append(main);if(!window.guard19?.entry(card,p,s))main.append('›');card.append(actions)")
     .replace("const dates=block('nav','watchDates')","if(!pad)window.guard19?.entry(el,p,s);const dates=block('nav','watchDates')")
+  }
+  if(['1.6','2.0'].includes(release.id)){
+   if(product==='app'&&release.id==='2.0')html=html.replace('if(basicPage)parent.mountBasicPages(',()=>basicPages+'\nif(basicPage)mountBasicPages(')
+   const pointsCode=['admin/points-core.js','admin/points-client.js','points-bridge.js'].map(read).join('\n')
+   const enabled=release.id==='2.0'?'true':'parent.fullModeEnabled?.()'
+   html=html.replace('</style>',()=>read('admin/points.css')+'</style>')
+    .replace('return {boardImage,careSwitch',()=> 'if('+enabled+'){\n'+pointsCode+'\n}\nreturn {boardImage,careSwitch')
+    .replace('PhotoFrame.mount(n,b)','PhotoFrame.mount(n,b);window.points?.mount(n)')
+    .replace('function back(){','function back(){if(window.points?.back())return;')
+    .replace('D.demoInstalled=true;save();scanRobot()','window.points?.login();D.demoInstalled=true;save();scanRobot()')
   }
   data.screens[release.id]=frame?html.replace(/\r\n/g,'\n'):html
  }
