@@ -1,6 +1,8 @@
 const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto')
 process.chdir(__dirname)
 const read=f=>fs.readFileSync(f,'utf8')
+const pointShell=require('./points-shell.cjs')
+fs.writeFileSync('admin/points.html',pointShell.render(read('admin/device-manage.html')))
 const familyDir='frame/family/'
 const familyTemplates=Object.fromEntries(fs.readdirSync(familyDir).filter(name=>name.endsWith('.html')).map(name=>{
  const markup=read(familyDir+name).replace(/\s*\r?\n\s*/g,'')
@@ -246,7 +248,7 @@ for(const file of fs.readdirSync('admin').filter(name=>name.endsWith('.html'))){
  const source=read('admin/'+file).replace('<!-- ADMIN_REGISTRY -->',()=>read('admin-registry.html').replace(/^\uFEFF/,''))
  const anchor=file==='index.html'?'<div class="bar">':'<aside class="sidebar">'
  if(!source.includes(anchor)) throw Error('缺少切换栏容器 '+file)
- fs.writeFileSync('dist/admin/'+file,source.replace(anchor,()=>anchor+switchBar('admin')))
+ fs.writeFileSync('dist/admin/'+file,pointShell.addMenu(source).replace(anchor,()=>anchor+switchBar('admin')))
 }
 fs.copyFileSync("portal.html","dist/index.html")
 if(process.argv.includes("--pages")){
