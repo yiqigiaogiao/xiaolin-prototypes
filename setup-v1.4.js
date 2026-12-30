@@ -78,7 +78,7 @@ function enroll(){
 function handoff(){
  const p=D.people.find(v=>v.id===D.setup?.pid)
  if(!p)return enroll()
- wizard(5,'被监护人已添加',()=>box(info(p.name,p.phone+' · '+(p.face?'已录入人脸':'待录入人脸'))+line('已绑定 '+short(owner(p))))+wide('完成',finishSetup),users)
+ wizard(5,'被监护人已添加',()=>box(info(p.name,(p.sex&&p.sex!=='未设置'?p.sex+' · ':'')+p.phone+' · '+(p.face?'已录入人脸':'待录入人脸'))+line('已绑定 '+short(owner(p))))+wide('完成',finishSetup),users)
  parent.describe(5,'被监护人已添加','安卓端设置已完成，点击「完成」进入首页。')
 }
 function startSetup(){

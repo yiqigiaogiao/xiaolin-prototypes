@@ -57,7 +57,7 @@ for(const product of ['app','tablet']){
    .replace('// TABLET_LOGIN',()=>product==='tablet'?read('tablet/login.js'):'').replace('FLOW_SVG',()=>svg)
   // Run the default V1.6 setup before the shell opens its deep link. A later
   // window load must not reset a full tour's selected screen to onboarding.
-  if(['1.6','1.7'].includes(v.id))setup=setup.replace("window.addEventListener('load',","document.addEventListener('DOMContentLoaded',")
+  if(['1.6','1.7'].includes(v.id)||(v.id==='1.4'&&product==='app'))setup=setup.replace("window.addEventListener('load',","document.addEventListener('DOMContentLoaded',")
   const code=['/*'+read('vendor/qrcode.LICENSE.txt')+'*/',read('vendor/qrcode.js'),
    read('access-v1.4.js'),read('reference-v1.4.js'),read('health-monitor.js'),
    product==='app'?read('app/monitor.js')+'\n'+read('app/family.js'):'',['1.4','1.6','1.7'].includes(v.id)?read('watch.js'):'',product==='tablet'?read('bluetooth.js'):'',setup,...(['1.6','1.7'].includes(v.id)?[read('report.js')]:[]),...(revised?[read('walk-device15.js'),read('calls17.js')
@@ -108,7 +108,7 @@ for(const product of ['app','tablet']){
     .replace('function back(){','function back(){if(window.points?.back())return;')
     .replace('D.demoInstalled=true;save();scanRobot()','window.points?.login();D.demoInstalled=true;save();scanRobot()')
   }
-  data.screens[release.id]=frame?html.replace(/\r\n/g,'\n'):html
+  data.screens[release.id]=frame||['1.4','1.7'].includes(v.id)?html.replace(/\r\n/g,'\n').replace(/\n{2,}$/, '\n'):html
  }
  // Keep standalone previews self-contained. Pages uses the same hashed media as the other boards.
  for(const file of fs.readdirSync('frame/media')){

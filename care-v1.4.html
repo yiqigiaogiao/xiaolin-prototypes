@@ -17,6 +17,12 @@ main{container-type:inline-size}
 #care h3{font-size:3.8cqw;margin:4cqw 0 2cqw}
 #care label{display:block;padding:1.6cqw 0}
 #care input,#care select{font:inherit;color:#163258;border:1px solid #dce9fc;padding:2.5cqw;border-radius:2cqw;background:#f6faff;width:100%;margin:1cqw 0}
+#care .wardSex{border:0;margin:1.6cqw 0 0;padding:0;display:flex;gap:3cqw}
+#care .wardSex legend{padding:0 0 1cqw}
+#care .wardSex label{display:flex;align-items:center;justify-content:center;gap:2cqw;flex:1;min-height:12cqw;border:1px solid var(--line,#dce9fc);border-radius:3.2cqw;cursor:pointer}
+#care .wardSex label:has(:checked){background:#edf5ff;color:#1665d5;border-color:#2478f9;font-weight:600}
+#care .wardSex input[type=radio]{min-height:0;width:4.6cqw;height:4.6cqw;margin:0;padding:0;accent-color:#2478f9;cursor:pointer}
+#care .wardSex input[type=radio]:focus:not(:focus-visible){outline:none}
 #care input[type=checkbox]{width:4cqw;height:4cqw;vertical-align:middle;accent-color:#2777ff;margin-right:2cqw}
 #care #err{position:sticky;bottom:0;background:#ffebed;color:#af2339;border-radius:2cqw;padding:2cqw}
 #care #err:empty{display:none}
@@ -135,13 +141,16 @@ function users(prev=repaint){
 function addPerson(resume,setup=false,phoneHint=''){
  const prev=caller()
  let face=false
+ const sexOptions='<fieldset class="wardSex"><legend>性别</legend>'+['男','女'].map(v=>'<label><input type="radio" name="wardSex" value="'+v+'">'+v+'</label>').join('')+'</fieldset>'
  const display=setup?(name,body)=>wizard(5,name,body,()=>devices()):show
- display('添加被监护人',()=>box(input('name','姓名',setup?'林奶奶':'',8)+input('phone','手机号',phoneHint,11)+hint('未注册的手机号将自动注册。')+line(info('人脸信息 · 可选','跳过后，将在平板首次登录时引导录入。')+'<span id="faceOption">'+btn(face?'已录入 · 取消录入':'录入人脸',()=>{const set=on=>{face=on;q('#faceOption button').textContent=face?'已录入 · 取消录入':'录入人脸'}
+ display('添加被监护人',()=>box(input('name','姓名',setup?'林奶奶':'',8)+sexOptions+input('phone','手机号',phoneHint,11)+hint('未注册的手机号将自动注册。')+line(info('人脸信息 · 可选','跳过后，将在平板首次登录时引导录入。')+'<span id="faceOption">'+btn(face?'已录入 · 取消录入':'录入人脸',()=>{const set=on=>{face=on;q('#faceOption button').textContent=face?'已录入 · 取消录入':'录入人脸'}
  if(face)set(false);else addFace(value('name')||'被监护人',()=>set(true))},'wide')+'</span>'))+wide('保存并绑定',()=>{
  const name=value('name')||(pad?'':'被监护人'+(D.people.length+1)),phone=!pad&&!/^1\d{10}$/.test(value('phone'))?samplePhone():value('phone');if(!name||!/^1\d{10}$/.test(phone))return err('请填写姓名及 11 位手机号')
  let p=D.people.find(p=>p.phone===phone)
  if(p?.dev)return err('已绑定 '+owner(p).name+'，请先解绑')
  if(!p){p=newPerson(Date.now(),name,null,phone);D.people.push(p)}
+ const sex=q('input[name="wardSex"]:checked')
+ if(sex)p.sex=sex.value
  p.dev=D.app;p.name=name;p.face=face||p.face;D.view[D.app]=p.id
  if(setup||!resume)D.setup={id:p.dev,pid:p.id,online:D.setup?.id===p.dev?D.setup.online:null}
  save();if(setup)return handoff();resume?editContact(null):users()
@@ -159,6 +168,7 @@ function profile(p,draft={},prev=pad?repaint:caller('用户信息')){
  const phone=field('手机号',draft.phone??p.phone,[23,70.6,65,6],[23,65.3,68,5.3])
  let sex=draft.sex||p.sex||'未设置'
  const pick=a.place('select',...(pad?[28,47,61,6.4]:[19,42.6,59,5.5]))
+ pick.setAttribute('aria-label','性别')
  for(const val of ['未设置','男','女'])pick.add(new Option(val,val,false,sex===val))
  const data=()=>({nick:nick.value,name:name.value,phone:phone.value,sex:pick.value,face:draft.face||p.face})
  a.hit('修改照片',...(pad?[28,20,44,24]:[20,13,60,27]),()=>{const copy=data();addFace(copy.nick||copy.name,()=>profile(p,{...copy,face:true},prev),()=>profile(p,copy,prev),true)})
